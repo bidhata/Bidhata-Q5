@@ -116,7 +116,13 @@ final class Cloud {
         @Override public void run() {
             long idle = edge.idleMs();
             if (idle < 0) return;
-            if (idle >= IDLE_CLOSE_MS - 1000) { edge.abort(); return; }
+            if (idle >= IDLE_CLOSE_MS - 1000) {
+                // closing a TLS socket talks to the network: never on the main thread
+                new Thread(new Runnable() {
+                    @Override public void run() { edge.abort(); }
+                }, "voice-close").start();
+                return;
+            }
             main.postDelayed(this, IDLE_CLOSE_MS - idle);
         }
     };
