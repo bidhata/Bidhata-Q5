@@ -38,6 +38,9 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
         empty = (TextView) findViewById(R.id.empty);
         tabs = (LinearLayout) findViewById(R.id.tabs);
         mini = new MiniPlayer(this);
+        findViewById(R.id.open_more).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(LibraryActivity.this, MoreActivity.class)); }
+        });
         tab = getPreferences(MODE_PRIVATE).getInt(PREF_TAB, 0);
         buildTabs();
         load();

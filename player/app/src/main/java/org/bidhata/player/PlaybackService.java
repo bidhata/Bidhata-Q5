@@ -90,7 +90,10 @@ public class PlaybackService extends Service {
         engineThread.start();
         engine = new Handler(engineThread.getLooper());
         engine.post(new Runnable() {
-            @Override public void run() { Log.i(TAG, "engine init " + Engine.nativeInit(getApplicationContext())); }
+            @Override public void run() {
+                Log.i(TAG, "engine init " + Engine.nativeInit(getApplicationContext()));
+                SoundSettings.applyAll(getApplicationContext());
+            }
         });
         session = new MediaSession(this, "BidhataPlayer");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
@@ -127,6 +130,7 @@ public class PlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        reportSongChange(null);
         instance = null;
         unregisterNoisy();
         audio.abandonAudioFocus(focus);
@@ -172,6 +176,7 @@ public class PlaybackService extends Service {
     void pause() {
         if (!playing) return;
         playing = false;
+        listenStop();
         engine.post(new Runnable() {
             @Override public void run() { Engine.pause(); readPosition(); }
         });
@@ -183,6 +188,7 @@ public class PlaybackService extends Service {
         if (current() == null) return;
         if (!requestFocus()) return;
         playing = true;
+        listenStart();
         engine.post(new Runnable() {
             @Override public void run() { Engine.resume(); readPosition(); schedulePoll(); }
         });
@@ -273,6 +279,7 @@ public class PlaybackService extends Service {
         lastPositionAt = SystemClock.elapsedRealtime();
         engine.post(new Runnable() {
             @Override public void run() {
+                Engine.setReplayGain(SoundSettings.gainFor(getApplicationContext(), t));
                 String err = Engine.play(t.path);
                 if (err != null) Log.w(TAG, "play " + t.path + ": " + err);
                 queueOnEngine(after);
@@ -303,6 +310,7 @@ public class PlaybackService extends Service {
         nextQueued = false;
         expectedNext = after != null ? after.path : null;
         if (after == null) return;
+        Engine.setReplayGainNext(SoundSettings.gainFor(getApplicationContext(), after));
         String r = Engine.queueNext(after.path);
         nextQueued = r == null;
         if (!nextQueued) Log.i(TAG, "next not queued yet (" + r + "): " + after.path);
@@ -372,6 +380,7 @@ public class PlaybackService extends Service {
             startAt(n);
         } else {
             playing = false;
+            reportSongChange(null);
             index = 0;
             lastPositionMs = 0;
             unregisterNoisy();
@@ -387,7 +396,30 @@ public class PlaybackService extends Service {
         for (Listener l : listeners) l.onPlayerChanged();
     }
 
+    // listening time of the current song, for history and scrobbling (pauses don't count)
+    private Track eventTrack;
+    private long listenedMs, listeningSince = -1;
+
+    private void listenStart() { if (listeningSince < 0) listeningSince = SystemClock.elapsedRealtime(); }
+
+    private void listenStop() {
+        if (listeningSince >= 0) listenedMs += SystemClock.elapsedRealtime() - listeningSince;
+        listeningSince = -1;
+    }
+
+    private void reportSongChange(Track next) {
+        listenStop();
+        if (eventTrack != null) PlayEvents.finished(this, eventTrack, listenedMs);
+        eventTrack = next;
+        listenedMs = 0;
+        if (next != null) {
+            PlayEvents.started(this, next);
+            if (playing) listenStart();
+        }
+    }
+
     private void publishTrack(final Track t) {
+        reportSongChange(t);
         session.setActive(true);
         session.setMetadata(metadata(t, null));
         new Thread(new Runnable() {

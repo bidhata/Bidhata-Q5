@@ -199,9 +199,11 @@ name = "bidhata_audio"
 version = "0.1.0"
 dependencies = [
  "jni 0.22.4",
+ "lofty",
  "log",
  "ndk-context",
  "rust_lib_flick_player",
+ "serde_json",
 ]
 
 [[package]]

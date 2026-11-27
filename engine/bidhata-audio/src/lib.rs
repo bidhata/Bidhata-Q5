@@ -12,9 +12,11 @@ use std::sync::OnceLock;
 
 static CONTEXT: OnceLock<usize> = OnceLock::new();
 
+mod extra;
+
 // Strings cross as UTF-16: JNI's "UTF" calls use modified UTF-8, which mangles emoji, and
 // downloaded music is full of them.
-unsafe fn jstr(env: *mut JNIEnv, s: jstring) -> Option<String> {
+pub(crate) unsafe fn jstr(env: *mut JNIEnv, s: jstring) -> Option<String> {
     if s.is_null() {
         return None;
     }
@@ -29,13 +31,13 @@ unsafe fn jstr(env: *mut JNIEnv, s: jstring) -> Option<String> {
     Some(out)
 }
 
-unsafe fn new_jstr(env: *mut JNIEnv, s: &str) -> jstring {
+pub(crate) unsafe fn new_jstr(env: *mut JNIEnv, s: &str) -> jstring {
     let u: Vec<u16> = s.encode_utf16().collect();
     ((**env).v1_1.NewString)(env, u.as_ptr(), u.len() as jsize)
 }
 
 /// null on success, else the error text (what Java shows or logs)
-unsafe fn result(env: *mut JNIEnv, r: Result<(), String>) -> jstring {
+pub(crate) unsafe fn result(env: *mut JNIEnv, r: Result<(), String>) -> jstring {
     match r {
         Ok(()) => std::ptr::null_mut(),
         Err(e) => new_jstr(env, &e),
