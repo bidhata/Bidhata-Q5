@@ -33,6 +33,8 @@
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- the setup wizard marks LineageOS's own "setup done" flag; signature|privileged -->
+    <uses-permission android:name="cyanogenmod.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
     <!-- battery saver switch and the "show files to a PC" switch for the current cable -->
     <uses-permission android:name="android.permission.DEVICE_POWER" />
@@ -67,6 +69,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SetupActivity"
+            android:screenOrientation="portrait"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:label="@string/setup_title" />
         <activity
             android:name=".AppsActivity"
             android:screenOrientation="portrait"

@@ -264,6 +264,11 @@ public class HomeActivity extends Activity {
             LockActivity.show(this);
             return;
         }
+        if (Setup.needed(this)) {
+            // first boot after a wipe, or Home was pressed mid-setup: back to the wizard
+            startActivity(new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            return;
+        }
         refreshTiles();   // came back from editing home.json: show the change
         try {
             sessions.addOnActiveSessionsChangedListener(sessionsChanged, null);

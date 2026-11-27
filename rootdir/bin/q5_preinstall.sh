@@ -14,8 +14,9 @@ echo deadline > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
 echo 512 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
 
 # Home key (the left touch key under the screen). LineageOS only lets Home work once its setup
-# wizard has finished, and we ship no such wizard: the flag is copied from "device provisioned"
-# when the database is first made, which after a wipe happens before Android sets that. So set it.
+# wizard has finished: the flag is copied from "device provisioned" when the database is first
+# made, which after a wipe happens before Android sets that. The launcher's own setup wizard sets
+# it when finished or skipped; this stays as a safety net (wizard never finished, older units).
 if ! content query --uri content://cmsettings/secure --projection name:value 2>/dev/null | \
         grep -q "name=cm_setup_wizard_completed, value=1"; then
     content insert --uri content://cmsettings/secure \

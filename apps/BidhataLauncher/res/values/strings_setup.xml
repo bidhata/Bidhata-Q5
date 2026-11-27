@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-boot setup wizard (SetupActivity) -->
+<resources>
+    <string name="setup_title">Setup</string>
+    <string name="setup_welcome">Welcome</string>
+    <string name="setup_welcome_line">A few quick things before the music: your time zone, Wi-Fi and the name on the boot screen. Each one can be changed later in Settings.</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_skip_all">Skip setup</string>
+    <string name="setup_close">Close</string>
+    <string name="setup_start">Start</string>
+    <string name="setup_wifi_line">Needed for the clock, updates and Wi-Fi Share. You can skip it.</string>
+    <string name="setup_name_line">Your name in the start-up animation, in place of BIDHATA. Leave it as it is to keep the stock one.</string>
+    <string name="setup_done_title">All set</string>
+    <string name="setup_done_line">Enjoy the music.</string>
+    <string name="setup_wifi_off">Not connected</string>
+    <string name="setup_again">Run setup again</string>
+    <string name="setup_again_sub">Time zone, Wi-Fi, boot screen name</string>
+</resources>

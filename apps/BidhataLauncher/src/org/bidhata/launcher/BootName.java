@@ -29,7 +29,55 @@ final class BootName {
     private static final int INTRO_FRAMES = 72;          // part0 of the base animation
     private static final String SUBTITLE = "high fidelity, beautifully";
 
+    static final String DEFAULT = "BIDHATA";
+
     private BootName() {}
+
+    interface Done { void done(boolean ok); }
+
+    /** The name shown now (the stock one unless the owner set theirs). */
+    static String current(android.content.Context c) {
+        return c.getSharedPreferences("bootname", android.content.Context.MODE_PRIVATE).getString("name", DEFAULT);
+    }
+
+    /**
+     * Builds the animation off the main thread, has the root helper install it and remembers
+     * the name. An empty name or the stock one goes back to the stock animation.
+     */
+    static void save(final android.content.Context c, final String name, final Done cb) {
+        if (name.isEmpty() || name.equals(DEFAULT)) {
+            reset(c);
+            if (cb != null) cb.done(true);
+            return;
+        }
+        final android.content.Context app = c.getApplicationContext();
+        new android.os.AsyncTask<Void, Void, Boolean>() {
+            @Override protected Boolean doInBackground(Void... v) {
+                try {
+                    File dir = new File(android.os.Environment.getExternalStorageDirectory(), "Bidhata");
+                    dir.mkdirs();
+                    build(name, new File(dir, "bootanimation.zip"));
+                    return true;
+                } catch (Exception e) {
+                    android.util.Log.w("BidhataBootName", "build failed", e);
+                    return false;
+                }
+            }
+            @Override protected void onPostExecute(Boolean ok) {
+                if (ok) {
+                    Root.request("bootanim:apply");
+                    app.getSharedPreferences("bootname", android.content.Context.MODE_PRIVATE)
+                            .edit().putString("name", name).apply();
+                }
+                if (cb != null) cb.done(ok);
+            }
+        }.execute();
+    }
+
+    static void reset(android.content.Context c) {
+        Root.request("bootanim:reset");
+        c.getSharedPreferences("bootname", android.content.Context.MODE_PRIVATE).edit().remove("name").apply();
+    }
 
     static void build(String name, File out) throws IOException {
         ZipFile base = new ZipFile(BASE);

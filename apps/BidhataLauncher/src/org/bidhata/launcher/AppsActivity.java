@@ -30,7 +30,7 @@ public class AppsActivity extends Activity {
         });
 
         bootValue = (TextView) findViewById(R.id.bootname_value);
-        bootValue.setText(getSharedPreferences("bootname", MODE_PRIVATE).getString("name", "BIDHATA"));
+        bootValue.setText(BootName.current(this));
         findViewById(R.id.bootname).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { askBootName(); }
         });
@@ -61,7 +61,7 @@ public class AppsActivity extends Activity {
                 .setPositiveButton(R.string.bootname_save, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) {
                         String name = in.getText().toString().trim();
-                        if (name.isEmpty() || name.equals("BIDHATA")) resetBootName(); else makeBootName(name);
+                        if (name.isEmpty() || name.equals(BootName.DEFAULT)) resetBootName(); else makeBootName(name);
                     }
                 })
                 .setNeutralButton(R.string.bootname_default, new android.content.DialogInterface.OnClickListener() {
@@ -73,35 +73,22 @@ public class AppsActivity extends Activity {
 
     private void makeBootName(final String name) {
         bootValue.setText(R.string.bootname_working);
-        new android.os.AsyncTask<Void, Void, Boolean>() {
-            @Override protected Boolean doInBackground(Void... v) {
-                try {
-                    java.io.File dir = new java.io.File(android.os.Environment.getExternalStorageDirectory(), "Bidhata");
-                    dir.mkdirs();
-                    BootName.build(name, new java.io.File(dir, "bootanimation.zip"));
-                    return true;
-                } catch (Exception e) {
-                    android.util.Log.w("BidhataBootName", "build failed", e);
-                    return false;
-                }
-            }
-            @Override protected void onPostExecute(Boolean ok) {
+        BootName.save(this, name, new BootName.Done() {
+            @Override public void done(boolean ok) {
+                if (isDestroyed()) return;
                 if (ok) {
-                    Root.request("bootanim:apply");
-                    getSharedPreferences("bootname", MODE_PRIVATE).edit().putString("name", name).apply();
                     bootValue.setText(name);
                     android.widget.Toast.makeText(AppsActivity.this, R.string.bootname_done, android.widget.Toast.LENGTH_SHORT).show();
                 } else {
                     bootValue.setText(R.string.bootname_failed);
                 }
             }
-        }.execute();
+        });
     }
 
     private void resetBootName() {
-        Root.request("bootanim:reset");
-        getSharedPreferences("bootname", MODE_PRIVATE).edit().remove("name").apply();
-        bootValue.setText("BIDHATA");
+        BootName.reset(this);
+        bootValue.setText(BootName.DEFAULT);
     }
 
     private final AppList.Listener appsReady = new AppList.Listener() {
