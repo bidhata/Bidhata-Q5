@@ -22,6 +22,6 @@ final class Engine {
     static native String state();
     /** {position, duration (-1 unknown), buffer level} or null */
     static native double[] progress();
-    /** "state:<s>", "ended", "next_ready", "error:<msg>", "crossfade", or null when none */
+    /** tab-separated: "state <s>", "ended <path>", "next_ready <path>", "crossfade <from> <to>", "error <msg>"; null when none */
     static native String pollEvent();
 }

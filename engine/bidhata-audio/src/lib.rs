@@ -7,29 +7,31 @@
 
 use jni::sys::{jboolean, jclass, jdouble, jdoubleArray, jfloat, jobject, jsize, jstring, JNIEnv, JNI_FALSE, JNI_TRUE};
 use rust_lib_flick_player::api::audio_api as api;
-use std::ffi::{c_void, CStr, CString};
+use std::ffi::c_void;
 use std::sync::OnceLock;
 
 static CONTEXT: OnceLock<usize> = OnceLock::new();
 
+// Strings cross as UTF-16: JNI's "UTF" calls use modified UTF-8, which mangles emoji, and
+// downloaded music is full of them.
 unsafe fn jstr(env: *mut JNIEnv, s: jstring) -> Option<String> {
     if s.is_null() {
         return None;
     }
     let f = &**env;
-    let p = (f.v1_1.GetStringUTFChars)(env, s, std::ptr::null_mut());
+    let len = (f.v1_1.GetStringLength)(env, s) as usize;
+    let p = (f.v1_1.GetStringChars)(env, s, std::ptr::null_mut());
     if p.is_null() {
         return None;
     }
-    let out = CStr::from_ptr(p).to_string_lossy().into_owned();
-    (f.v1_1.ReleaseStringUTFChars)(env, s, p);
+    let out = String::from_utf16_lossy(std::slice::from_raw_parts(p, len));
+    (f.v1_1.ReleaseStringChars)(env, s, p);
     Some(out)
 }
 
 unsafe fn new_jstr(env: *mut JNIEnv, s: &str) -> jstring {
-    // modified UTF-8 cannot carry NUL; the engine's messages never contain one
-    let c = CString::new(s.replace('\0', " ")).unwrap_or_default();
-    ((**env).v1_1.NewStringUTF)(env, c.as_ptr())
+    let u: Vec<u16> = s.encode_utf16().collect();
+    ((**env).v1_1.NewString)(env, u.as_ptr(), u.len() as jsize)
 }
 
 /// null on success, else the error text (what Java shows or logs)
@@ -59,6 +61,7 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_nativeInit(
         }
         ndk_context::initialize_android_context(vm as *mut c_void, global as *mut c_void);
         let _ = CONTEXT.set(global as usize);
+        detect_device(env, context);
     }
     if api::audio_is_initialized() {
         return JNI_TRUE;
@@ -72,6 +75,22 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_nativeInit(
     }
 }
 
+/// The engine picks output strategies from a cached device profile (what Flick's own init does).
+unsafe fn detect_device(env: *mut JNIEnv, context: jobject) {
+    let mut unowned = jni::EnvUnowned::from_raw(env);
+    unowned
+        .with_env(|env| -> jni::errors::Result<()> {
+            use rust_lib_flick_player::audio::device;
+            let context = jni::objects::JObject::from_raw(env, context);
+            match device::detect_android_device_profile(env, &context) {
+                Ok(profile) => device::cache_android_device_profile(profile),
+                Err(e) => log::warn!("[bidhata] device profile: {}", e),
+            }
+            Ok(())
+        })
+        .resolve::<jni::errors::ThrowRuntimeExAndDefault>();
+}
+
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_play(env: *mut JNIEnv, _c: jclass, path: jstring) -> jstring {
     match jstr(env, path) {
@@ -81,11 +100,15 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_play(env: *mut JNIE
 }
 
 /// Gapless: decode the next file ahead so it starts the moment this one ends.
+/// The engine only joins tracks that share the stream's sample rate; it skips others without an
+/// error. Report that as "not queued", so Java starts that track itself when this one ends.
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_queueNext(env: *mut JNIEnv, _c: jclass, path: jstring) -> jstring {
-    match jstr(env, path) {
-        Some(p) => result(env, api::audio_queue_next(p, None, None)),
-        None => new_jstr(env, "no path"),
+    let Some(p) = jstr(env, path) else { return new_jstr(env, "no path") };
+    match api::audio_queue_next(p, None, None) {
+        Ok(()) if api::audio_has_queued_next() => std::ptr::null_mut(),
+        Ok(()) => new_jstr(env, "not queued"),
+        Err(e) => new_jstr(env, &e),
     }
 }
 
@@ -133,18 +156,19 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_progress(env: *mut 
     arr
 }
 
-/// One pending event as text, or null: "state:<s>", "ended", "next_ready", "error:<msg>".
-/// Progress events are dropped here; Java asks for progress() when it draws.
+/// One pending event as tab-separated text, or null:
+///   state <s> | ended <path> | next_ready <path> | crossfade <from> <to> | error <message>
+/// (tabs, because paths may contain ':'). Progress events are dropped: Java asks progress().
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_pollEvent(env: *mut JNIEnv, _c: jclass) -> jstring {
     loop {
         let Some(ev) = api::audio_poll_event() else { return std::ptr::null_mut() };
         let s = match ev {
-            api::AudioEventType::StateChanged { state } => format!("state:{}", state),
-            api::AudioEventType::TrackEnded { .. } => "ended".to_string(),
-            api::AudioEventType::NextTrackReady { .. } => "next_ready".to_string(),
-            api::AudioEventType::Error { message } => format!("error:{}", message),
-            api::AudioEventType::CrossfadeStarted { .. } => "crossfade".to_string(),
+            api::AudioEventType::StateChanged { state } => format!("state\t{}", state),
+            api::AudioEventType::TrackEnded { source, .. } => format!("ended\t{}", source.path),
+            api::AudioEventType::NextTrackReady { source } => format!("next_ready\t{}", source.path),
+            api::AudioEventType::Error { message } => format!("error\t{}", message),
+            api::AudioEventType::CrossfadeStarted { from, to } => format!("crossfade\t{}\t{}", from.path, to.path),
             api::AudioEventType::Progress { .. } => continue,
         };
         return new_jstr(env, &s);
