@@ -44,6 +44,14 @@ jobs:
             || (cd device/timmkoo/q5 && ./extract-files.sh "$TROM_ZIP")
           bash device/timmkoo/q5/tools/fetch-apps.sh
 
+      - name: Bidhata Player and Bidhata Voice (Rust, Gradle)
+        env:
+          APP_ENV: ${{ vars.BIDHATA_APP_ENV }}  # optional: script that puts Rust, the NDK and the SDK on PATH
+        run: |
+          [ -z "$APP_ENV" ] || . "$APP_ENV"
+          bash "$SRC/device/timmkoo/q5/tools/build-player.sh"
+          bash "$SRC/device/timmkoo/q5/tts/tools/build.sh"
+
       - name: Build boot.img and system.img
         run: |
           cd "$SRC"

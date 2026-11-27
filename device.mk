@@ -218,6 +218,7 @@ PRODUCT_PACKAGES += \
     BidhataLauncher \
     BidhataPlayer \
     BidhataRecorder \
+    BidhataVoice \
     FMRadio
 
 # System-wide EQ (JamesDSP) - AutoEQ profiles are loaded into its EQ

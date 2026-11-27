@@ -65,13 +65,17 @@ mkdir bidhata && cd bidhata
 curl -fsSLO https://raw.githubusercontent.com/bidhata/Bidhata-Q5/main/tools/setup.sh
 bash setup.sh ~/Downloads/T-ROM_V.2.3_without_Flashtool.zip    # once; takes a while
 device/timmkoo/q5/tools/build-player.sh                          # Bidhata Player (Rust + Gradle)
+device/timmkoo/q5/tts/tools/build.sh                             # Bidhata Voice (text-to-speech, Gradle)
 device/timmkoo/q5/tools/build.sh                                 # boot.img + system.img
 ```
 
 `build-player.sh` needs Rust with the `armv7-linux-androideabi` target, Android NDK r28
 (`ANDROID_NDK_HOME`), an Android SDK (`ANDROID_HOME`) and JDK 17+. It checks out Flick at the
 commit in `engine/FLICK_COMMIT` next to the tree, applies `engine/flick-patches`, builds the
-engine and the app; the ROM build then signs and installs it.
+engine and the app; the ROM build then signs and installs it. `tts/tools/build.sh` needs the
+same SDK and JDK; it downloads the sherpa-onnx library (checked against a sha256) and runs the
+text tests first. The voices are not in the ROM: `tts/tools/make-voices.sh` builds the packs
+that go to `/sdcard/Bidhata/Voices`.
 
 `setup.sh` syncs LineageOS cm-13.0 plus this tree, applies the patches in `patches/`,
 pulls the MediaTek files out of the T-ROM zip (no root needed), downloads the bundled apps

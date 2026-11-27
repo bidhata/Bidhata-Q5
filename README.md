@@ -280,6 +280,14 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   API** and **Deezer** for album covers; **Last.fm** and **ListenBrainz** for scrobbling. All of
   these are optional and only used when you switch them on.
 
+**Bidhata Voice** (the text-to-speech engine built into the ROM)
+- **sherpa-onnx** by the k2-fsa project (Apache 2.0), which runs the voices, with **ONNX Runtime**
+  (Microsoft, MIT) and **espeak-ng** (GPL-3.0) for pronunciation.
+- **Piper** and **Mimic 3** (Michael Hansen, Mycroft AI) for the voice models, trained on the
+  **OpenSLR 37 / Google** and **CMU Indic** Bengali recordings, **IIT Madras Indic TTS** (Hindi) and
+  the **Lessac / Blizzard 2013** corpus (English). The voice packs live on the SD card, under
+  their own licences (`tts/NOTICE.md`).
+
 **The apps that make it a complete player**
 - **HiBy Music** (HiBy), **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
   **HeliBoard** (Helium314 and contributors), **Material Files** (Hai Zhang),
@@ -291,7 +299,8 @@ And the people who tear these cheap players apart and write it up. You know who 
 
 My own code in this tree is Apache 2.0 (see [LICENSE](LICENSE)). Everything else keeps its own
 licence. JamesDSP (`prebuilt/jamesdsp`) is GPL-3.0; its source is at
-<https://github.com/james34602/JamesDSPManager>. Bidhata Player's engine includes Flick (MIT),
+<https://github.com/james34602/JamesDSPManager>. Bidhata Voice includes sherpa-onnx (Apache 2.0),
+ONNX Runtime (MIT) and espeak-ng (GPL-3.0); details in `tts/NOTICE.md`. Bidhata Player's engine includes Flick (MIT),
 Symphonia (MPL-2.0) and SoundTouch (LGPL-2.1, statically linked; everything needed to rebuild and
 relink it is in this repo): see [player/NOTICE.md](player/NOTICE.md). Proprietary
 MediaTek files and third-party APKs are not in this repo: `extract-files.sh` takes the drivers
