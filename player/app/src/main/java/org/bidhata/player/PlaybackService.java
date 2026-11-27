@@ -875,7 +875,7 @@ public class PlaybackService extends Service {
         session.setMetadata(metadata(t, null));
         new Thread(new Runnable() {
             @Override public void run() {
-                final Bitmap art = Art.load(PlaybackService.this, t.albumId, 320);
+                final Bitmap art = Art.load(PlaybackService.this, t, 320);
                 if (art == null) return;
                 main.post(new Runnable() {
                     @Override public void run() {

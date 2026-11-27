@@ -96,7 +96,9 @@ final class Tracks {
         } catch (Throwable ignored) {
             // unreadable tags: the file name will do
         }
-        return make(syntheticId(path), path, title, artist, album, 0, duration);
+        // its own cover identity (negative, like a library song without an album tag), so its embedded
+        // picture is found and never mixed up with another opened file's
+        return make(syntheticId(path), path, title, artist, album, syntheticId("album:" + path), duration);
     }
 
     private static String str(JSONObject o, String key) {

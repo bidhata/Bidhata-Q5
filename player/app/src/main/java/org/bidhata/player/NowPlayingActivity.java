@@ -198,7 +198,7 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
 
     /** The one place covers are read, so a change in Art is a one-line change here. */
     private Bitmap coverOf(Track t) {
-        return Art.load(getApplicationContext(), t.albumId, 480);
+        return Art.load(getApplicationContext(), t, 480); // the track: a file opened from outside the library has its own picture
     }
 
     /** Cover or record, colour and backdrop: worked out together, off the main thread. */
@@ -220,6 +220,7 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
                             vinyl.halt();
                             visualizer.setScrim(true);
                             artFrame.setBackgroundResource(R.drawable.cover_bg);
+                            artFrame.setClipToOutline(true);
                             artFrame.setElevation(6 * getResources().getDisplayMetrics().density);
                         } else {
                             cover.setImageDrawable(null);
@@ -227,8 +228,10 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
                             vinyl.setLabel(t.title, t.artist, colour);
                             vinyl.setVisibility(View.VISIBLE);
                             visualizer.setScrim(false);
-                            // the record casts no square shadow
+                            // the record casts no square shadow. And no clipping: without a background the
+                            // frame's outline clips the record away entirely
                             artFrame.setBackground(null);
+                            artFrame.setClipToOutline(false);
                             artFrame.setElevation(0);
                         }
                         backdrop.setImageBitmap(back);
