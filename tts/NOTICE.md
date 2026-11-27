@@ -22,10 +22,11 @@ account, key or other data is sent beyond what the protocol needs (a random conn
 cookie value).
 
 The protocol code (`org.bidhata.voice.cloud`) follows the **edge-tts** project by rany2
-(https://github.com/rany2/edge-tts, GPL-3.0), version 7.3.1:
+(https://github.com/rany2/edge-tts, LGPL-3.0), version 7.3.1:
 
 - `EdgeToken.java` is a Java translation of edge-tts's `drm.py` (the Sec-MS-GEC token): the same
-  constants and steps, rewritten in Java.
+  constants and steps, rewritten in Java. That one file stays under the LGPL-3.0 (its header says
+  so); its source is this repository.
 - `EdgeTts.java` (URL, headers, `speech.config` and SSML messages, audio frames) was written for
   this app after edge-tts's `communicate.py`; the protocol details match, the code is our own.
 - `WebSocket.java` and `Mp3Frames.java` are our own; no third-party library is used (a minimal

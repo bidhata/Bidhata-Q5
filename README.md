@@ -290,7 +290,7 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   their own licences (`tts/NOTICE.md`).
 - **Microsoft**, for the neural voices of Edge's "Read aloud", which Bidhata Voice uses online
   when connected (an unofficial free service that may change; the text being read is sent to
-  Microsoft while this is on, and it can be switched off). And **edge-tts** by rany2 (GPL-3.0),
+  Microsoft while this is on, and it can be switched off). And **edge-tts** by rany2 (LGPL-3.0),
   whose work showed how that service is spoken to: our Java client follows it, and its token
   routine is a translation of edge-tts's `drm.py` (`tts/NOTICE.md`).
 

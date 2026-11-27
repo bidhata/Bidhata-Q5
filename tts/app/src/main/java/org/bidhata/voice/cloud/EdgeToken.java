@@ -1,9 +1,13 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from edge-tts (https://github.com/rany2/edge-tts), src/edge_tts/drm.py, version 7.3.1,
+// which is licensed under the GNU Lesser General Public License v3. This file stays under the
+// LGPL-3.0; the rest of Bidhata Voice is Apache-2.0 (see tts/NOTICE.md).
 package org.bidhata.voice.cloud;
 
 /**
  * The Sec-MS-GEC value the Read Aloud service wants on every connection: a digest of the current
  * time (Windows file time, floored to 5 minutes) and the public client token. A Java translation
- * of edge-tts's drm.py ("v2" token, edge-tts 7.3.1, GPL-3.0): same constants and steps, written
+ * of edge-tts's drm.py ("v2" token, edge-tts 7.3.1, LGPL-3.0): same constants and steps, written
  * as plain 32-bit int arithmetic so it runs the same on the host and on Android.
  */
 public final class EdgeToken {
