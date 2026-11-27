@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- top of every Tools screen: back arrow (the Q5 may have no Back key) and the serif title -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingLeft="4dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="4dp">
+    <ImageView
+        android:id="@+id/tools_back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_back"
+        android:background="@drawable/round_btn"
+        android:contentDescription="@string/tools_back" />
+    <TextView
+        android:id="@+id/page_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingLeft="4dp"
+        android:paddingRight="16dp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/text"
+        android:textSize="26sp"
+        android:fontFamily="serif" />
+</LinearLayout>

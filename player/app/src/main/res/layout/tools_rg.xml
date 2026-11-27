@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- header of the ReplayGain screen; the per-file summary is the list below it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <include layout="@layout/tools_header" />
+    <TextView
+        style="@style/Tools.Body"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:text="@string/tools_rg_intro" />
+
+    <TextView style="@style/Tools.Section" android:text="@string/tools_rg_what" />
+    <LinearLayout
+        android:id="@+id/scope"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+    <CheckBox
+        android:id="@+id/rescan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="16dp"
+        android:textColor="@color/text"
+        android:textSize="14sp"
+        android:text="@string/tools_rg_rescan" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="10dp">
+        <TextView
+            android:id="@+id/start"
+            style="@style/Tools.Button.Primary"
+            android:layout_width="wrap_content"
+            android:text="@string/tools_rg_start" />
+        <TextView
+            android:id="@+id/cancel"
+            style="@style/Tools.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:text="@string/tools_cancel"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/progress_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="14dp"
+        android:visibility="gone">
+        <ProgressBar
+            android:id="@+id/progress"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:progressTint="@color/accent"
+            android:progressBackgroundTint="@color/surface_hi" />
+        <TextView
+            android:id="@+id/progress_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView style="@style/Tools.Section" android:id="@+id/summary_label" android:text="@string/tools_rg_last" android:visibility="gone" />
+    <TextView
+        android:id="@+id/summary"
+        style="@style/Tools.Body"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+        <include layout="@layout/tools_header" />
+        <TextView
+            style="@style/Tools.Body"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:text="@string/tools_scrobble_intro" />
+
+        <!-- Last.fm -->
+        <TextView style="@style/Tools.Section" android:text="@string/tools_lastfm" />
+        <Switch android:id="@+id/lfm_on" style="@style/Tools.Switch" android:text="@string/tools_lastfm_on" />
+        <TextView
+            android:id="@+id/lfm_state"
+            style="@style/Tools.Body"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp" />
+        <TextView
+            android:id="@+id/lfm_btn"
+            style="@style/Tools.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="10dp" />
+
+        <!-- ListenBrainz -->
+        <TextView style="@style/Tools.Section" android:text="@string/tools_listenbrainz" />
+        <Switch android:id="@+id/lb_on" style="@style/Tools.Switch" android:text="@string/tools_listenbrainz_on" />
+        <TextView
+            android:id="@+id/lb_state"
+            style="@style/Tools.Body"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp" />
+        <TextView
+            android:id="@+id/lb_btn"
+            style="@style/Tools.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="10dp" />
+
+        <!-- sending -->
+        <TextView style="@style/Tools.Section" android:text="@string/tools_sending" />
+        <Switch android:id="@+id/wifi" style="@style/Tools.Switch" android:text="@string/tools_wifi_only" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="6dp">
+            <TextView
+                android:id="@+id/pending"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/send"
+                style="@style/Tools.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:text="@string/tools_send_now" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

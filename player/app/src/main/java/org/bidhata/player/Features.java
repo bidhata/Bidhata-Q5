@@ -6,5 +6,6 @@ final class Features {
 
     static final Object[][] ENTRIES = {
         // { R.string.x, XActivity.class },
+        { R.string.tools, ToolsActivity.class },
     };
 }
