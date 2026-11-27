@@ -1,6 +1,7 @@
 package org.bidhata.player;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,11 +14,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** The songs of one album, artist or folder, with Play and Shuffle. */
+/** The songs of one album, artist, folder or collection, with Play and Shuffle. */
 public class GroupActivity extends Activity implements PlaybackService.Listener {
 
     /** Set by the opener (same process). If the process was recreated, there is nothing to show. */
     static Library.Group shown;
+
+    static void open(Activity from, Library.Group g) {
+        shown = g;
+        from.startActivity(new Intent(from, GroupActivity.class));
+    }
 
     private Library.Group group;
     private Rows.Songs adapter;
@@ -27,18 +33,22 @@ public class GroupActivity extends Activity implements PlaybackService.Listener 
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         group = shown;
-        if (group == null) {
+        if (group == null || group.tracks.isEmpty()) {
             finish();
             return;
         }
         setContentView(R.layout.activity_group);
         ListView list = (ListView) findViewById(R.id.list);
+        findViewById(R.id.back).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
         View header = LayoutInflater.from(this).inflate(R.layout.group_header, list, false);
         ((TextView) header.findViewById(R.id.title)).setText(group.name);
         String sub = Rows.count(this, group.tracks.size());
         if (group.sub != null && !group.sub.isEmpty() && !group.sub.startsWith("/")) sub = group.sub + " · " + sub;
+        if (group.year > 0) sub = group.year + " · " + sub;
         ((TextView) header.findViewById(R.id.sub)).setText(sub);
-        Art.into(this, (ImageView) header.findViewById(R.id.cover), group.tracks.get(0).albumId, 320, R.drawable.a_music);
+        Art.into(this, (ImageView) header.findViewById(R.id.cover), group.tracks.get(0), 320, R.drawable.a_music);
         header.findViewById(R.id.play_all).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { play(group.tracks, 0); }
         });
@@ -55,6 +65,15 @@ public class GroupActivity extends Activity implements PlaybackService.Listener 
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 play(group.tracks, pos - 1); // the header is row 0
+            }
+        });
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) {
+                if (pos < 1) return false;
+                SongMenu.show(GroupActivity.this, group.tracks.get(pos - 1), new Runnable() {
+                    @Override public void run() { adapter.notifyDataSetChanged(); }
+                });
+                return true;
             }
         });
         mini = new MiniPlayer(this);

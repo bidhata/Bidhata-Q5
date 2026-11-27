@@ -6,5 +6,8 @@ final class Features {
 
     static final Object[][] ENTRIES = {
         // { R.string.x, XActivity.class },
+        { R.string.lib_collections, CollectionsActivity.class },
+        { R.string.lib_duplicates, DuplicatesActivity.class },
+        { R.string.lib_scan_title, LibraryScanActivity.class },
     };
 }
