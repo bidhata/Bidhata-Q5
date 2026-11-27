@@ -11,6 +11,16 @@
         android:icon="@drawable/a_music"
         android:theme="@style/Theme.Player">
 
+        <activity android:name=".LibraryActivity" android:launchMode="singleTask" android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".GroupActivity" android:screenOrientation="portrait" />
+        <activity android:name=".NowPlayingActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />
+
         <service android:name=".PlaybackService" android:exported="false" />
 
         <!-- engine test bench, started from adb only -->

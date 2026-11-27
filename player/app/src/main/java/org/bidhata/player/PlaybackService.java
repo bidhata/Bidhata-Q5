@@ -58,7 +58,8 @@ public class PlaybackService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread engineThread;
     private Handler engine;
-    private final List<Listener> listeners = new CopyOnWriteArrayList<>();
+    // static: screens subscribe in onResume, which can run before the service has started
+    private static final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
     // queue state: written on the main thread only
     private final List<Track> queue = new ArrayList<>();
@@ -103,6 +104,8 @@ public class PlaybackService extends Service {
         });
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) session.setSessionActivity(PendingIntent.getActivity(this, 0, open, 0));
+        // screens that opened before the service existed: refresh them now
+        for (Listener l : listeners) l.onPlayerChanged();
     }
 
     @Override
@@ -137,8 +140,8 @@ public class PlaybackService extends Service {
 
     // ---- what screens read (main thread) ----
 
-    void addListener(Listener l) { listeners.add(l); }
-    void removeListener(Listener l) { listeners.remove(l); }
+    static void addListener(Listener l) { if (!listeners.contains(l)) listeners.add(l); }
+    static void removeListener(Listener l) { listeners.remove(l); }
     boolean isPlaying() { return playing; }
     int repeatMode() { return repeat; }
     boolean isShuffled() { return unshuffled != null; }

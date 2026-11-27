@@ -54,7 +54,7 @@ final class HomeConfig {
             + " calculator gallery notes settings store web, or app (the app's own icon)."
             + " apps: package names, the first one installed opens. action: sound or more.\",\n"
             + "  \"tiles\": [\n"
-            + "    {\"label\": \"Music\", \"icon\": \"music\", \"apps\": [\"com.hiby.music\", \"org.videolan.vlc\"]},\n"
+            + "    {\"label\": \"Music\", \"icon\": \"music\", \"apps\": [\"org.bidhata.player\", \"com.hiby.music\", \"org.videolan.vlc\"]},\n"
             + "    {\"label\": \"Radio\", \"icon\": \"radio\", \"apps\": [\"com.android.fmradio\"]},\n"
             + "    {\"label\": \"Books\", \"icon\": \"books\", \"apps\": [\"org.coolreader\", \"org.koreader.launcher.fdroid\", \"org.koreader.launcher\"]},\n"
             + "    {\"label\": \"Video\", \"icon\": \"video\", \"apps\": [\"com.mxtech.videoplayer.pro\", \"org.videolan.vlc\", \"com.mxtech.videoplayer.ad\", \"com.android.gallery3d\"]},\n"

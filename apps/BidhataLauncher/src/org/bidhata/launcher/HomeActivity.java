@@ -309,7 +309,7 @@ public class HomeActivity extends Activity {
 
     private void openPlayer() {
         if (controller != null) launchFirst(new String[] { controller.getPackageName() });
-        else launchFirst(new String[] { "com.hiby.music", "org.videolan.vlc" });
+        else launchFirst(new String[] { "org.bidhata.player", "com.hiby.music", "org.videolan.vlc" });
     }
 
     // ---- now playing --------------------------------------------------------------------------

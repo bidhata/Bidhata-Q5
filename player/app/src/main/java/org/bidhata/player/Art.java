@@ -35,9 +35,11 @@ final class Art {
         v.setTag(key);
         Bitmap b = cache.get(key);
         if (b != null) {
-            v.setImageBitmap(b);
+            show(v, b);
             return;
         }
+        // placeholder icon at its own size; real covers fill the frame
+        v.setScaleType(ImageView.ScaleType.CENTER);
         v.setImageResource(placeholder);
         final Context app = c.getApplicationContext();
         worker.execute(new Runnable() {
@@ -46,10 +48,15 @@ final class Art {
                 if (got == null) return;
                 cache.put(key, got);
                 main.post(new Runnable() {
-                    @Override public void run() { if (key.equals(v.getTag())) v.setImageBitmap(got); }
+                    @Override public void run() { if (key.equals(v.getTag())) show(v, got); }
                 });
             }
         });
+    }
+
+    private static void show(ImageView v, Bitmap b) {
+        v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        v.setImageBitmap(b);
     }
 
     /** Blocking load, for the notification and lock screen. Null if the album has no cover. */

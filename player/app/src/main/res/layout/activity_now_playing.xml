@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <!-- blurred, darkened cover behind everything (one bitmap per song, no animation) -->
+    <ImageView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="12dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_down"
+                android:contentDescription="@string/close" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/now_playing"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12"
+                android:textColor="@color/text_dim"
+                android:textSize="11sp" />
+            <ImageButton
+                android:id="@+id/queue"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_queue"
+                android:contentDescription="@string/queue" />
+        </LinearLayout>
+        <org.bidhata.player.FitSquareImageView
+            android:id="@+id/cover"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/cover_bg"
+            android:elevation="6dp"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no" />
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="1"
+            android:textColor="@color/text"
+            android:textSize="20sp"
+            android:fontFamily="serif" />
+        <TextView
+            android:id="@+id/artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="@color/text_dim"
+            android:textSize="14sp" />
+        <SeekBar
+            android:id="@+id/seek"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
+            android:max="1000"
+            android:progressTint="@color/accent"
+            android:progressBackgroundTint="@color/surface_hi"
+            android:thumbTint="@color/accent"
+            android:contentDescription="@string/position" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/elapsed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp"
+                android:fontFeatureSettings="tnum" />
+            <TextView
+                android:id="@+id/total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp"
+                android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+            <ImageButton
+                android:id="@+id/shuffle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_shuffle"
+                android:contentDescription="@string/shuffle" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <ImageButton
+                android:id="@+id/prev"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_prev"
+                android:scaleType="fitCenter"
+                android:padding="16dp"
+                android:tint="@color/text"
+                android:contentDescription="@string/previous" />
+            <ImageButton
+                android:id="@+id/toggle"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginLeft="12dp"
+                android:layout_marginRight="12dp"
+                android:background="@drawable/play_circle"
+                android:elevation="4dp"
+                android:src="@drawable/ic_play"
+                android:scaleType="fitCenter"
+                android:padding="20dp"
+                android:tint="@color/bg"
+                android:contentDescription="@string/play" />
+            <ImageButton
+                android:id="@+id/next"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_next"
+                android:scaleType="fitCenter"
+                android:padding="16dp"
+                android:tint="@color/text"
+                android:contentDescription="@string/next" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <ImageButton
+                android:id="@+id/repeat"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_btn"
+                android:src="@drawable/ic_repeat"
+                android:contentDescription="@string/repeat_off" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

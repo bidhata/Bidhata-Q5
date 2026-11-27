@@ -5,4 +5,23 @@
     <string name="pause">Pause</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
+    <string name="library">Library</string>
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_folders">Folders</string>
+    <string name="loading">Reading your music…</string>
+    <string name="empty">No music found yet.\nCopy songs to the player or its SD card, then come back.</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="songs_count">%1$d songs</string>
+    <string name="one_song">1 song</string>
+    <string name="now_playing">Now playing</string>
+    <string name="close">Close</string>
+    <string name="queue">Queue</string>
+    <string name="position">Position in song</string>
+    <string name="repeat_off">Repeat off</string>
+    <string name="repeat_all">Repeat all</string>
+    <string name="repeat_one">Repeat this song</string>
+    <string name="shuffle_on">Shuffle on</string>
+    <string name="up_next">Up next</string>
 </resources>

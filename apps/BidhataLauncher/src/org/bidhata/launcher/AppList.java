@@ -71,6 +71,7 @@ final class AppList {
         GLYPHS.put("com.android.fmradio", R.drawable.c_radio);
         GLYPHS.put("org.bidhata.recorder", R.drawable.c_recorder);
         GLYPHS.put("com.hiby.music", R.drawable.c_music);
+        GLYPHS.put("org.bidhata.player", R.drawable.c_music);
         GLYPHS.put("com.cyanogenmod.eleven", R.drawable.c_music);
         GLYPHS.put("com.mxtech.videoplayer.pro", R.drawable.c_video);
         GLYPHS.put("com.mxtech.videoplayer.ad", R.drawable.c_video);
