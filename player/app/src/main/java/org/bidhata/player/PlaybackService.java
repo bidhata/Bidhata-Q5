@@ -282,6 +282,7 @@ public class PlaybackService extends Service {
                 Engine.setReplayGain(SoundSettings.gainFor(getApplicationContext(), t));
                 String err = Engine.play(t.path);
                 if (err != null) Log.w(TAG, "play " + t.path + ": " + err);
+                SoundSettings.afterPlay(getApplicationContext(), t);
                 queueOnEngine(after);
                 schedulePoll();
             }
