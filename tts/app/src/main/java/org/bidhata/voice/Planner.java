@@ -1,0 +1,107 @@
+package org.bidhata.voice;
+
+import android.content.Context;
+
+import org.bidhata.voice.text.Script;
+import org.bidhata.voice.text.Splitter;
+import org.bidhata.voice.text.TextNorm;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Decides which voice says which part of a request, and cuts it into pieces.
+ *
+ * The language comes from the script, not from what the reading app claims (Cool Reader often
+ * says en_US for a Bengali book). Mixed text:
+ *  - If every language in it has an installed voice and those voices fit in memory together
+ *    (Engine.canHoldSecond, rarely true with 1 GB), each run gets its own voice.
+ *  - Otherwise the whole request goes to the voice of the dominant script. Loading the other
+ *    model would mean 13–16 s of silence, twice, and pushing the first one out of memory.
+ *  - A short Latin passage while a Bengali or Hindi voice is in use stays with that voice:
+ *    espeak-ng reads Latin words inside Indic text passably, and it saves two model swaps.
+ *    (The reverse is not done: an English voice cannot read Bengali or Devanagari script.)
+ */
+final class Planner {
+    private Planner() { }
+
+    static final class Piece {
+        final Voice voice;
+        final int sid;
+        final String text;
+        Piece(Voice v, int sid, String text) { this.voice = v; this.sid = sid; this.text = text; }
+    }
+
+    /** Latin letters below this many stay with a loaded Indic voice (see above). */
+    private static final int KEEP_INDIC_FOR_LATIN = 120;
+
+    /**
+     * @param lang     language the caller asked for (ISO 639-2/1), only used when the text has no letters
+     * @param prefer   a voice the caller picked (voice API or a Settings sample), used for its own language
+     * @param sid      speaker for {@code prefer}, or -1 for the saved one
+     */
+    static List<Piece> plan(Context c, String raw, String lang, Voice prefer, int sid) {
+        List<Piece> out = new ArrayList<Piece>();
+        String text = TextNorm.clean(raw);
+        if (text.length() == 0) return out;
+        Engine e = Engine.get(c);
+
+        String dom = Script.dominant(text);
+        if (dom == null) dom = fallbackLang(c, lang, prefer);
+        Voice main = pick(c, dom, prefer);
+        if (main == null) main = pick(c, fallbackLang(c, lang, prefer), prefer);
+        if (main == null) main = e.current();
+        if (main == null && !VoiceStore.all().isEmpty()) main = VoiceStore.all().get(0);
+        if (main == null) return out;
+
+        Voice cur = e.current();
+        if (Script.ENG.equals(dom) && cur != null && !Script.ENG.equals(cur.lang) && !e.isLoaded(main.id)
+                && Script.count(text, Script.ENG) < KEEP_INDIC_FOR_LATIN && e.usedWithin(60000)) {
+            main = cur;
+        }
+
+        List<Script.Run> runs = Script.runs(text, 4);
+        boolean multi = runs.size() > 1;
+        if (multi) {
+            for (Script.Run r : runs) {
+                if (r.lang == null || r.lang.equals(main.lang)) continue;
+                Voice v = pick(c, r.lang, prefer);
+                if (v == null || !(e.isLoaded(v.id) || e.canHoldSecond(v))) { multi = false; break; }
+            }
+        }
+        boolean first = true;
+        if (!multi) {
+            add(c, out, main, prefer, sid, text, true);
+            return out;
+        }
+        for (Script.Run r : runs) {
+            Voice v = r.lang == null || r.lang.equals(main.lang) ? main : pick(c, r.lang, prefer);
+            add(c, out, v, prefer, sid, r.text, first);
+            first = false;
+        }
+        return out;
+    }
+
+    private static void add(Context c, List<Piece> out, Voice v, Voice prefer, int sid, String text, boolean shortFirst) {
+        int s = (prefer != null && v.id.equals(prefer.id) && v.hasSpeaker(sid)) ? sid : Prefs.speaker(c, v);
+        String norm = TextNorm.normalize(text, v.lang);
+        for (String chunk : Splitter.chunks(norm, shortFirst)) out.add(new Piece(v, s, chunk));
+    }
+
+    private static Voice pick(Context c, String lang, Voice prefer) {
+        if (lang == null) return null;
+        if (prefer != null && prefer.lang.equals(lang)) return prefer;
+        return VoiceStore.forLang(c, lang);
+    }
+
+    private static String fallbackLang(Context c, String lang, Voice prefer) {
+        String l = Voice.normLang(lang);
+        if (l != null) return l;
+        if (prefer != null) return prefer.lang;
+        l = Prefs.defaultLang(c);
+        if (l != null) return l;
+        l = Voice.normLang(Locale.getDefault().getLanguage());
+        return l != null ? l : Script.ENG;
+    }
+}
