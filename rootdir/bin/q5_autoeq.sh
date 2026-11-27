@@ -10,6 +10,7 @@
 #   bootanim:apply  /sdcard/Bidhata/bootanimation.zip -> /data/system/theme/bootanimation.zip
 #   bootanim:reset  remove it, back to the stock animation
 # and usbfiles:on/off (Settings -> Storage), see the case below
+# and sdcard:dropcache (Settings -> Storage -> SD card tools, speed test)
 TARGET=$(getprop bidhata.autoeq.target)
 # always report back, also when a request is refused or fails: the launcher sends the next one then
 trap 'setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"' EXIT
@@ -56,6 +57,14 @@ case "$TARGET" in
         # the framework reads this on every plug-in (patch 0002)
         v=true; [ "$TARGET" = usbfiles:off ] && v=false
         setprop persist.bidhata.usb_files "$v"; log -t q5_autoeq "usb file transfer by default: $v"
+        setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+        exit 0 ;;
+    sdcard:dropcache)
+        # SD card speed test: forget cached file data so the read pass really reads the card.
+        # No arguments; only the page cache is dropped (1), nothing on disk changes.
+        sync
+        echo 1 > /proc/sys/vm/drop_caches
+        log -t q5_autoeq "page cache dropped for the SD speed test"
         setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
         exit 0 ;;
     ota:install)

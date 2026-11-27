@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings -> Storage -> SD card tools (SdCardActivity, SdJobs) -->
+<resources>
+    <string name="sd_tools">SD card tools</string>
+    <string name="sd_tools_sub">Check, speed test, clean up, eject, format</string>
+
+    <string name="sd_title">SD card</string>
+    <string name="sd_none">No SD card in the player.</string>
+    <string name="sd_error">Can\'t read the card\'s state: %1$s</string>
+    <string name="sd_no_label">SD card</string>
+    <string name="sd_unknown_maker">Unknown maker (%1$s)</string>
+    <string name="sd_made">made %1$s</string>
+    <string name="sd_serial">serial %1$s</string>
+    <string name="sd_oem">OEM %1$s</string>
+    <string name="sd_cid">CID %1$s</string>
+    <string name="sd_discard_yes">The card accepts discard (erase) requests</string>
+    <string name="sd_discard_no">The card does not accept discard requests</string>
+
+    <string name="sd_state_unmounted">Not mounted - safe to remove</string>
+    <string name="sd_state_checking">Being checked</string>
+    <string name="sd_state_mounted">Mounted</string>
+    <string name="sd_state_mounted_ro">Mounted read-only</string>
+    <string name="sd_state_formatting">Being formatted</string>
+    <string name="sd_state_ejecting">Ejecting</string>
+    <string name="sd_state_unmountable">Can\'t be mounted - damaged or unknown format</string>
+    <string name="sd_state_removed">Removed</string>
+
+    <string name="sd_heading_card">Card</string>
+    <string name="sd_heading_working">Working</string>
+    <string name="sd_heading_tools">Tools</string>
+    <string name="sd_stop">Stop</string>
+    <string name="sd_close">Close</string>
+    <string name="sd_busy">Wait for the current task to finish</string>
+    <string name="sd_need_mounted">Mount the card first</string>
+    <string name="sd_working">Working…</string>
+    <string name="sd_failed">Something went wrong</string>
+    <string name="sd_noaccess">No access to the card\'s files. Restart the player and try again.</string>
+    <string name="sd_continue">Continue</string>
+
+    <string name="sd_eject">Eject safely</string>
+    <string name="sd_eject_sub">Unmount so the card can be taken out</string>
+    <string name="sd_eject_q">Music playing from the card is paused, and an app that keeps a file on the card open may be closed. Eject now?</string>
+    <string name="sd_ejected">The card can be taken out now.</string>
+    <string name="sd_eject_failed">The card could not be unmounted. Close apps that use it and try again.</string>
+    <string name="sd_unmounting">Unmounting…</string>
+    <string name="sd_mount">Mount</string>
+    <string name="sd_mount_sub">Check the card and make it available again</string>
+    <string name="sd_mounted">Mounted. %1$s free.</string>
+    <string name="sd_mounting">Mounting…</string>
+    <string name="sd_mount_failed">Formatted, but the card did not mount afterwards. Take it out and put it back in.</string>
+
+    <string name="sd_check">Check &amp; repair</string>
+    <string name="sd_check_sub">Android\'s FAT checker, as on every mount</string>
+    <string name="sd_check_q">The card is unmounted and mounted again; on the way Android\'s FAT checker (fsck_msdos) goes through the whole file system and repairs what it safely can.\n\nMusic playing from the card is paused, and an app that keeps a file on the card open may be closed. A large, full card can take several minutes. Don\'t take the card out meanwhile.</string>
+    <string name="sd_check_go">Check</string>
+    <string name="sd_checking">Checking the file system…</string>
+    <string name="sd_check_clean">No problems found.</string>
+    <string name="sd_check_fixed">Problems were found and repaired (%1$d).</string>
+    <string name="sd_check_found">The checker reported %1$d item(s) it left alone. The card is mounted and usable; a PC check (chkdsk /f) or a format fixes the rest.</string>
+    <string name="sd_check_unrepaired">The checker could not repair the card, so it is not mounted. Copy what you can on a PC and format the card, or format it here.</string>
+    <string name="sd_check_nolog">Checked and mounted. (The checker\'s report could not be read.)</string>
+
+    <string name="sd_speed">Speed test</string>
+    <string name="sd_speed_sub">Write, then read back a test file</string>
+    <string name="sd_speed_size">Test file size</string>
+    <string name="sd_speed_writing">Writing…</string>
+    <string name="sd_speed_reading">Reading…</string>
+    <string name="sd_speed_nospace">Not enough free space on the card for the test file.</string>
+    <string name="sd_speed_result">Write %1$s MB/s\nRead %2$s MB/s</string>
+    <string name="sd_speed_how">A %1$d MB file written in one go (and flushed to the card), read back, then deleted. Sequential speed only; it says little about many small files.</string>
+    <string name="sd_speed_uncached">The memory cache was cleared before reading, so the read figure is the card\'s.</string>
+    <string name="sd_speed_cached">The memory cache could not be cleared, so the read figure may be far too high.</string>
+
+    <string name="sd_junk">Clean up junk</string>
+    <string name="sd_junk_sub">Files left by Windows and macOS, empty folders, LOST.DIR</string>
+    <string name="sd_junk_looking">Looking… %1$d folders</string>
+    <string name="sd_junk_nothing">Nothing to clean up.</string>
+    <string name="sd_junk_found">Found %1$d item(s), %2$s:</string>
+    <string name="sd_junk_more">…and %1$d more</string>
+    <string name="sd_junk_review">Delete…</string>
+    <string name="sd_junk_q">Delete these %1$d item(s), %2$s? Only what was listed is removed; it can\'t be undone.</string>
+    <string name="sd_junk_delete">Delete</string>
+    <string name="sd_junk_deleting">Deleting…</string>
+    <string name="sd_junk_done">Deleted %1$d item(s) (%2$s).</string>
+    <string name="sd_junk_skipped">%1$d item(s) had changed and were left alone.</string>
+    <string name="sd_cat_thumbs">Thumbs.db (Windows)</string>
+    <string name="sd_cat_dsstore">.DS_Store (macOS)</string>
+    <string name="sd_cat_appledouble">._ files (macOS)</string>
+    <string name="sd_cat_desktopini">desktop.ini (Windows)</string>
+    <string name="sd_cat_thumbdir">.thumbnails folders</string>
+    <string name="sd_cat_lost">LOST.DIR contents</string>
+    <string name="sd_cat_empty">Empty folders (inside other folders)</string>
+
+    <string name="sd_format">Format</string>
+    <string name="sd_format_sub">Erase everything and start fresh (FAT32)</string>
+    <string name="sd_counting">Counting files…</string>
+    <string name="sd_format_q1">Formatting erases everything on the card:\n\n%1$s\n%2$s\n\nAndroid first asks the card to discard all its blocks (which is also the closest thing to a trim it can do), then writes a new FAT32 file system. Music playing from the card is stopped.</string>
+    <string name="sd_format_what">%1$s used of %2$s</string>
+    <string name="sd_format_files">about %1$s files and folders</string>
+    <string name="sd_format_files_more">more than %1$s files and folders</string>
+    <string name="sd_format_files_unknown">files: unknown (card not mounted)</string>
+    <string name="sd_format_q2">To erase the card, type ERASE below.</string>
+    <string name="sd_format_word">ERASE</string>
+    <string name="sd_format_go">Format</string>
+    <string name="sd_formatting">Formatting… don\'t take the card out</string>
+    <string name="sd_format_done">Formatted and mounted. %1$s free.</string>
+    <string name="sd_format_failed">Formatting failed: %1$s</string>
+    <string name="sd_discard_ok">All blocks were discarded first.</string>
+    <string name="sd_discard_failed">The card refused the discard; it was formatted without it.</string>
+
+    <string name="sd_trim">Trim</string>
+    <string name="sd_trim_sub">Not possible on a FAT card with this kernel - see why</string>
+    <string name="sd_trim_text">Trim tells the card which blocks are free so it can keep writing fast. For FAT cards Linux learned this only in version 4.19; the player\'s kernel is 3.10, and Android 6 only ever trims internal storage (and adopted cards), never a portable FAT card.\n\nThe one thing that does reach the card is Format: before writing a new file system Android asks the card to discard the whole partition. If a card has become slow, copy the music off, format it here, and copy it back.</string>
+</resources>

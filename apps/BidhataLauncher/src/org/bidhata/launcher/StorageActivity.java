@@ -49,6 +49,9 @@ public class StorageActivity extends Activity {
         // internal storage: /sdcard is a view onto /data on this player, so /data is the real number
         col.addView(volume(getString(R.string.storage_internal), Environment.getDataDirectory()));
         for (File sd : removable()) col.addView(volume(getString(R.string.storage_sd), sd));
+        col.addView(Rows.row(this, getString(R.string.sd_tools), getString(R.string.sd_tools_sub), new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(StorageActivity.this, SdCardActivity.class)); }
+        }));
 
         col.addView(Rows.heading(this, getString(R.string.storage_usb)));
         final Switch files = Rows.toggle(this, getString(R.string.storage_usb_files));

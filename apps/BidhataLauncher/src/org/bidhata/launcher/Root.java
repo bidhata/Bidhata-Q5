@@ -24,11 +24,27 @@ final class Root {
 
     static void request(final String target) {
         queue.execute(new Runnable() {
-            @Override public void run() { send(target); }
+            @Override public void run() { send(target, WAIT_MS); }
         });
     }
 
-    private static void send(String target) {
+    /**
+     * Same, but blocks (call it off the main thread) until the helper reports back.
+     * False if it did not answer in time or the request could not be sent.
+     */
+    static boolean requestAndWait(final String target, final long waitMs) {
+        java.util.concurrent.Future<Boolean> f = queue.submit(new java.util.concurrent.Callable<Boolean>() {
+            @Override public Boolean call() { return send(target, waitMs); }
+        });
+        try {
+            // requests queued ahead of this one may take up to WAIT_MS each
+            return f.get(waitMs + 4 * WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean send(String target, long waitMs) {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             Method set = sp.getMethod("set", String.class, String.class);
@@ -38,15 +54,16 @@ final class Root {
             String req = String.valueOf(id);
             set.invoke(null, "bidhata.autoeq.target", target);
             set.invoke(null, "bidhata.autoeq.req", req);
-            long until = System.currentTimeMillis() + WAIT_MS;
+            long until = System.currentTimeMillis() + waitMs;
             while (System.currentTimeMillis() < until) {
-                if (req.equals(get.invoke(null, "bidhata.autoeq.done", ""))) return;
+                if (req.equals(get.invoke(null, "bidhata.autoeq.done", ""))) return true;
                 Thread.sleep(100);
             }
             android.util.Log.w("BidhataRoot", "no answer for " + target + " (continuing)");
         } catch (Exception e) {
             android.util.Log.w("BidhataRoot", "request failed: " + target, e);
         }
+        return false;
     }
 
     /** Read a system property ("" if unset); SystemProperties is hidden API. */
