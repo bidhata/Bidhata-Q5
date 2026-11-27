@@ -48,4 +48,15 @@ final class Root {
             android.util.Log.w("BidhataRoot", "request failed: " + target, e);
         }
     }
+
+    /** Read a system property ("" if unset); SystemProperties is hidden API. */
+    static String sysprop(String key) {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            Object v = sp.getMethod("get", String.class, String.class).invoke(null, key, "");
+            return v != null ? v.toString() : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
 }

@@ -13,7 +13,7 @@ import android.widget.LinearLayout;
  */
 public class SettingsHubActivity extends Activity {
 
-    private View wifi, bt, display;
+    private View wifi, bt, display, battery, storage;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -24,10 +24,12 @@ public class SettingsHubActivity extends Activity {
         bt = add(col, R.string.hub_bt, BluetoothActivity.class);
         display = add(col, R.string.hub_display, DisplayActivity.class);
         add(col, R.string.sound, SoundActivity.class);
+        battery = add(col, R.string.hub_battery, BatteryActivity.class);
+        storage = add(col, R.string.hub_storage, StorageActivity.class);
         add(col, R.string.power_title, PowerActivity.class);
-        col.addView(Rows.row(this, getString(R.string.hub_storage), getString(R.string.hub_storage_sub), open(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
         col.addView(Rows.row(this, getString(R.string.hub_date), null, open(Settings.ACTION_DATE_SETTINGS)));
-        col.addView(Rows.row(this, getString(R.string.hub_about), Updater.installed().isEmpty() ? null : "Bidhata-Q5 " + Updater.installed(), open(Settings.ACTION_DEVICE_INFO_SETTINGS)));
+        View about = add(col, R.string.hub_about, AboutActivity.class);
+        if (!Updater.installed().isEmpty()) Rows.setSub(about, "Bidhata-Q5 " + Updater.installed());
         col.addView(Rows.heading(this, getString(R.string.hub_more_heading)));
         col.addView(Rows.row(this, getString(R.string.hub_advanced), getString(R.string.hub_advanced_sub), new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -43,6 +45,8 @@ public class SettingsHubActivity extends Activity {
         Rows.setSub(wifi, WifiActivity.summary(this));
         Rows.setSub(bt, BluetoothActivity.summary(this));
         Rows.setSub(display, DisplayActivity.summary(this));
+        Rows.setSub(battery, BatteryActivity.summary(this));
+        Rows.setSub(storage, StorageActivity.summary(this));
     }
 
     private View add(LinearLayout col, int label, final Class<?> page) {

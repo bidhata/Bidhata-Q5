@@ -9,6 +9,7 @@
 # Also handles the personal boot screen (More -> Boot screen name):
 #   bootanim:apply  /sdcard/Bidhata/bootanimation.zip -> /data/system/theme/bootanimation.zip
 #   bootanim:reset  remove it, back to the stock animation
+# and usbfiles:on/off (Settings -> Storage), see the case below
 TARGET=$(getprop bidhata.autoeq.target)
 # always report back, also when a request is refused or fails: the launcher sends the next one then
 trap 'setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"' EXIT
@@ -48,6 +49,13 @@ case "$TARGET" in
         else
             log -t q5_autoeq "refused vollimit $kv"
         fi
+        setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+        exit 0 ;;
+    usbfiles:on|usbfiles:off)
+        # Storage page: offer the player's files to a PC on plug-in (on) or charge only (off);
+        # the framework reads this on every plug-in (patch 0002)
+        v=true; [ "$TARGET" = usbfiles:off ] && v=false
+        setprop persist.bidhata.usb_files "$v"; log -t q5_autoeq "usb file transfer by default: $v"
         setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
         exit 0 ;;
     ota:install)
