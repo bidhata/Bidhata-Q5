@@ -1,0 +1,17 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PanelView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PanelView.java
+index 3a2c84cf..2e53a8d5 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PanelView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PanelView.java
+@@ -926,6 +926,12 @@ public abstract class PanelView extends FrameLayout {
+         abortAnimations();
+         setExpandedFraction(0f);
+         getViewTreeObserver().removeOnGlobalLayoutListener(mInstantExpandLayoutListener);
++        // Bidhata-Q5: the listener we just removed is what clears this flag. When the keyguard
++        // is dismissed right after showing (our own lock screen does that on every wake-up),
++        // instantExpand() never finishes and the flag stayed set for good: the panel then counts
++        // as "expanded" at zero height, and after the next pull-down the status bar's invisible
++        // full-screen window kept swallowing every touch until the screen was turned off.
++        mInstantExpanding = false;
+         if (mExpanding) {
+             notifyExpandingFinished();
+         }
