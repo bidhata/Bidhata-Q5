@@ -70,15 +70,16 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
             return true;
         });
         mini = new MiniPlayer(this);
-        load();
     }
 
+    /** Read on the save thread, after any pending save, so a reload never loses an edit. */
     private void load() {
         final Context app = getApplicationContext();
-        new Thread(() -> {
+        final File f = file;
+        saver.execute(() -> {
             List<Playlists.Entry> e;
             try {
-                e = Playlists.read(file, Tracks.library(app));
+                e = Playlists.read(f, Tracks.library(app));
             } catch (IOException ex) {
                 e = new ArrayList<>();
             }
@@ -89,7 +90,7 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
                 loaded = true;
                 refresh();
             });
-        }, "playlist-read").start();
+        });
     }
 
     private void refresh() {
@@ -235,6 +236,8 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
         if (mini == null) return;
         mini.resume();
         PlaybackService.addListener(this);
+        // songs may have been added from another screen meanwhile
+        load();
     }
 
     @Override

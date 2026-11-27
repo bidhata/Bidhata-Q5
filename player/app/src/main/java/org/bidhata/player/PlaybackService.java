@@ -26,6 +26,7 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -479,6 +480,9 @@ public class PlaybackService extends Service {
                 if (g == null) groups.put(key, g = new ArrayList<>());
                 g.add(t);
             }
+            // inside an album: file order (01 ..., 02 ...); CUE tracks share a path and keep theirs
+            Comparator<Track> byPath = (a, b) -> a.path.compareTo(b.path);
+            for (List<Track> g : groups.values()) Collections.sort(g, byPath);
             List<Track> first = groups.remove(groupKey(now));
             List<List<Track>> rest = new ArrayList<>(groups.values());
             Collections.shuffle(rest, rnd);
@@ -493,9 +497,10 @@ public class PlaybackService extends Service {
         return 0;
     }
 
-    /** The album a song belongs to; untagged files go by folder. */
+    /** The album a song belongs to (compilations stay whole); untagged files go by folder. */
     private static String groupKey(Track t) {
-        return t.album.isEmpty() ? "f:" + t.folder() : "a:" + t.album + "\u0000" + t.artist + "\u0000" + t.folder();
+        if (t.albumId > 0) return "id:" + t.albumId;
+        return t.album.isEmpty() ? "f:" + t.folder() : "a:" + t.album + "\u0000" + t.folder();
     }
 
     // ---- other ways in ----
@@ -724,9 +729,12 @@ public class PlaybackService extends Service {
         }
         // stop: the end of the queue, or "stop after this song"
         boolean afterThis = stopAfter;
-        if (afterThis) setStopAfterCurrent(false);
-        int then = afterThis ? following(index, false) : -1;
         unload();
+        if (afterThis) {
+            stopAfter = false;
+            Prefs.get(this).edit().putBoolean(K_STOP_AFTER, false).apply();
+        }
+        int then = afterThis ? following(index, false) : -1;
         index = then >= 0 ? then : 0;
         if (current() != null) session.setMetadata(metadata(current(), null));
         savePosition();

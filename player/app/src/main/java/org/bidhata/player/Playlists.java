@@ -280,12 +280,13 @@ final class Playlists {
     /** "../Music/x.flac" when the song shares the storage with the playlist, else the full path. */
     static String relative(String path, File base) {
         if (base == null) return path;
+        // only songs on the same storage as the Playlists folder travel well as relative paths
+        File root = dir().getParentFile();
+        if (root == null || !normalize(path).startsWith(normalize(root.getPath()) + "/")) return path;
         String[] a = normalize(base.getPath()).split("/");
         String[] p = normalize(path).split("/");
         int common = 0;
         while (common < a.length && common < p.length - 1 && a[common].equals(p[common])) common++;
-        // segment 0 is empty (leading "/"); share at least /storage/emulated/0
-        if (common < 4) return path;
         StringBuilder b = new StringBuilder();
         for (int i = common; i < a.length; i++) b.append("../");
         for (int i = common; i < p.length; i++) {
@@ -360,6 +361,27 @@ final class Playlists {
         File f = new File(d, n + ".m3u8");
         write(c, f, entries);
         return f;
+    }
+
+    /** .m3u / .m3u8 files elsewhere on the device, for the in-app Import list. Background thread. */
+    static List<String> findElsewhere(Context c) {
+        List<String> out = new ArrayList<>();
+        android.database.Cursor cur = null;
+        try {
+            String col = android.provider.MediaStore.Files.FileColumns.DATA;
+            cur = c.getContentResolver().query(android.provider.MediaStore.Files.getContentUri("external"),
+                    new String[] {col}, col + " LIKE '%.m3u' OR " + col + " LIKE '%.m3u8'", null, col);
+            String here = normalize(dir().getPath()) + "/";
+            while (cur != null && cur.moveToNext()) {
+                String p = cur.getString(0);
+                if (p != null && !normalize(p).startsWith(here) && new File(p).isFile()) out.add(p);
+            }
+        } catch (RuntimeException ignored) {
+            // no files table: nothing to offer
+        } finally {
+            if (cur != null) cur.close();
+        }
+        return out;
     }
 
     private static void scan(Context c, File f) {

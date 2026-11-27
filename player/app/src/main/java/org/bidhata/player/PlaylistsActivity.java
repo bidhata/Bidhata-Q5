@@ -1,7 +1,6 @@
 package org.bidhata.player;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -22,8 +21,6 @@ import java.util.Map;
 
 /** The .m3u / .m3u8 files in /sdcard/Playlists: open, play, create, rename, delete, import. */
 public class PlaylistsActivity extends Activity {
-
-    private static final int PICK = 1;
 
     private final List<File> files = new ArrayList<>();
     private final List<Integer> counts = new ArrayList<>();
@@ -167,21 +164,29 @@ public class PlaylistsActivity extends Activity {
                 .setNegativeButton(R.string.queue_cancel, null));
     }
 
+    /** Playlists found elsewhere on the player, in our own list (no system picker to get stuck in). */
     private void pick() {
-        Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
-        try {
-            startActivityForResult(i, PICK);
-        } catch (ActivityNotFoundException e) {
-            SongMenu.show(SongMenu.dialog(this).setTitle(R.string.queue_import).setMessage(R.string.queue_import_hint)
-                    .setNegativeButton(R.string.queue_close, null));
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req != PICK || res != RESULT_OK || data == null || data.getData() == null) return;
-        importPlaylist(this, data.getData(), false);
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            final List<String> found = Playlists.findElsewhere(app);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (found.isEmpty()) {
+                    SongMenu.show(SongMenu.dialog(this).setTitle(R.string.queue_import).setMessage(R.string.queue_import_hint)
+                            .setNegativeButton(R.string.queue_close, null));
+                    return;
+                }
+                String[] names = new String[found.size()];
+                for (int i = 0; i < names.length; i++) {
+                    File f = new File(found.get(i));
+                    String parent = f.getParentFile() != null ? f.getParentFile().getName() : "";
+                    names[i] = f.getName() + (parent.isEmpty() ? "" : "  ·  " + parent);
+                }
+                SongMenu.show(SongMenu.dialog(this).setTitle(R.string.queue_import)
+                        .setItems(names, (d, which) -> importPlaylist(this, Uri.fromFile(new File(found.get(which))), false))
+                        .setNegativeButton(R.string.queue_cancel, null));
+            });
+        }, "playlists-find").start();
     }
 
     /** Copies a playlist into the folder; open: show it afterwards. Also used by "Open with". */
