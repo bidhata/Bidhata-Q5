@@ -1,0 +1,45 @@
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index 7b90c83f..b55fb272 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -3356,6 +3356,30 @@ public class AudioService extends IAudioService.Stub {
+         mAudioHandler.obtainMessage(MSG_PERSIST_MUSIC_ACTIVE_MS, mMusicActiveMs, 0).sendToTarget();
+     }
+ 
++    /**
++     * Bidhata: a per-output music volume ceiling, so a slip of the volume key can't blast a
++     * sensitive IEM. persist.bidhata.vollimit.{wired,bt,speaker} = percent of full scale
++     * (100 or unset = no limit). Applied where every volume change lands, so no step gets past.
++     */
++    private static int bidhataLimit(int index, int device, int indexMax) {
++        String out;
++        if ((device & (AudioSystem.DEVICE_OUT_WIRED_HEADSET | AudioSystem.DEVICE_OUT_WIRED_HEADPHONE
++                | AudioSystem.DEVICE_OUT_USB_DEVICE | AudioSystem.DEVICE_OUT_USB_ACCESSORY)) != 0) {
++            out = "wired";
++        } else if ((device & AudioSystem.DEVICE_OUT_ALL_A2DP) != 0) {
++            out = "bt";
++        } else if ((device & AudioSystem.DEVICE_OUT_SPEAKER) != 0) {
++            out = "speaker";
++        } else {
++            return index;
++        }
++        int pct = SystemProperties.getInt("persist.bidhata.vollimit." + out, 100);
++        if (pct <= 0 || pct >= 100) return index;
++        int steps = indexMax / 10;
++        int limit = Math.max(1, steps * pct / 100) * 10;
++        return Math.min(index, limit);
++    }
++
+     private void onConfigureSafeVolume(boolean force, String caller) {
+         synchronized (mSafeMediaVolumeState) {
+             int mcc = mContext.getResources().getConfiguration().mcc;
+@@ -4083,6 +4107,9 @@ public class AudioService extends IAudioService.Stub {
+             synchronized (VolumeStreamState.class) {
+                 oldIndex = getIndex(device);
+                 index = getValidIndex(index);
++                if (mStreamType == AudioSystem.STREAM_MUSIC) {
++                    index = bidhataLimit(index, device, mIndexMax);
++                }
+                 synchronized (mCameraSoundForced) {
+                     if ((mStreamType == AudioSystem.STREAM_SYSTEM_ENFORCED) && mCameraSoundForced) {
+                         index = mIndexMax;

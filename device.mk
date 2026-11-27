@@ -224,3 +224,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/jamesdsp/libjamesdsp.so:system/lib/soundfx/libjamesdsp.so
 PRODUCT_PACKAGES += \
     JamesDSPManager
+
+# Finer music volume: 60 steps instead of 15, the way DAPs do it (sensitive IEMs need the low
+# end). The hearing-safety warning index scales with it (10 of 15 -> 40 of 60, overlay).
+PRODUCT_PROPERTY_OVERRIDES += ro.config.media_vol_steps=60

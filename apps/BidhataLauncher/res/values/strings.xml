@@ -71,4 +71,51 @@
     <string name="home_edit_title">Home screen</string>
     <string name="home_edit">Edit tiles (home.json)</string>
     <string name="home_reset">Reset to default</string>
+    <string name="vol_limit">Max volume for this output</string>
+    <string-array name="vol_limit_names">
+        <item>No limit</item>
+        <item>90%</item>
+        <item>80%</item>
+        <item>70%</item>
+        <item>60%</item>
+        <item>50%</item>
+        <item>40%</item>
+        <item>30%</item>
+    </string-array>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_until">Sleep timer: music stops at %1$s</string>
+    <string-array name="sleep_names">
+        <item>Off</item>
+        <item>15 min</item>
+        <item>30 min</item>
+        <item>45 min</item>
+        <item>60 min</item>
+        <item>90 min</item>
+    </string-array>
+    <string name="mod_battery">Battery time left on the lockscreen</string>
+    <string name="mod_battery_hint">Learned from your own use since unplugging; appears after a few % are used.</string>
+    <string name="batt_left_h">about %1$d h left</string>
+    <string name="batt_left_min">about %1$d min left</string>
+    <string name="profile">Headphone profile</string>
+    <string name="profile_pick">Choose…</string>
+    <string name="profile_save">Save current as…</string>
+    <string name="profile_delete">Delete a profile…</string>
+    <string name="profile_name_hint">Name, e.g. IEM or Over-ear</string>
+    <string name="profile_applied">Profile %1$s: %2$s, max volume %3$s</string>
+    <string name="profile_missing">The AutoEQ file for %1$s is gone; pick it again in the list below.</string>
+    <string name="vol_nolimit">no limit</string>
+    <string name="ota_check">Check for updates</string>
+    <string name="ota_checking">Checking for updates…</string>
+    <string name="ota_latest">You have the latest version (%1$s).</string>
+    <string name="ota_failed">Could not check for updates: %1$s. Is Wi-Fi on?</string>
+    <string name="ota_available_title">Bidhata-Q5 %1$s is available</string>
+    <string name="ota_available">You have %1$s. The update is %2$d MB. Download it now?\n\nMusic, apps and settings stay.</string>
+    <string name="ota_download">Download</string>
+    <string name="ota_downloading">Downloading the update…</string>
+    <string name="ota_ready_title">Ready to install</string>
+    <string name="ota_ready">Downloaded and checked. The player restarts into TWRP, installs the update (about 10 minutes) and starts again by itself.\n\nKeep it charged or plugged in.</string>
+    <string name="ota_install">Install now</string>
+    <string name="ota_later">Later</string>
+    <string name="ota_battery">Charge to at least %1$d%% or plug in first.</string>
+    <string name="ota_space">Not enough free space: the update needs about %1$d MB.</string>
 </resources>

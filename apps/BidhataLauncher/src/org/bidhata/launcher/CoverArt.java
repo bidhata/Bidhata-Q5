@@ -35,6 +35,22 @@ final class CoverArt {
         return satSum / 256f < 0.05f;
     }
 
+    /**
+     * A soft, dark wash of the cover for behind the page: shrunk to a few dozen pixels (the
+     * ImageView's smooth upscaling does the blurring, no RenderScript needed) and darkened so
+     * white text stays readable. Small enough to keep around.
+     */
+    static Bitmap backdrop(Bitmap cover) {
+        if (cover == null) return null;
+        Bitmap tiny = Bitmap.createScaledBitmap(cover, 12, 20, true);
+        Bitmap soft = Bitmap.createScaledBitmap(tiny, 36, 60, true);
+        tiny.recycle();
+        Bitmap out = soft.copy(Bitmap.Config.ARGB_8888, true);
+        soft.recycle();
+        new android.graphics.Canvas(out).drawColor(0xB3000000);   // 70% black on top
+        return out;
+    }
+
     static Bitmap forAlbum(Context ctx, CharSequence album, CharSequence fallback) {
         String key = album != null && album.length() > 0 ? album.toString()
                 : fallback != null ? fallback.toString() : "";

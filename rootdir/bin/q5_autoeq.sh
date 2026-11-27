@@ -10,6 +10,8 @@
 #   bootanim:apply  /sdcard/Bidhata/bootanimation.zip -> /data/system/theme/bootanimation.zip
 #   bootanim:reset  remove it, back to the stock animation
 TARGET=$(getprop bidhata.autoeq.target)
+# always report back, also when a request is refused or fails: the launcher sends the next one then
+trap 'setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"' EXIT
 case "$TARGET" in
     bootanim:apply)
         mkdir -p /data/system/theme
@@ -35,6 +37,35 @@ case "$TARGET" in
         case "$at" in *[!0-9]*|"") log -t q5_autoeq "refused poweron $at" ;;
             *) setprop persist.bidhata.poweron "$at"; log -t q5_autoeq "power on at $at" ;; esac
         setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+        exit 0 ;;
+    vollimit:*)
+        # per-output music volume ceiling, percent (100 = none); AudioService reads it on every change
+        kv=${TARGET#vollimit:}; out=${kv%%:*}; pct=${kv#*:}
+        case "$out" in wired|bt|speaker) ;; *) out="" ;; esac
+        case "$pct" in *[!0-9]*|"") out="" ;; esac
+        if [ -n "$out" ] && [ "$pct" -ge 10 ] && [ "$pct" -le 100 ]; then
+            setprop persist.bidhata.vollimit.$out "$pct"; log -t q5_autoeq "volume limit $out $pct%"
+        else
+            log -t q5_autoeq "refused vollimit $kv"
+        fi
+        setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+        exit 0 ;;
+    ota:install)
+        # one-tap update: the launcher downloaded and checksum-verified this file in its private
+        # storage. TWRP runs the script once and stops at the first failure, so a failed install
+        # stays in TWRP instead of rebooting into a half-written system.
+        Z=/data/data/org.bidhata.launcher/files/update.zip
+        if [ -s "$Z" ]; then
+            mkdir -p /cache/recovery
+            printf 'install %s\nreboot system\n' "$Z" > /cache/recovery/openrecoveryscript
+            chmod 0644 /cache/recovery/openrecoveryscript
+            sync
+            log -t q5_autoeq "update: restarting into TWRP to install $Z"
+            setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+            svc power reboot recovery
+        else
+            log -t q5_autoeq "update: no downloaded update to install"
+        fi
         exit 0 ;;
     bootanim:reset)
         rm -f /data/system/theme/bootanimation.zip

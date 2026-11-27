@@ -342,6 +342,7 @@ public class HomeActivity extends Activity {
 
     /** Nothing loaded in any player: no card at all, the tiles take the room. */
     private void showNothing() {
+        heroDefault();
         spin.cancel();
         shownArt = null;
         progress.setProgress(0);
@@ -384,18 +385,40 @@ public class HomeActivity extends Activity {
         sheen.setVisibility(noCover ? View.VISIBLE : View.GONE);
         art.setVisibility(noCover ? View.INVISIBLE : View.VISIBLE);
         if (noCover) {
+            if (shownArt != null) heroDefault();
             shownArt = null;
         } else if (b != shownArt) {
             shownArt = b;
             art.setImageBitmap(b);
             art.setAlpha(0.2f);
             art.animate().alpha(1f).setDuration(260).start();
+            heroFrom(b);
         }
         play.setImageResource(R.drawable.ic_pause);
         if (resumed && vinyl.getVisibility() == View.VISIBLE) {
             if (!spin.isStarted()) spin.start(); else if (spin.isPaused()) spin.resume();
         }
     }
+
+    /** Behind the title: a soft wash of the playing cover, or the landscape when nothing plays. */
+    private void heroFrom(Bitmap cover) {
+        ImageView hero = (ImageView) findViewById(R.id.home_hero);
+        Bitmap wash = CoverArt.backdrop(cover);
+        if (wash == null) { heroDefault(); return; }
+        hero.setImageBitmap(wash);
+        hero.setAlpha(0.3f);
+        hero.animate().alpha(1f).setDuration(400).start();
+        heroIsArt = true;
+    }
+
+    private void heroDefault() {
+        if (!heroIsArt) return;
+        ImageView hero = (ImageView) findViewById(R.id.home_hero);
+        hero.setImageResource(R.drawable.home_hero);
+        heroIsArt = false;
+    }
+
+    private boolean heroIsArt;
 
     private void showState(PlaybackState s) {
         boolean playing = s != null && s.getState() == PlaybackState.STATE_PLAYING;

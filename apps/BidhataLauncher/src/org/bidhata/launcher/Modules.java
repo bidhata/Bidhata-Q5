@@ -19,7 +19,7 @@ final class Modules {
     private static final String PREFS = "modules";
 
     static final List<Module> ALL = Arrays.asList(
-            WiredBluetooth.MODULE, KeepAwake.MODULE, PowerSchedule.MODULE);
+            WiredBluetooth.MODULE, KeepAwake.MODULE, PowerSchedule.MODULE, BatteryEstimate.MODULE);
 
     private static final Set<String> running = new HashSet<>();
 

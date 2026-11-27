@@ -68,6 +68,52 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- headphone profiles: AutoEQ + max volume for one output, switched together -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="@string/profile" android:textColor="@color/text" android:textSize="14sp" />
+        <Spinner
+            android:id="@+id/profile"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/sleep_label"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="@string/sleep_timer" android:textColor="@color/text" android:textSize="14sp" />
+        <Spinner
+            android:id="@+id/sleep_timer"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- max volume for the output picked above (Wired / Bluetooth / Speaker) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="@string/vol_limit" android:textColor="@color/text" android:textSize="14sp" />
+        <Spinner
+            android:id="@+id/vol_limit"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"

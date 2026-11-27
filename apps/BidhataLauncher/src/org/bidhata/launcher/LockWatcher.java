@@ -27,9 +27,18 @@ public class LockWatcher extends Application {
         // have the home tiles and small settings files in memory before any screen asks for them
         new Thread("bidhata-warm") {
             @Override public void run() {
+                SleepTimer.recover(LockWatcher.this);
+                // the update zip is 350 MB: once that version is running, it has done its job
+                String pending = getSharedPreferences("updater", MODE_PRIVATE).getString("pending", null);
+                if (pending != null && Updater.compare(Updater.installed(), pending) >= 0) {
+                    Updater.cleanup(LockWatcher.this);
+                    getSharedPreferences("updater", MODE_PRIVATE).edit().remove("pending").apply();
+                }   // a fade cut short by a restart must not leave the volume low
                 HomeConfig.refresh();
                 getSharedPreferences("bootname", MODE_PRIVATE).getAll();
                 PowerSchedule.prefs(LockWatcher.this).getAll();
+                getSharedPreferences("battery_estimate", MODE_PRIVATE).getAll();
+                getSharedPreferences("modules", MODE_PRIVATE).getAll();
             }
         }.start();
     }

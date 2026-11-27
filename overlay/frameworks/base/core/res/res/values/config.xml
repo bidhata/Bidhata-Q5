@@ -30,4 +30,6 @@
     <!-- Wi-Fi scans less often (battery): 60 s while looking for a network, 15 min in the background -->
     <integer translatable="false" name="config_wifi_supplicant_scan_interval">60000</integer>
     <integer translatable="false" name="config_wifi_framework_scan_interval">900000</integer>
+    <!-- 60 music volume steps (ro.config.media_vol_steps): keep the safety warning at the same loudness -->
+    <integer name="config_safe_media_volume_index">40</integer>
 </resources>

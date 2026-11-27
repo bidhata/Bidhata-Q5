@@ -51,6 +51,8 @@ public class LockActivity extends Activity {
     private MediaController controller;
 
     private View content, music, idleTop, artBox, scene;
+    private ImageView backdrop;
+    private Bitmap backdropOf;
     private ImageView art;
     private TextView title, artist, route, battery, pos, dur, resume;
     private ImageButton play;
@@ -75,6 +77,7 @@ public class LockActivity extends Activity {
         idleTop = findViewById(R.id.lock_idle_top);
         artBox = findViewById(R.id.lock_art_box);
         scene = findViewById(R.id.lock_scene);
+        backdrop = (ImageView) findViewById(R.id.lock_backdrop);
         art = (ImageView) findViewById(R.id.lock_art);
         wave = (WaveformView) findViewById(R.id.lock_wave);
         title = (TextView) findViewById(R.id.lock_title);
@@ -260,6 +263,10 @@ public class LockActivity extends Activity {
         music.setVisibility(hasTrack ? View.VISIBLE : View.GONE);
         artBox.setVisibility(hasTrack ? View.VISIBLE : View.GONE);
         scene.setVisibility(hasTrack ? View.GONE : View.VISIBLE);
+        if (!hasTrack) {
+            backdrop.setVisibility(View.GONE);
+            backdropOf = null;
+        }
         idleTop.setVisibility(hasTrack ? View.GONE : View.VISIBLE);
         resume.setVisibility(hasTrack ? View.GONE : View.VISIBLE);
         prev.setVisibility(hasTrack ? View.VISIBLE : View.INVISIBLE);
@@ -280,6 +287,11 @@ public class LockActivity extends Activity {
                 art.setImageBitmap(b);
                 art.setAlpha(0f);
                 art.animate().alpha(1f).setDuration(400).start();
+            }
+            if (b != backdropOf) {
+                backdropOf = b;
+                backdrop.setImageBitmap(CoverArt.backdrop(b));
+                backdrop.setVisibility(View.VISIBLE);
             }
         } else {
             shownArt = null;
@@ -347,7 +359,11 @@ public class LockActivity extends Activity {
             int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
             int scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
             boolean charging = i.getIntExtra(BatteryManager.EXTRA_STATUS, 0) == BatteryManager.BATTERY_STATUS_CHARGING;
-            if (level >= 0) battery.setText((level * 100 / scale) + "%" + (charging ? " +" : ""));
+            if (level >= 0) {
+                int pct = level * 100 / scale;
+                String left = charging ? null : BatteryEstimate.text(LockActivity.this, pct);
+                battery.setText(pct + "%" + (charging ? " +" : "") + (left != null ? " · " + left : ""));
+            }
         }
     };
 }

@@ -7,6 +7,15 @@
     android:layout_height="match_parent"
     android:background="#FF090F12">
 
+    <!-- playing: the cover as a soft dark wash behind everything -->
+    <ImageView
+        android:id="@+id/lock_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <!-- idle scene -->
     <ImageView
         android:id="@+id/lock_scene"
