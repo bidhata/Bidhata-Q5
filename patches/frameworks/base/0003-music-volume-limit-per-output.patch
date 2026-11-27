@@ -2,14 +2,15 @@ diff --git a/services/core/java/com/android/server/audio/AudioService.java b/ser
 index 7b90c83f..b55fb272 100644
 --- a/services/core/java/com/android/server/audio/AudioService.java
 +++ b/services/core/java/com/android/server/audio/AudioService.java
-@@ -3356,6 +3356,30 @@ public class AudioService extends IAudioService.Stub {
+@@ -3356,6 +3356,31 @@ public class AudioService extends IAudioService.Stub {
          mAudioHandler.obtainMessage(MSG_PERSIST_MUSIC_ACTIVE_MS, mMusicActiveMs, 0).sendToTarget();
      }
  
 +    /**
 +     * Bidhata: a per-output music volume ceiling, so a slip of the volume key can't blast a
-+     * sensitive IEM. persist.bidhata.vollimit.{wired,bt,speaker} = percent of full scale
++     * sensitive IEM. persist.bidhata.vlim.{wired,bt,speaker} = percent of full scale
 +     * (100 or unset = no limit). Applied where every volume change lands, so no step gets past.
++     * (Property names must stay under 32 characters on Android 6, or every lookup throws.)
 +     */
 +    private static int bidhataLimit(int index, int device, int indexMax) {
 +        String out;
@@ -23,7 +24,7 @@ index 7b90c83f..b55fb272 100644
 +        } else {
 +            return index;
 +        }
-+        int pct = SystemProperties.getInt("persist.bidhata.vollimit." + out, 100);
++        int pct = SystemProperties.getInt("persist.bidhata.vlim." + out, 100);
 +        if (pct <= 0 || pct >= 100) return index;
 +        int steps = indexMax / 10;
 +        int limit = Math.max(1, steps * pct / 100) * 10;

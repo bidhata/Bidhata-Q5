@@ -196,7 +196,7 @@ public class SoundActivity extends Activity {
                             p.put("name", n);
                             p.put("out", outputKey());
                             p.put("eq", prefs.getString("active." + outputKey(), ""));
-                            String lim = sysprop("persist.bidhata.vollimit." + limitOutput());
+                            String lim = sysprop("persist.bidhata.vlim." + limitOutput());
                             p.put("limit", lim.isEmpty() ? 100 : Integer.parseInt(lim));
                             org.json.JSONArray all = loadProfiles();
                             all.put(p);
@@ -317,7 +317,7 @@ public class SoundActivity extends Activity {
         showLimit();
         limit.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long rowId) {
-                String key = "persist.bidhata.vollimit." + limitOutput();
+                String key = "persist.bidhata.vlim." + limitOutput();
                 String now = sysprop(key);
                 int cur = now.isEmpty() ? 100 : Integer.parseInt(now);
                 if (cur == LIMITS[pos]) return;
@@ -329,7 +329,7 @@ public class SoundActivity extends Activity {
 
     private void showLimit() {
         if (limit == null) return;
-        String now = sysprop("persist.bidhata.vollimit." + limitOutput());
+        String now = sysprop("persist.bidhata.vlim." + limitOutput());
         int cur;
         try { cur = now.isEmpty() ? 100 : Integer.parseInt(now); } catch (NumberFormatException e) { cur = 100; }
         int sel = 0;

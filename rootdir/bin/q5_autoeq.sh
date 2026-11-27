@@ -45,7 +45,7 @@ case "$TARGET" in
         case "$out" in wired|bt|speaker) ;; *) out="" ;; esac
         case "$pct" in *[!0-9]*|"") out="" ;; esac
         if [ -n "$out" ] && [ "$pct" -ge 10 ] && [ "$pct" -le 100 ]; then
-            setprop persist.bidhata.vollimit.$out "$pct"; log -t q5_autoeq "volume limit $out $pct%"
+            setprop persist.bidhata.vlim.$out "$pct"; log -t q5_autoeq "volume limit $out $pct%"
         else
             log -t q5_autoeq "refused vollimit $kv"
         fi
