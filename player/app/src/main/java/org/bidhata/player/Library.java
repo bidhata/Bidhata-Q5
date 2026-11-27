@@ -62,6 +62,8 @@ final class Library {
         int year;
         String artist = "";
         CollationKey key;
+        /** an album from a CUE sheet */
+        boolean cue;
         Group(String name, String sub) { this.name = name; this.sub = sub; }
     }
 
@@ -215,8 +217,23 @@ final class Library {
         }
 
         snap = new Snap(Collections.unmodifiableList(out), byPath, byId, byAlbum);
+
+        // CUE sheets: each becomes an album of its tracks, and the single big audio file it splits
+        // stops showing as one long "song" (it would only duplicate the album)
+        List<Cue.Album> cues = Cue.albums(c);
+        cueAlbums = Collections.unmodifiableList(cues);
+        if (!cues.isEmpty()) {
+            Set<String> images = new HashSet<>();
+            for (Cue.Album a : cues) images.addAll(a.audioPaths);
+            List<Track> kept = new ArrayList<>(out.size());
+            for (Track t : out) if (!images.contains(t.path)) kept.add(t);
+            snap = new Snap(Collections.unmodifiableList(kept), byPath, byId, byAlbum);
+        }
         return true;
     }
+
+    /** CUE albums found by the last load (their tracks play ranges of one file). */
+    private static volatile List<Cue.Album> cueAlbums = Collections.emptyList();
 
     private static Track fromRow(Cursor cur, Collator coll) {
         String path = cur.getString(0);
@@ -778,8 +795,21 @@ final class Library {
             g.tracks.add(t);
         }
         List<Group> out = new ArrayList<>(m.values());
+        for (Cue.Album a : cueAlbums) {
+            if (a.tracks.isEmpty()) continue;
+            Group g = new Group(a.title, a.performer);
+            g.key = coll.getCollationKey(a.title);
+            g.tracks.addAll(a.tracks);
+            g.cue = true;
+            out.add(g);
+        }
         String various = c.getString(R.string.lib_various_artists);
         for (Group g : out) {
+            if (g.cue) {
+                // CUE tracks are already in sheet order; the performer is the album artist
+                g.artist = g.sub == null ? "" : g.sub;
+                continue;
+            }
             Collections.sort(g.tracks, IN_ALBUM);
             String artist = null, albumArtist = null;
             boolean mixed = false;
