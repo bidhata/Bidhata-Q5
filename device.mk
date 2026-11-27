@@ -216,6 +216,7 @@ PRODUCT_PACKAGES += q5_poweron
 PRODUCT_PACKAGES += \
     BidhataLauncher \
     BidhataPlayer \
+    BidhataPdf \
     BidhataRecorder \
     BidhataVoice \
     FMRadio

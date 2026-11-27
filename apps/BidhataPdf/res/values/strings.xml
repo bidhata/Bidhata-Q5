@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PDF</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="library_title">PDF books</string>
+    <string name="recent">Recent</string>
+    <string name="all_pdfs">All PDFs on this player</string>
+    <string name="scanning">Looking for PDFs…</string>
+    <string name="none_found">No PDFs found. Copy some to the player or its SD card.</string>
+    <string name="need_storage">Allow storage access to find your PDFs</string>
+    <string name="need_storage_sub">Tap to allow</string>
+    <string name="recent_page">p. %1$d / %2$d</string>
+    <string name="sd_card">SD card</string>
+    <string name="page_of">%1$d / %2$d</string>
+    <string name="loading">Opening…</string>
+    <string name="go_to">Go to page</string>
+    <string name="go">Go</string>
+    <string name="night">Night</string>
+    <string name="day">Day</string>
+    <string name="fit_page">Fit page</string>
+    <string name="fit_width">Fit width</string>
+    <string name="curl_on">Curl on</string>
+    <string name="curl_off">Curl off</string>
+    <string name="copied">Opened from a temporary copy</string>
+    <string name="last_page">Last page</string>
+    <string name="first_page">First page</string>
+    <string name="page_failed">This page could not be shown.</string>
+    <string name="err_password">This PDF is password-protected. Bidhata PDF can\'t open locked files.</string>
+    <string name="err_broken">This file could not be opened. It may be damaged or not a PDF.</string>
+    <string name="err_missing">The file is gone or can\'t be read any more.</string>
+    <string name="err_empty">This PDF has no pages.</string>
+    <string name="err_too_big">This file is too large to open from here. Copy it to the player first and open it from the library.</string>
+    <string name="err_storage">Bidhata PDF needs storage access to open this file.</string>
+    <string name="err_no_file">No file to open.</string>
+</resources>
