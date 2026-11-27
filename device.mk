@@ -117,6 +117,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/preinstall/me.zhanghai.android.files_40.apk:system/preinstall/me.zhanghai.android.files_40.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/net.gsantner.markor_164.apk:system/preinstall/net.gsantner.markor_164.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/org.coolreader_32582.apk:system/preinstall/org.coolreader_32582.apk \
+    $(LOCAL_PATH)/prebuilt/preinstall/org.koreader.launcher.fdroid_119461.apk:system/preinstall/org.koreader.launcher.fdroid_119461.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/org.fdroid.fdroid_1023052.apk:system/preinstall/org.fdroid.fdroid_1023052.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/org.solovyev.android.calculator_161.apk:system/preinstall/org.solovyev.android.calculator_161.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/org.videolan.vlc_13070205.apk:system/preinstall/org.videolan.vlc_13070205.apk
@@ -216,7 +217,6 @@ PRODUCT_PACKAGES += q5_poweron
 PRODUCT_PACKAGES += \
     BidhataLauncher \
     BidhataPlayer \
-    BidhataPdf \
     BidhataRecorder \
     BidhataVoice \
     FMRadio

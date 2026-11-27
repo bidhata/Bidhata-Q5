@@ -291,6 +291,7 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
 
 **The apps that make it a complete player**
 - **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
+  **KOReader** (the KOReader community, for PDFs),
   **HeliBoard** (Helium314 and contributors), **Material Files** (Hai Zhang),
   **Markor** (Gregor Santner), **F-Droid**, and **Calculator++** (Sergey Solovyev).
 
