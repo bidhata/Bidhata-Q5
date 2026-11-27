@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.WRITE_MEDIA_STORAGE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- lyrics from LRCLib, on Wi-Fi only and only when asked for -->
+    <!-- Tools: cover search and scrobbling, only when the user turns them on -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -33,6 +34,21 @@
         <activity android:name=".NowPlayingActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />
 
         <service android:name=".PlaybackService" android:exported="false" />
+
+        <!-- Tools -->
+        <activity android:name=".ToolsActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ToolsPickActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".TagEditorActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".CoverSearchActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".ReplayGainScanActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />
+        <activity android:name=".ScrobbleSettingsActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <service android:name=".ReplayGainScanService" android:exported="false" />
+        <!-- switched on by Scrobbler only while listens wait to be sent -->
+        <receiver android:name=".ScrobbleNetReceiver" android:enabled="false" android:exported="false">
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+            </intent-filter>
+        </receiver>
 
         <!-- engine test bench, started from adb only -->
         <activity android:name=".ProbeActivity" android:exported="true" />

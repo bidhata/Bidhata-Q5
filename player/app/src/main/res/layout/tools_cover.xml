@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <include layout="@layout/tools_header" />
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <!-- the album and its cover now -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="4dp">
+            <ImageView
+                android:id="@+id/current"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:background="@drawable/cover_bg"
+                android:scaleType="centerCrop"
+                android:contentDescription="@string/tools_current_cover" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginLeft="14dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/album"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:fontFamily="serif"
+                    android:textColor="@color/text"
+                    android:textSize="18sp" />
+                <TextView
+                    android:id="@+id/artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/applies"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="14dp">
+            <TextView
+                android:id="@+id/choose"
+                style="@style/Tools.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:drawableLeft="@drawable/tools_ic_image"
+                android:drawablePadding="8dp"
+                android:paddingLeft="14dp"
+                android:text="@string/tools_choose_image" />
+            <TextView
+                android:id="@+id/remove"
+                style="@style/Tools.Button"
+                android:layout_width="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/round_btn"
+                android:textColor="@color/text_dim"
+                android:text="@string/tools_remove_cover"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/embed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginLeft="12dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginTop="6dp"
+            android:enabled="false"
+            android:textColor="@color/text_dim"
+            android:textSize="13sp"
+            android:text="@string/tools_embed" />
+
+        <TextView style="@style/Tools.Section" android:text="@string/tools_search_online" />
+        <Switch android:id="@+id/online" style="@style/Tools.Switch" android:text="@string/tools_cover_online" />
+        <Switch android:id="@+id/wifi" style="@style/Tools.Switch" android:text="@string/tools_wifi_only" />
+        <TextView
+            android:id="@+id/online_note"
+            style="@style/Tools.Body"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="4dp"
+            android:text="@string/tools_cover_online_note" />
+
+        <LinearLayout
+            android:id="@+id/search_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <include android:id="@+id/q_artist" layout="@layout/tools_field" />
+            <include android:id="@+id/q_album" layout="@layout/tools_field" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="14dp">
+                <TextView
+                    android:id="@+id/search"
+                    style="@style/Tools.Button.Primary"
+                    android:layout_width="wrap_content"
+                    android:text="@string/tools_search" />
+                <ProgressBar
+                    android:id="@+id/busy"
+                    style="@android:style/Widget.Material.ProgressBar.Small"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginLeft="12dp"
+                    android:indeterminateTint="@color/accent"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingLeft="10dp"
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="10dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+</LinearLayout>
