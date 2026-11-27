@@ -220,7 +220,7 @@ public class BluetoothActivity extends Activity {
     }
 
     private void forget(final BluetoothDevice d) {
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setMessage(getString(R.string.wifi_forget_q, name(d)))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.wifi_forget, new DialogInterface.OnClickListener() {

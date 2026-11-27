@@ -194,7 +194,7 @@ public class WifiActivity extends Activity {
         final EditText pass = new EditText(this);
         pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pass.setHint(R.string.wifi_password);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(ssid).setView(pass)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.wifi_connect, new DialogInterface.OnClickListener() {
@@ -230,7 +230,7 @@ public class WifiActivity extends Activity {
     private void forget(final String ssid) {
         final WifiConfiguration c = saved(ssid);
         if (c == null) return;
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setMessage(getString(R.string.wifi_forget_q, ssid))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.wifi_forget, new DialogInterface.OnClickListener() {

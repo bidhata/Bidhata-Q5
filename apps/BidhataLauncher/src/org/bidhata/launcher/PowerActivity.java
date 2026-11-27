@@ -35,7 +35,7 @@ public class PowerActivity extends Activity {
     // ---- one-tap updates (Updater does the work; this is just the conversation) ----
 
     private void say(CharSequence msg) {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setMessage(msg).setPositiveButton(android.R.string.ok, null).show();
     }
 
@@ -53,7 +53,7 @@ public class PowerActivity extends Activity {
                 final Updater.Release rel = (Updater.Release) r;
                 String have = Updater.installed();
                 if (Updater.compare(rel.version, have) <= 0) { say(getString(R.string.ota_latest, have)); return; }
-                new android.app.AlertDialog.Builder(PowerActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                new android.app.AlertDialog.Builder(PowerActivity.this, R.style.Theme_Bidhata_Dialog)
                         .setTitle(getString(R.string.ota_available_title, rel.version))
                         .setMessage(getString(R.string.ota_available, have, (int) (rel.zipSize / (1024 * 1024))))
                         .setNegativeButton(R.string.ota_later, null)
@@ -96,7 +96,7 @@ public class PowerActivity extends Activity {
                 if (isFinishing()) return;
                 if (e != null) { say(getString(R.string.ota_failed, e.getMessage())); return; }
                 getSharedPreferences("updater", MODE_PRIVATE).edit().putString("pending", rel.version).apply();
-                new android.app.AlertDialog.Builder(PowerActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                new android.app.AlertDialog.Builder(PowerActivity.this, R.style.Theme_Bidhata_Dialog)
                         .setTitle(R.string.ota_ready_title).setMessage(R.string.ota_ready)
                         .setNegativeButton(R.string.ota_later, null)
                         .setPositiveButton(R.string.ota_install, new android.content.DialogInterface.OnClickListener() {
@@ -112,7 +112,7 @@ public class PowerActivity extends Activity {
 
     /** Updates are flashed from TWRP; this saves people a PC and an adb command. */
     private void askRecovery() {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setMessage(R.string.power_recovery_ask)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
@@ -136,7 +136,7 @@ public class PowerActivity extends Activity {
         });
         time.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                new TimePickerDialog(PowerActivity.this, android.R.style.Theme_Material_Dialog_Alert,
+                new TimePickerDialog(PowerActivity.this, R.style.Theme_Bidhata_Dialog,
                         new TimePickerDialog.OnTimeSetListener() {
                     @Override public void onTimeSet(TimePicker tp, int h, int m) {
                         p.edit().putInt(key + "_h", h).putInt(key + "_m", m).putBoolean(key + "_on", true).apply();

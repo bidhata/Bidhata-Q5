@@ -182,7 +182,7 @@ public class HomeActivity extends Activity {
 
     /** Long-press on a tile: edit the tiles as a text file, or go back to the default. */
     private void askEditHome() {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.home_edit_title)
                 .setItems(new CharSequence[] { getString(R.string.home_edit), getString(R.string.home_reset) },
                         new android.content.DialogInterface.OnClickListener() {

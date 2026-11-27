@@ -11,6 +11,17 @@
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text_dim</item>
         <item name="android:windowAnimationStyle">@style/PageAnim</item>
+        <item name="android:alertDialogTheme">@style/Theme.Bidhata.Dialog</item>
+    </style>
+
+    <!-- every dialog (pickers, confirmations, password prompts): the page surface and the amber
+         accent instead of Material's grey and teal -->
+    <style name="Theme.Bidhata.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/surface</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_dim</item>
     </style>
 
     <!-- home: the landscape runs up under a see-through status bar -->

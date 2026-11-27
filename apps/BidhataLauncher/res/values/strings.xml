@@ -208,4 +208,10 @@
     <string name="about_android_details_sub">Legal, licences, status</string>
     <string name="about_made_by">Made by Krish Paul and contributors · Apache 2.0</string>
     <string name="copied">Copied</string>
+    <string name="dt_auto">Set automatically from the internet</string>
+    <string name="dt_date">Date</string>
+    <string name="dt_time">Time</string>
+    <string name="dt_zone">Time zone</string>
+    <string name="dt_zone_find">Search a city</string>
+    <string name="dt_24h">24-hour clock</string>
 </resources>

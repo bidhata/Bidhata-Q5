@@ -27,7 +27,7 @@ public class SettingsHubActivity extends Activity {
         battery = add(col, R.string.hub_battery, BatteryActivity.class);
         storage = add(col, R.string.hub_storage, StorageActivity.class);
         add(col, R.string.power_title, PowerActivity.class);
-        col.addView(Rows.row(this, getString(R.string.hub_date), null, open(Settings.ACTION_DATE_SETTINGS)));
+        add(col, R.string.hub_date, DateTimeActivity.class);
         View about = add(col, R.string.hub_about, AboutActivity.class);
         if (!Updater.installed().isEmpty()) Rows.setSub(about, "Bidhata-Q5 " + Updater.installed());
         col.addView(Rows.heading(this, getString(R.string.hub_more_heading)));
@@ -55,18 +55,5 @@ public class SettingsHubActivity extends Activity {
         });
         col.addView(r);
         return r;
-    }
-
-    /** For pages Bidhata doesn't draw yet: Android's own screen, explicitly (not our redirects). */
-    private View.OnClickListener open(final String action) {
-        return new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try {
-                    startActivity(new Intent(action).setPackage("com.android.settings"));
-                } catch (RuntimeException e) {
-                    startActivity(new Intent(Settings.ACTION_SETTINGS).setPackage("com.android.settings"));
-                }
-            }
-        };
     }
 }

@@ -184,7 +184,7 @@ public class SoundActivity extends Activity {
         final android.widget.EditText name = new android.widget.EditText(this);
         name.setHint(R.string.profile_name_hint);
         name.setSingleLine(true);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.profile_save).setView(name)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
@@ -213,7 +213,7 @@ public class SoundActivity extends Activity {
         final org.json.JSONArray all = loadProfiles();
         CharSequence[] names = new CharSequence[all.length()];
         for (int i = 0; i < names.length; i++) names[i] = all.optJSONObject(i).optString("name");
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.profile_delete)
                 .setItems(names, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int which) {

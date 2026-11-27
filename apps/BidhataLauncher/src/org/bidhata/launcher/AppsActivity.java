@@ -55,7 +55,7 @@ public class AppsActivity extends Activity {
         in.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(16),
                 new android.text.InputFilter.AllCaps() });
         in.setText(bootValue.getText());
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.bootname_title)
                 .setView(in)
                 .setPositiveButton(R.string.bootname_save, new android.content.DialogInterface.OnClickListener() {

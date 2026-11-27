@@ -99,7 +99,7 @@ public class DisplayActivity extends Activity {
             names[i] = timeoutName(this, TIMEOUTS[i]);
             if (TIMEOUTS[i] == timeout(this)) cur = i;
         }
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.screen_off_after)
                 .setSingleChoiceItems(names, cur, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) {
@@ -113,7 +113,7 @@ public class DisplayActivity extends Activity {
     private void pickScale() {
         String[] names = new String[SCALES.length];
         for (int i = 0; i < SCALES.length; i++) names[i] = getString(SCALE_NAMES[i]);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setTitle(R.string.text_size)
                 .setItems(names, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) { setFontScale(SCALES[w]); }
