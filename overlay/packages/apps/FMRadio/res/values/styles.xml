@@ -18,7 +18,7 @@
 <resources>
 
     <style name="AppTheme" parent="@android:style/Theme.Material">
-        <item name="android:colorAccent">#FF7FD4FF</item>
+        <item name="android:colorAccent">#FFF0841E</item>
         <item name="android:colorPrimaryDark">@color/theme_primarydark_color</item>
         <item name="android:colorPrimary">@color/theme_primary_color</item>
         <item name="android:windowBackground">@color/theme_windowBackground</item>
@@ -27,7 +27,7 @@
     </style>
 
     <style name="LightTheme" parent="@android:style/Theme.Material">
-        <item name="android:colorAccent">#FF7FD4FF</item>
+        <item name="android:colorAccent">#FFF0841E</item>
         <item name="android:textColorPrimary">@color/theme_title_color</item>
         <item name="android:colorPrimaryDark">@color/theme_primarydark_color</item>
         <item name="android:colorPrimary">@color/theme_primary_color</item>

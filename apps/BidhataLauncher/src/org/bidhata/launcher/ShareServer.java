@@ -170,7 +170,7 @@ final class ShareServer implements Runnable {
         h.append("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>")
          .append("<title>Q5 ").append(esc(path)).append("</title><style>")
          .append("body{background:#121212;color:#ececec;font-family:sans-serif;margin:0;padding:16px}")
-         .append("a{color:#7fd4ff;text-decoration:none}h1{font-weight:300;font-size:20px}")
+         .append("a{color:#f0841e;text-decoration:none}h1{font-weight:300;font-size:20px}")
          .append("table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #26262a}")
          .append(".d{color:#8e8e93;font-size:13px;text-align:right}form{background:#1c1c1e;padding:12px;border-radius:10px;margin:12px 0}")
          .append("</style></head><body><h1>Bidhata Q5 &mdash; ").append(esc(path)).append("</h1>")
