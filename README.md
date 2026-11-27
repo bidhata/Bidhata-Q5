@@ -288,6 +288,11 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   **OpenSLR 37 / Google** and **CMU Indic** Bengali recordings, **IIT Madras Indic TTS** (Hindi) and
   the **Lessac / Blizzard 2013** corpus (English). The voice packs live on the SD card, under
   their own licences (`tts/NOTICE.md`).
+- **Microsoft**, for the neural voices of Edge's "Read aloud", which Bidhata Voice uses online
+  when connected (an unofficial free service that may change; the text being read is sent to
+  Microsoft while this is on, and it can be switched off). And **edge-tts** by rany2 (GPL-3.0),
+  whose work showed how that service is spoken to: our Java client follows it, and its token
+  routine is a translation of edge-tts's `drm.py` (`tts/NOTICE.md`).
 
 **The apps that make it a complete player**
 - **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
@@ -302,7 +307,7 @@ And the people who tear these cheap players apart and write it up. You know who 
 My own code in this tree is Apache 2.0 (see [LICENSE](LICENSE)). Everything else keeps its own
 licence. JamesDSP (`prebuilt/jamesdsp`) is GPL-3.0; its source is at
 <https://github.com/james34602/JamesDSPManager>. Bidhata Voice includes sherpa-onnx (Apache 2.0),
-ONNX Runtime (MIT) and espeak-ng (GPL-3.0); details in `tts/NOTICE.md`. Bidhata Player's engine includes Flick (MIT),
+ONNX Runtime (MIT) and espeak-ng (GPL-3.0), and can use Microsoft's online voices; details in `tts/NOTICE.md`. Bidhata Player's engine includes Flick (MIT),
 Symphonia (MPL-2.0) and SoundTouch (LGPL-2.1, statically linked; everything needed to rebuild and
 relink it is in this repo): see [player/NOTICE.md](player/NOTICE.md). Proprietary
 MediaTek files and third-party APKs are not in this repo: `extract-files.sh` takes the drivers

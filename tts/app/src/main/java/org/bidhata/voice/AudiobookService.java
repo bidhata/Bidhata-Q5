@@ -33,7 +33,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renders a book to Audiobooks/<title>/<NN chapter>.m4a with the on-device voices.
+ * Renders a book to Audiobooks/<title>/<NN chapter>.m4a. With the voice left on "by the book's
+ * script" it uses the online voices while connected, chapter by chapter (a chapter started
+ * offline stays offline, its file has one sample rate); a sentence the service does not answer
+ * is read with the on-device voice. A voice picked by name is always the on-device one.
  *
  * Battery rules: works only while the charger is connected and the battery is below 45 °C, holds a
  * partial wake lock only while actually rendering, and steps aside while a reader is speaking.
@@ -238,11 +241,14 @@ public class AudiobookService extends Service {
         File file = new File(path);
         progress(getString(R.string.ab_preparing, file.getName()), -1, true);
         Book book = Book.open(file);
-        Voice v = voiceId == null || voiceId.length() == 0 ? null : VoiceStore.byId(voiceId);
-        if (v == null) v = VoiceStore.forLang(this, bookLang(book));
-        if (v == null) throw new IOException(getString(R.string.ab_no_voice));
-        int sid = Prefs.speaker(this, v);
+        boolean auto = voiceId == null || voiceId.length() == 0;
+        String lang = bookLang(book);
+        Voice v = auto ? null : VoiceStore.byId(voiceId);
+        if (v == null) v = VoiceStore.forLang(this, lang);
+        if (v == null && !(auto && Prefs.online(this))) throw new IOException(getString(R.string.ab_no_voice));
+        int sid = v == null ? 0 : Prefs.speaker(this, v);
         float speed = Prefs.rate(this) / 100f;
+        Cloud cloud = Cloud.get(this);
 
         File dir = new File(Environment.getExternalStorageDirectory(), "Audiobooks/" + safe(book.title, 100));
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
@@ -252,15 +258,25 @@ public class AudiobookService extends Service {
             Book.Chapter ch = book.chapters.get(i);
             String base = String.format(Locale.US, n > 99 ? "%03d" : "%02d", i + 1) + " " + safe(ch.title, 80);
             if (new File(dir, base + ".m4a").exists() || new File(dir, base + ".wav").exists()) continue;
-            List<String> pieces = Splitter.chunks(TextNorm.prepare(ch.text, v.lang), false);
             String label = getString(R.string.ab_chapter, book.title, i + 1, n);
+            boolean online = auto && cloud.usable();
+            if (!online && v == null) {
+                // online only, and no network right now: wait for it
+                waitNetwork(engine, cloud);
+                i--;
+                continue;
+            }
+            List<Planner.Piece> pieces = online ? Planner.planOnline(this, ch.text, lang, null) : null;
+            List<String> offline = online ? null : Splitter.chunks(TextNorm.prepare(ch.text, v.lang), false);
+            int count = online ? pieces.size() : offline.size();
+            int rate = online ? Cloud.RATE : v.sampleRate;
 
             File out = null;
             PcmSink sink = null;
             if (!wavOnly) {
                 out = new File(dir, base + ".m4a.part");
                 try {
-                    sink = new PcmSink.Aac(out, v.sampleRate);
+                    sink = new PcmSink.Aac(out, rate);
                 } catch (IOException e) {
                     Log.w(TAG, "no AAC encoder, writing WAV", e);
                     out.delete();
@@ -269,17 +285,23 @@ public class AudiobookService extends Service {
             }
             if (sink == null) {
                 out = new File(dir, base + ".wav.part");
-                sink = new PcmSink.Wav(out, v.sampleRate);
+                sink = new PcmSink.Wav(out, rate);
             }
             boolean ok = false;
             try {
-                short[] gap = new short[v.sampleRate * SENTENCE_GAP_MS / 1000];
-                for (int k = 0; k < pieces.size(); k++) {
-                    String piece = pieces.get(k);
-                    short[] pcm = renderPiece(engine, v, sid, speed, piece);
-                    sink.write(pcm);
+                short[] gap = new short[rate * SENTENCE_GAP_MS / 1000];
+                for (int k = 0; k < count; k++) {
+                    String piece;
+                    if (online) {
+                        Planner.Piece p = pieces.get(k);
+                        piece = p.text;
+                        sink.write(renderOnline(engine, cloud, p, speed));
+                    } else {
+                        piece = offline.get(k);
+                        sink.write(renderPiece(engine, v, sid, speed, piece));
+                    }
                     if (endsSentence(piece)) sink.write(gap);
-                    progress(label, (int) ((i * 100L + k * 100L / pieces.size()) / n), true);
+                    progress(label, (int) ((i * 100L + k * 100L / count) / n), true);
                 }
                 sink.finish();
                 ok = true;
@@ -310,6 +332,44 @@ public class AudiobookService extends Service {
                 // unloaded in between (a reader switched voices): wait for it again
             }
             check();
+        }
+    }
+
+    /**
+     * One online piece at 24 kHz. If the service fails, this piece (and, while the cloud is
+     * down, the following ones) is read with the on-device voice of its language; with none
+     * installed it waits for the network.
+     */
+    private short[] renderOnline(final Engine engine, Cloud cloud, Planner.Piece p, float speed) throws Exception {
+        Engine.Stop stop = new Engine.Stop() {
+            @Override public boolean stopped() { return cancelled || engine.liveNow(); }
+        };
+        while (true) {
+            waitReady(engine);
+            if (cloud.usable()) {                      // also honours the switch mid-chapter
+                short[] pcm = cloud.speakAll(p.cloud, Math.round((speed - 1f) * 100), p.text, stop);
+                if (pcm != null) return pcm;
+                check();
+                if (engine.liveNow()) continue;        // a reader took over: this piece again later
+            }
+            List<Planner.Piece> off = Planner.offlineFor(this, p);
+            if (off.isEmpty()) { waitNetwork(engine, cloud); continue; }
+            Pcm.Builder all = new Pcm.Builder();
+            for (Planner.Piece o : off) {
+                short[] pcm = renderPiece(engine, o.voice, o.sid, speed, o.text);
+                all.add(Pcm.resample(pcm, o.voice.sampleRate, Cloud.RATE));
+            }
+            return all.build();
+        }
+    }
+
+    /** Waits (cancellably, and like waitReady for the charger) until the online voices work again. */
+    private void waitNetwork(Engine engine, Cloud cloud) throws Cancelled, InterruptedException {
+        while (true) {
+            waitReady(engine);
+            if (cloud.usable()) return;
+            progress(getString(R.string.ab_wait_network), -1, true);
+            synchronized (gate) { gate.wait(30000); }
         }
     }
 

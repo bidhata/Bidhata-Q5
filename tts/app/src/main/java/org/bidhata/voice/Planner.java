@@ -28,10 +28,16 @@ final class Planner {
     private Planner() { }
 
     static final class Piece {
+        /** The on-device voice; null for an online piece (its fallback is found when needed). */
         final Voice voice;
         final int sid;
         final String text;
-        Piece(Voice v, int sid, String text) { this.voice = v; this.sid = sid; this.text = text; }
+        /** Online pieces: the Edge voice name and the piece's language. */
+        final String cloud, lang;
+        Piece(Voice v, int sid, String text) { this(v, sid, text, null, v.lang); }
+        Piece(Voice v, int sid, String text, String cloud, String lang) {
+            this.voice = v; this.sid = sid; this.text = text; this.cloud = cloud; this.lang = lang;
+        }
     }
 
     /** A run of another script needs this many letters (two or three words) to get its own voice. */
@@ -91,6 +97,54 @@ final class Planner {
             add(c, out, v, prefer, sid, r.text, first);
             first = false;
         }
+        return out;
+    }
+
+    // --- online --------------------------------------------------------------------------------
+
+    /** Latin runs shorter than this stay with a Bengali or Hindi online voice (they read English words well). */
+    private static final int ONLINE_KEEP_LATIN = 40;
+
+    /**
+     * Pieces for the online voices: whole sentences (the neural voices need the sentence for
+     * their intonation, and they are fast), each in the voice of its script. Numbers and
+     * abbreviations are left as written: the service reads them better than our expansion.
+     * Needs no voice pack and never touches the on-device models.
+     *
+     * @param force an online voice for its own language (Settings samples), or null
+     */
+    static List<Piece> planOnline(Context c, String raw, String lang, String force) {
+        List<Piece> out = new ArrayList<Piece>();
+        String text = TextNorm.clean(raw);
+        if (text.length() == 0) return out;
+        String dom = Script.dominant(text);
+        if (dom == null) dom = fallbackLang(c, lang, null);
+        for (Script.Run seg : Script.voiceRuns(text, dom, ONLINE_KEEP_LATIN)) {
+            String voice = force != null && seg.lang.equals(CloudVoices.langOf(force)) ? force : Prefs.onlineVoice(c, seg.lang);
+            for (String s : Splitter.chunks(seg.text, false, WHOLE_SENTENCE)) {
+                if (!sayable(s)) continue;
+                out.add(new Piece(null, 0, s, voice, seg.lang));
+            }
+        }
+        return out;
+    }
+
+    /** False for pieces of only punctuation and spaces, which have nothing to say. */
+    private static boolean sayable(String s) {
+        for (int i = 0; i < s.length(); i++) if (Character.isLetterOrDigit(s.charAt(i))) return true;
+        return false;
+    }
+
+    /**
+     * The on-device pieces for one online piece that could not be spoken online: its language's
+     * installed voice (or any), cut as the offline settings say. Empty if no voice is installed.
+     */
+    static List<Piece> offlineFor(Context c, Piece p) {
+        List<Piece> out = new ArrayList<Piece>();
+        Voice v = VoiceStore.forLang(c, p.lang);
+        if (v == null && !VoiceStore.all().isEmpty()) v = VoiceStore.all().get(0);
+        if (v == null) return out;
+        add(c, out, v, null, -1, p.text, true);
         return out;
     }
 

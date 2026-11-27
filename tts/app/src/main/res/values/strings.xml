@@ -7,7 +7,12 @@
     <string name="delete">Delete</string>
 
     <!-- settings -->
-    <string name="sec_languages">Languages</string>
+    <string name="sec_online">Online voices</string>
+    <string name="online_title">Online voices (when connected)</string>
+    <string name="online_on">On: Microsoft\'s neural voices read while there is Wi-Fi, the voices on the player otherwise. The text being read is sent to Microsoft. Tap to turn off.</string>
+    <string name="online_off">Off: only the voices on the player are used and nothing leaves it. Tap to turn on (the text being read is then sent to Microsoft).</string>
+    <string name="online_not_connected">Not connected: online voices need Wi-Fi</string>
+    <string name="sec_offline">Offline voice</string>
     <string name="lang_ben">বাংলা · Bengali</string>
     <string name="lang_hin">हिन्दी · Hindi</string>
     <string name="lang_eng">English</string>
@@ -42,7 +47,7 @@
     <string name="stop">Stop</string>
     <string name="test_default">আমি বিধাতা ভয়েস। मैं हिन्दी भी बोलती हूँ। And English too.</string>
     <string name="tts_unavailable">The speech service did not start</string>
-    <string name="about_rtf">Voices run on the player itself, nothing goes online. They need two to three seconds of work per second of speech, so readers pause between sentences. For gap-free listening, make an audiobook.</string>
+    <string name="about_rtf">Offline voices run on the player itself. They need two to three seconds of work per second of speech, so readers pause between sentences; for gap-free listening, make an audiobook. Online voices come from Microsoft Edge\'s free Read Aloud service, which is not an official offering and may change or stop; when it does not answer within three seconds, the offline voice reads instead.</string>
 
     <!-- install help -->
     <string name="install_title">Adding voices</string>
@@ -53,11 +58,11 @@
 
     <!-- audiobook -->
     <string name="ab_title">Make audiobook</string>
-    <string name="ab_intro">The book is rendered chapter by chapter to Audiobooks/&lt;title&gt; as .m4a files, only while the player is charging. Rendering takes about three times as long as the audio: roughly 3 hours of speech per 8 hours on the charger. Stopping is safe; finished chapters are kept and skipped next time.</string>
+    <string name="ab_intro">The book is rendered chapter by chapter to Audiobooks/&lt;title&gt; as .m4a files, only while the player is charging. With the voice set by the book\'s script and online voices on, chapters are read online while there is Wi-Fi, which is quick. Offline voices take about three times as long as the audio: roughly 3 hours of speech per 8 hours on the charger. Stopping is safe; finished chapters are kept and skipped next time.</string>
     <string name="ab_book">Book</string>
     <string name="ab_book_none">Choose a .txt or .epub file</string>
     <string name="ab_voice">Voice</string>
-    <string name="ab_voice_auto">By the book\'s script</string>
+    <string name="ab_voice_auto">By the book\'s script (online when connected)</string>
     <string name="ab_start">Start</string>
     <string name="ab_cancel">Cancel rendering</string>
     <string name="ab_idle">Nothing is being rendered</string>
@@ -74,6 +79,7 @@
     <string name="ab_wait_hot">Paused: the battery is warm</string>
     <string name="ab_wait_reader">Paused while a reader is speaking</string>
     <string name="ab_wait_voice">Loading the voice</string>
+    <string name="ab_wait_network">Waiting for Wi-Fi (no offline voice for this book)</string>
     <string name="ab_done">Finished: %1$s</string>
     <string name="ab_done_text">%1$d chapters in Audiobooks</string>
     <string name="ab_failed">Could not render: %1$s</string>

@@ -21,4 +21,10 @@
    `/sdcard/Bidhata/Voices` (`adb push <out>/Voices /sdcard/Bidhata/`).
 5. Needs the `__write_chk` / `__fwrite_chk` libc shim already in `libq5_shim` (0.5.0).
 
-The app has no INTERNET permission: everything is on the player.
+6. **Online voices**: the app has the INTERNET and ACCESS_NETWORK_STATE permissions for the
+   online voices (Microsoft Edge Read Aloud, see `NOTICE.md`). They are on by default and used
+   only while a network is connected; Settings → "Online voices (when connected)" turns them off,
+   after which nothing leaves the player. Without a voice pack on the card the engine still
+   works online; offline it then reports no voice.
+   Host check of the client: `tts/tools/test-cloud.sh` (offline) and
+   `tts/tools/test-cloud.sh live out.mp3` (speaks a Bengali sentence through the real service).

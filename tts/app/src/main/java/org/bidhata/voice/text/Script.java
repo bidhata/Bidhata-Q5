@@ -110,4 +110,31 @@ public final class Script {
         }
         return out;
     }
+
+    /**
+     * Runs for voices that read mixed text well (the online ones): every Bengali or Devanagari
+     * letter goes to its own language, since an English voice cannot read those scripts, but in
+     * mostly Indic text ({@code dom}) a Latin run shorter than {@code keepLatin} letters stays with
+     * the nearest Indic run. Neutral text with no letters at all is given {@code dom}.
+     */
+    public static List<Run> voiceRuns(String text, String dom, int keepLatin) {
+        List<Run> runs = runs(text, 1);
+        String[] langs = new String[runs.size()];
+        for (int i = 0; i < langs.length; i++) langs[i] = runs.get(i).lang == null ? dom : runs.get(i).lang;
+        for (int i = 0; i < langs.length; i++) {
+            if (ENG.equals(dom) || !ENG.equals(langs[i]) || runs.get(i).letters >= keepLatin) continue;
+            String near = null;
+            for (int k = i - 1; k >= 0 && near == null; k--) if (!ENG.equals(langs[k])) near = langs[k];
+            for (int k = i + 1; k < langs.length && near == null; k++) if (!ENG.equals(langs[k])) near = langs[k];
+            if (near != null) langs[i] = near;
+        }
+        List<Run> out = new ArrayList<Run>();
+        for (int i = 0; i < langs.length; i++) {
+            Run r = runs.get(i);
+            Run last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && last.lang.equals(langs[i])) out.set(out.size() - 1, new Run(last.lang, last.text + r.text, last.letters + r.letters));
+            else out.add(new Run(langs[i], r.text, r.letters));
+        }
+        return out;
+    }
 }

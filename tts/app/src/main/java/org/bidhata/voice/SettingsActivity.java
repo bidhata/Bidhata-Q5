@@ -49,7 +49,25 @@ public class SettingsActivity extends Activity {
     private void build() {
         LinearLayout col = Ui.page(this, getString(R.string.app_name));
 
-        Ui.section(col, getString(R.string.sec_languages));
+        Ui.section(col, getString(R.string.sec_online));
+        final boolean online = Prefs.online(this);
+        Ui.row(col, getString(R.string.online_title), getString(online ? R.string.online_on : R.string.online_off),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        Prefs.setOnline(SettingsActivity.this, !online);
+                        build();
+                    }
+                });
+        if (online) {
+            for (int i = 0; i < LANGS.length; i++) {
+                final String lang = LANGS[i];
+                Ui.row(col, getString(LANG_NAMES[i]), CloudVoices.label(Prefs.onlineVoice(this, lang)), new View.OnClickListener() {
+                    @Override public void onClick(View view) { pickOnline(lang); }
+                });
+            }
+        }
+
+        Ui.section(col, getString(R.string.sec_offline));
         for (int i = 0; i < LANGS.length; i++) {
             final String lang = LANGS[i];
             final Voice v = VoiceStore.forLang(this, lang);
@@ -164,6 +182,40 @@ public class SettingsActivity extends Activity {
         dlg[0] = Ui.show(new AlertDialog.Builder(this).setTitle(R.string.speaker).setView(sv));
     }
 
+    /** Online voices of one language, each with its own Play sample button. */
+    private void pickOnline(final String lang) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
+        final AlertDialog[] dlg = new AlertDialog[1];
+        String chosen = Prefs.onlineVoice(this, lang);
+        for (final String name : CloudVoices.of(lang)) {
+            LinearLayout r = Ui.hrow(box);
+            TextView t = new TextView(this);
+            t.setText(CloudVoices.label(name) + (name.equals(chosen) ? "  ✓" : ""));
+            t.setTextColor(getColor(name.equals(chosen) ? R.color.accent : R.color.text));
+            t.setTextSize(15);
+            t.setMinHeight(Ui.dp(this, 48));
+            t.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            t.setBackgroundResource(R.drawable.row_bg);
+            t.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    Prefs.setOnlineVoice(SettingsActivity.this, lang, name);
+                    if (dlg[0] != null) dlg[0].dismiss();
+                    build();
+                }
+            });
+            r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            Ui.button2(r, getString(R.string.play_sample), new View.OnClickListener() {
+                @Override public void onClick(View view) { playOnline(name, lang); }
+            });
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+        dlg[0] = Ui.showCancel(new AlertDialog.Builder(this).setTitle(LANG_NAMES[indexOf(lang)]).setView(sv));
+    }
+
     private static int[] range(int n) {
         int[] r = new int[n];
         for (int i = 0; i < n; i++) r[i] = i;
@@ -276,6 +328,16 @@ public class SettingsActivity extends Activity {
         if (sid >= 0) p.putInt(BidhataTtsService.EXTRA_SPEAKER, sid);
         if (!Engine.get(this).isLoaded(v.id)) Toast.makeText(this, R.string.first_sample_slow, Toast.LENGTH_LONG).show();
         say(GetSampleTextActivity.sample(v.lang), p);
+    }
+
+    private void playOnline(String name, String lang) {
+        if (!Cloud.get(this).connected()) {
+            Toast.makeText(this, R.string.online_not_connected, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Bundle p = new Bundle();
+        p.putString(BidhataTtsService.EXTRA_CLOUD_VOICE, name);
+        say(GetSampleTextActivity.sample(lang), p);
     }
 
     private void say(String text, Bundle params) {

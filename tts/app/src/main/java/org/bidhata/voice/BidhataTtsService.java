@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks2;
 import android.media.AudioFormat;
 import android.os.Bundle;
 import android.os.Process;
+import android.os.SystemClock;
 import android.speech.tts.SynthesisCallback;
 import android.speech.tts.SynthesisRequest;
 import android.speech.tts.TextToSpeech;
@@ -22,7 +23,10 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The system text-to-speech engine: Bengali, Hindi and English with on-device sherpa-onnx voices.
+ * The system text-to-speech engine: Bengali, Hindi and English. Online (Microsoft Edge neural
+ * voices, see {@link Cloud}) while connected and switched on; otherwise, and for any sentence the
+ * service does not answer in time, the on-device sherpa-onnx voices. While online works the
+ * on-device models are not loaded at all.
  *
  * Start-up never waits for a model (Cool Reader gives an engine 10 s to bind, a model takes
  * 13–16 s to load): the last used voice starts loading in the background and a request that
@@ -36,6 +40,8 @@ public class BidhataTtsService extends TextToSpeechService {
     /** Bundle extras for speak(): force a voice id / speaker (Settings samples). */
     public static final String EXTRA_VOICE = "org.bidhata.voice.VOICE";
     public static final String EXTRA_SPEAKER = "org.bidhata.voice.SPEAKER";
+    /** Bundle extra for speak(): an online voice name (Settings samples; tried even if marked down). */
+    public static final String EXTRA_CLOUD_VOICE = "org.bidhata.voice.CLOUD_VOICE";
 
     /** audioAvailable() takes at most 8192 bytes on Android 6. */
     private static final int MAX_WRITE_SAMPLES = 4096;
@@ -71,10 +77,14 @@ public class BidhataTtsService extends TextToSpeechService {
                 return t;
             }
         });
-        // warm up the voice used last, before super.onCreate() asks for the system locale's one
-        // (which would otherwise win: onLoadLanguage only preloads into an empty engine)
+        // online: open the connection now; else warm up the voice used last, before
+        // super.onCreate() asks for the system locale's one (which would otherwise win:
+        // onLoadLanguage only preloads into an empty engine)
         Engine e = Engine.get(this);
-        if (e.isEmpty()) {
+        Cloud cloud = Cloud.get(this);
+        if (cloud.usable()) {
+            cloud.warm();
+        } else if (e.isEmpty()) {
             Voice v = VoiceStore.byId(Prefs.lastVoice(this));
             if (v == null) v = VoiceStore.forLang(this, Prefs.defaultLang(this));
             e.preload(v);
@@ -108,12 +118,19 @@ public class BidhataTtsService extends TextToSpeechService {
 
     // --- languages ----------------------------------------------------------------------------
 
+    /** A language can be spoken with an installed voice, or online when that is switched on. */
+    private boolean canSpeak(String l) {
+        return l != null && (VoiceStore.forLang(this, l) != null || Prefs.online(this));
+    }
+
+    private static String country3(String l) { return Script.ENG.equals(l) ? "USA" : "IND"; }
+
     @Override
     protected int onIsLanguageAvailable(String lang, String country, String variant) {
         String l = Voice.normLang(lang);
-        Voice v = l == null ? null : VoiceStore.forLang(this, l);
-        if (v == null) return TextToSpeech.LANG_NOT_SUPPORTED;
-        if (country != null && (country.equalsIgnoreCase(v.country3()) || country.equalsIgnoreCase(v.locale().getCountry()))) {
+        if (!canSpeak(l)) return TextToSpeech.LANG_NOT_SUPPORTED;
+        String c3 = country3(l), c2 = Script.ENG.equals(l) ? "US" : "IN";
+        if (country != null && (country.equalsIgnoreCase(c3) || country.equalsIgnoreCase(c2))) {
             return TextToSpeech.LANG_COUNTRY_AVAILABLE;
         }
         return TextToSpeech.LANG_AVAILABLE;
@@ -121,9 +138,12 @@ public class BidhataTtsService extends TextToSpeechService {
 
     @Override
     protected String[] onGetLanguage() {
-        if (language[0].length() == 0 && !VoiceStore.all().isEmpty()) {
-            Voice v = VoiceStore.all().get(0);
-            return new String[] {v.lang, v.country3(), ""};
+        if (language[0].length() == 0) {
+            if (!VoiceStore.all().isEmpty()) {
+                Voice v = VoiceStore.all().get(0);
+                return new String[] {v.lang, v.country3(), ""};
+            }
+            if (Prefs.online(this)) return new String[] {Script.BEN, "IND", ""};
         }
         return language;
     }
@@ -132,13 +152,22 @@ public class BidhataTtsService extends TextToSpeechService {
     protected int onLoadLanguage(String lang, String country, String variant) {
         int status = onIsLanguageAvailable(lang, country, variant);
         if (status < 0) return status;
-        Voice v = VoiceStore.forLang(this, Voice.normLang(lang));
-        language = new String[] {v.lang, status == TextToSpeech.LANG_COUNTRY_AVAILABLE ? v.country3() : "", ""};
-        // only warm up when nothing is there yet: readers often announce English for any book,
-        // and swapping out the voice actually in use would cost 15 s on the next sentence
-        Engine e = Engine.get(this);
-        if (e.isEmpty()) e.preload(v);
+        String l = Voice.normLang(lang);
+        language = new String[] {l, status == TextToSpeech.LANG_COUNTRY_AVAILABLE ? country3(l) : "", ""};
+        warmUp(VoiceStore.forLang(this, l));
         return status;
+    }
+
+    /**
+     * Gets ready for speech: the online connection, or (offline) the model, but only when nothing
+     * is loaded yet: readers often announce English for any book, and swapping out the voice
+     * actually in use would cost 15 s on the next sentence.
+     */
+    private void warmUp(Voice v) {
+        Cloud cloud = Cloud.get(this);
+        if (cloud.usable()) { cloud.warm(); return; }
+        Engine e = Engine.get(this);
+        if (v != null && e.isEmpty()) e.preload(v);
     }
 
     @Override
@@ -148,10 +177,21 @@ public class BidhataTtsService extends TextToSpeechService {
 
     // --- voices (API 21) ----------------------------------------------------------------------
 
-    /** Voice names: "<pack id>" (saved speaker) or "<pack id>#<speaker>". */
+    /**
+     * Voice names: "<pack id>" (saved speaker) or "<pack id>#<speaker>" on the device, and the
+     * Edge names ("bn-IN-TanishaaNeural") online.
+     */
     @Override
     public List<android.speech.tts.Voice> onGetVoices() {
         List<android.speech.tts.Voice> out = new ArrayList<android.speech.tts.Voice>();
+        if (Prefs.online(this)) {
+            for (String l : new String[] {Script.BEN, Script.HIN, Script.ENG}) {
+                for (String name : CloudVoices.of(l)) {
+                    out.add(new android.speech.tts.Voice(name, CloudVoices.locale(name), android.speech.tts.Voice.QUALITY_VERY_HIGH,
+                            android.speech.tts.Voice.LATENCY_NORMAL, true, new HashSet<String>()));
+                }
+            }
+        }
         for (Voice v : VoiceStore.all()) {
             out.add(apiVoice(v.id, v));
             for (int sid : v.speakers) out.add(apiVoice(v.id + "#" + sid, v));
@@ -178,6 +218,7 @@ public class BidhataTtsService extends TextToSpeechService {
 
     @Override
     public int onIsValidVoiceName(String name) {
+        if (CloudVoices.known(name)) return Prefs.online(this) ? TextToSpeech.SUCCESS : TextToSpeech.ERROR;
         Voice v = voiceOf(name);
         int sid = speakerOf(name);
         return v != null && (sid < 0 || v.hasSpeaker(sid)) ? TextToSpeech.SUCCESS : TextToSpeech.ERROR;
@@ -186,15 +227,17 @@ public class BidhataTtsService extends TextToSpeechService {
     @Override
     public int onLoadVoice(String name) {
         if (onIsValidVoiceName(name) != TextToSpeech.SUCCESS) return TextToSpeech.ERROR;
-        Engine e = Engine.get(this);
-        if (e.isEmpty()) e.preload(voiceOf(name));
+        String l = CloudVoices.langOf(name);
+        warmUp(l != null ? VoiceStore.forLang(this, l) : voiceOf(name));
         return TextToSpeech.SUCCESS;
     }
 
     @Override
     public String onGetDefaultVoiceNameFor(String lang, String country, String variant) {
-        Voice v = VoiceStore.forLang(this, Voice.normLang(lang));
-        return v == null ? null : v.id;
+        String l = Voice.normLang(lang);
+        Voice v = VoiceStore.forLang(this, l);
+        if (v != null) return v.id;
+        return l != null && Prefs.online(this) ? Prefs.onlineVoice(this, l) : null;
     }
 
     // --- speaking -----------------------------------------------------------------------------
@@ -235,16 +278,30 @@ public class BidhataTtsService extends TextToSpeechService {
         }
         if (params != null && params.containsKey(EXTRA_SPEAKER)) sid = params.getInt(EXTRA_SPEAKER, -1);
 
-        final List<Planner.Piece> pieces = Planner.plan(this, text == null ? "" : text, req.getLanguage(), prefer, sid);
+        // online unless a Settings sample asks for an on-device voice; an online sample is tried
+        // even when switched off or marked down, a voice picked through the voice API only if usable
+        final Cloud cloud = Cloud.get(this);
+        String force = params == null ? null : params.getString(EXTRA_CLOUD_VOICE);
+        if (!CloudVoices.known(force)) force = null;
+        if (force != null) cloud.clearDown();
+        String asked = CloudVoices.known(req.getVoiceName()) ? req.getVoiceName() : null;
+        boolean online = params != null && params.containsKey(EXTRA_VOICE) ? false
+                : force != null ? cloud.connected() : cloud.usable();
+        if (force == null) force = asked;
+
+        String t = text == null ? "" : text;
+        final List<Planner.Piece> pieces = online ? Planner.planOnline(this, t, req.getLanguage(), force)
+                : Planner.plan(this, t, req.getLanguage(), prefer, sid);
         if (pieces.isEmpty()) {
-            if (VoiceStore.all().isEmpty()) {
+            if (!online && VoiceStore.all().isEmpty()) {
                 cb.error(TextToSpeech.ERROR_NOT_INSTALLED_YET);
             } else if (cb.start(16000, AudioFormat.ENCODING_PCM_16BIT, 1) == TextToSpeech.SUCCESS) {
                 cb.done();   // nothing to say (only spaces or markup)
             }
             return;
         }
-        final int outRate = pieces.get(0).voice.sampleRate;
+        // online audio is 24 kHz; a piece read offline instead is resampled to it
+        final int outRate = online ? Cloud.RATE : pieces.get(0).voice.sampleRate;
         float speed = req.getSpeechRate() / 100f * Prefs.rate(this) / 100f;
         final float spd = Math.max(0.5f, Math.min(3f, speed));
 
@@ -253,7 +310,7 @@ public class BidhataTtsService extends TextToSpeechService {
         final ArrayBlockingQueue<Object> q = new ArrayBlockingQueue<Object>(LOOKAHEAD);
         final Engine engine = Engine.get(this);
         synth.execute(new Runnable() {
-            @Override public void run() { render(engine, pieces, spd, outRate, q, job); }
+            @Override public void run() { render(engine, cloud, pieces, spd, outRate, q, job); }
         });
 
         while (true) {
@@ -262,36 +319,135 @@ public class BidhataTtsService extends TextToSpeechService {
             if (o == null) continue;
             if (o == END) break;
             if (o instanceof Integer) { cb.error((Integer) o); return; }
+            if (o instanceof Stream) {
+                if (!play((Stream) o, cb, job)) return;
+                continue;
+            }
             if (!write(cb, (short[]) o, job)) return;
         }
         cb.done();
     }
 
+    /** An online piece, played while it is still arriving: short[] chunks, then END. */
+    private static final class Stream {
+        final java.util.concurrent.LinkedBlockingQueue<Object> q = new java.util.concurrent.LinkedBlockingQueue<Object>();
+        void add(short[] pcm) { q.add(pcm); }
+        void end() { q.add(END); }
+    }
+
+    private static boolean play(Stream s, SynthesisCallback cb, Job job) throws InterruptedException {
+        while (true) {
+            Object o = s.q.poll(100, TimeUnit.MILLISECONDS);
+            if (job.stopped) return false;
+            if (o == null) continue;
+            if (o == END) return true;
+            if (!write(cb, (short[]) o, job)) return false;
+        }
+    }
+
     /** Renders the pieces in order on the synthesis thread, at most LOOKAHEAD ahead of playback. */
-    private static void render(Engine engine, List<Planner.Piece> pieces, float speed, int outRate,
-                               ArrayBlockingQueue<Object> q, Job job) {
+    private void render(Engine engine, Cloud cloud, List<Planner.Piece> pieces, float speed, int outRate,
+                        ArrayBlockingQueue<Object> q, Job job) {
         Object last = END;
         try {
             for (Planner.Piece p : pieces) {
                 if (job.stopped) return;
-                String key = RenderCache.key(p.voice, p.sid, speed, p.text);
-                short[] pcm = RenderCache.get(key);
-                if (pcm == null) {
-                    pcm = renderOne(engine, p, speed, job);
-                    if (pcm == null) return;            // stopped while waiting for the voice
-                    // kept even when stopped meanwhile: pause and resume in a reader sends the
-                    // same sentence again, which then starts at once
-                    RenderCache.put(key, pcm);
+                if (p.cloud != null) {
+                    if (renderCloud(cloud, p, speed, q, job)) continue;
                     if (job.stopped) return;
+                    // not spoken online (or broken off): this piece on the device, from its start
+                    List<Planner.Piece> off = Planner.offlineFor(this, p);
+                    if (off.isEmpty()) { last = TextToSpeech.ERROR_NETWORK; break; }
+                    for (Planner.Piece o : off) if (!renderOffline(engine, o, speed, outRate, q, job)) return;
+                    continue;
                 }
-                if (p.voice.sampleRate != outRate) pcm = Pcm.resample(pcm, p.voice.sampleRate, outRate);
-                if (!offer(q, pcm, job)) return;
+                if (!renderOffline(engine, p, speed, outRate, q, job)) return;
             }
         } catch (Throwable t) {
             Log.e(TAG, "render failed", t);
             last = TextToSpeech.ERROR_SYNTHESIS;
         }
         offer(q, last, job);
+    }
+
+    /** One piece with an on-device voice; false once stopped. */
+    private static boolean renderOffline(Engine engine, Planner.Piece p, float speed, int outRate,
+                                         ArrayBlockingQueue<Object> q, Job job) throws Exception {
+        String key = RenderCache.key(p.voice, p.sid, speed, p.text);
+        short[] pcm = RenderCache.get(key);
+        if (pcm == null) {
+            pcm = renderOne(engine, p, speed, job);
+            if (pcm == null) return false;          // stopped while waiting for the voice
+            // kept even when stopped meanwhile: pause and resume in a reader sends the
+            // same sentence again, which then starts at once
+            RenderCache.put(key, pcm);
+            if (job.stopped) return false;
+        }
+        if (p.voice.sampleRate != outRate) pcm = Pcm.resample(pcm, p.voice.sampleRate, outRate);
+        return offer(q, pcm, job);
+    }
+
+    /**
+     * One piece online, handed to playback as soon as its first audio is decoded. True when done
+     * (or stopped); false when it has to be read offline: no audio within
+     * {@link Cloud#FIRST_AUDIO_MS}, or an error. An error after some audio was already playing
+     * also returns false: the offline voice then reads the whole piece again, which repeats its
+     * start but loses nothing. Either way the cloud counts as down for a minute.
+     */
+    private static boolean renderCloud(Cloud cloud, Planner.Piece p, float speed,
+                                       ArrayBlockingQueue<Object> q, Job job) throws InterruptedException {
+        String key = RenderCache.key("edge:" + p.cloud, 0, speed, p.text);
+        short[] hit = RenderCache.get(key);
+        if (hit != null) { offer(q, hit, job); return true; }
+        if (cloud.isDown()) return false;
+        Cloud.Call call = cloud.start(p.cloud, Math.round((speed - 1f) * 100), p.text);
+        Stream s = null;
+        Pcm.Builder all = new Pcm.Builder();
+        long deadline = SystemClock.elapsedRealtime() + Cloud.FIRST_AUDIO_MS;
+        try {
+            while (true) {
+                if (job.stopped) {
+                    // a finished turn is kept for a pause and resume; a running one is broken off
+                    if (call.finished) {
+                        for (Object o = call.poll(0); o != null; o = call.poll(0)) {
+                            if (o instanceof short[]) all.add((short[]) o);
+                            else if (o == Cloud.DONE && all.length() > 0) RenderCache.put(key, all.build());
+                        }
+                    } else {
+                        call.cancel();
+                    }
+                    return true;
+                }
+                Object o = call.poll(100);
+                if (o == null) {
+                    if (s == null && SystemClock.elapsedRealtime() > deadline) {
+                        call.cancel();
+                        cloud.markDown("no audio within " + Cloud.FIRST_AUDIO_MS + " ms");
+                        return false;
+                    }
+                    continue;
+                }
+                if (o instanceof short[]) {
+                    all.add((short[]) o);
+                    if (s == null) {
+                        s = new Stream();
+                        s.add((short[]) o);
+                        if (!offer(q, s, job)) continue;   // stopped: handled above
+                    } else {
+                        s.add((short[]) o);
+                    }
+                    continue;
+                }
+                if (o == Cloud.DONE) {
+                    if (all.length() > 0) RenderCache.put(key, all.build());
+                    return true;                           // no audio at all: nothing to say
+                }
+                cloud.markDown(String.valueOf(o));
+                return false;
+            }
+        } finally {
+            if (s != null) s.end();
+        }
     }
 
     private static short[] renderOne(Engine engine, Planner.Piece p, float speed, Job job) throws Exception {
@@ -334,12 +490,11 @@ public class BidhataTtsService extends TextToSpeechService {
         return true;
     }
 
-    /** For CheckVoiceData: the locales we can speak, as "ben-IND". */
-    static ArrayList<String> installedLocales() {
+    /** For CheckVoiceData: the locales we can speak (installed, or online when on), as "ben-IND". */
+    static ArrayList<String> installedLocales(android.content.Context c) {
         ArrayList<String> out = new ArrayList<String>();
         for (String l : new String[] {Script.BEN, Script.HIN, Script.ENG}) {
-            List<Voice> vs = VoiceStore.ofLang(l);
-            if (!vs.isEmpty()) out.add(l + "-" + vs.get(0).country3());
+            if (!VoiceStore.ofLang(l).isEmpty() || Prefs.online(c)) out.add(l + "-" + country3(l));
         }
         return out;
     }
