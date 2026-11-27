@@ -89,16 +89,21 @@ public class DateTimeActivity extends Activity {
         h24 = Rows.toggle(this, getString(R.string.dt_24h));
         h24.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton v, boolean on) {
-                if (on == DateFormat.is24HourFormat(DateTimeActivity.this)) return;
-                Settings.System.putString(cr, Settings.System.TIME_12_24, on ? "24" : "12");
-                // tell the status bar and lock screen clocks, as Settings does
-                Intent i = new Intent(Intent.ACTION_TIME_CHANGED);
-                i.putExtra("android.intent.extra.TIME_PREF_24_HOUR_FORMAT", on);
-                sendBroadcast(i);
+                set24h(DateTimeActivity.this, on);
                 refresh();
             }
         });
         col.addView(h24);
+    }
+
+    /** 12/24-hour clock; the setup wizard uses this too. */
+    static void set24h(Context c, boolean on) {
+        if (on == DateFormat.is24HourFormat(c)) return;
+        Settings.System.putString(c.getContentResolver(), Settings.System.TIME_12_24, on ? "24" : "12");
+        // tell the status bar and lock screen clocks, as Settings does
+        Intent i = new Intent(Intent.ACTION_TIME_CHANGED);
+        i.putExtra("android.intent.extra.TIME_PREF_24_HOUR_FORMAT", on);
+        c.sendBroadcast(i);
     }
 
     private final BroadcastReceiver ticks = new BroadcastReceiver() {
@@ -177,14 +182,14 @@ public class DateTimeActivity extends Activity {
         return String.format(Locale.US, "GMT%c%02d:%02d", min < 0 ? '-' : '+', Math.abs(min) / 60, Math.abs(min) % 60);
     }
 
-    private static String zoneName(TimeZone tz) {
+    static String zoneName(TimeZone tz) {
         String id = tz.getID();
         String city = id.substring(id.lastIndexOf('/') + 1).replace('_', ' ');
         return offset(tz) + " · " + city;
     }
 
-    /** All Region/City zones, west to east, with a filter box (type "kol" for Kolkata). */
-    private void pickZone() {
+    /** All Region/City zones, west to east. */
+    static List<TimeZone> zones() {
         final List<TimeZone> all = new ArrayList<>();
         for (String id : TimeZone.getAvailableIDs()) {
             if (!id.matches("(Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific)/[^/]+")) continue;
@@ -198,6 +203,12 @@ public class DateTimeActivity extends Activity {
                 return d != 0 ? d : a.getID().compareTo(b.getID());
             }
         });
+        return all;
+    }
+
+    /** The zone list with a filter box (type "kol" for Kolkata). */
+    private void pickZone() {
+        final List<TimeZone> all = zones();
         final List<TimeZone> shown = new ArrayList<>(all);
         final ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
         for (TimeZone tz : shown) ad.add(zoneName(tz));

@@ -16,6 +16,8 @@ public class LockWatcher extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // before anything below can write prefs: fresh install or upgrade decides the wizard
+        Setup.decide(this);
         if (!"user".equals(android.os.Build.TYPE)) watchMainThread();
         registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) { LockActivity.show(c); }

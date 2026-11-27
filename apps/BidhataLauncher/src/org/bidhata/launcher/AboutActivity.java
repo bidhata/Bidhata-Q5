@@ -58,6 +58,8 @@ public class AboutActivity extends Activity {
         info(col, R.string.about_wifi_mac, w != null ? w.getMacAddress() : "?");
 
         col.addView(Rows.heading(this, getString(R.string.hub_more_heading)));
+        col.addView(Rows.row(this, getString(R.string.setup_again), getString(R.string.setup_again_sub),
+                go(new Intent(this, SetupActivity.class).putExtra(SetupActivity.EXTRA_AGAIN, true))));
         col.addView(Rows.row(this, getString(R.string.about_android_details), getString(R.string.about_android_details_sub),
                 go(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).setPackage("com.android.settings"))));
 
