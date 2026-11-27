@@ -194,7 +194,7 @@
     <string name="batt_saver_note">Slows background work and animations. Music plays the same. Turns off by itself when you plug in.</string>
     <string name="batt_usage">Usage by app</string>
     <string name="batt_usage_sub">Since the last full charge</string>
-    <string name="about_tagline">Your music player, ready in a minute.</string>
+    <string name="about_tagline">A cheap little music player, finally done right.</string>
     <string name="about_updates">Check for updates</string>
     <string name="about_project">Project page</string>
     <string name="about_player">This player</string>
