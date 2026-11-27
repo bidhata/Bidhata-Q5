@@ -125,6 +125,17 @@ public class TextTest {
         eq("epub spine order", eb.chapters.get(0).title + "|" + eb.chapters.get(1).title, "Second & last|প্রথম");
         ok("epub text stripped", !eb.chapters.get(0).text.contains("<") && eb.chapters.get(0).text.contains("New\nline"));
 
+        // line breaks inside a paragraph are wrapping, not sentence ends
+        eq("html wrap", Book.htmlToText("<p>The rain\n   had stopped\nat last.</p>\n<p>Then\nsun.</p>"),
+                "The rain had stopped at last.\nThen sun.");
+        File wrapped = new File(dir, "Wrapped.txt");
+        write(wrapped, ("The rain had\nstopped at last, and the\nchildren ran out.\n\nA new paragraph\nbegins here. "
+                + repeat("More words follow. ", 30)).getBytes("UTF-8"));
+        Book wb = Book.open(wrapped);
+        List<String> ws = Splitter.sentences(wb.chapters.get(0).text);
+        eq("txt unwrap", ws.get(0), "The rain had stopped at last, and the children ran out.");
+        eq("txt paragraph kept", ws.get(1), "A new paragraph begins here.");
+
         System.out.println(fails == 0 ? "text tests: all passed" : "text tests: " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
     }

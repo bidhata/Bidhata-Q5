@@ -15,8 +15,9 @@ import java.util.Locale;
  *
  * The language comes from the script, not from what the reading app claims (Cool Reader often
  * says en_US for a Bengali book). Mixed text:
- *  - If every language in it has an installed voice and those voices fit in memory together
- *    (Engine.canHoldSecond, rarely true with 1 GB), each run gets its own voice.
+ *  - If the text has exactly two languages with installed voices, and both models are loaded
+ *    already (or one is and the other fits beside it, Engine.canHoldSecond: rarely true with
+ *    1 GB), each run of at least a few words gets its own voice.
  *  - Otherwise the whole request goes to the voice of the dominant script. Loading the other
  *    model would mean 13–16 s of silence, twice, and pushing the first one out of memory.
  *  - A short Latin passage while a Bengali or Hindi voice is in use stays with that voice:
@@ -33,6 +34,8 @@ final class Planner {
         Piece(Voice v, int sid, String text) { this.voice = v; this.sid = sid; this.text = text; }
     }
 
+    /** A run of another script needs this many letters (two or three words) to get its own voice. */
+    private static final int MIN_RUN_LETTERS = 12;
     /** Sentences longer than this are still cut (at clauses), even with splitting off. */
     private static final int WHOLE_SENTENCE = 400;
     /** Latin letters below this many stay with a loaded Indic voice (see above). */
@@ -63,14 +66,20 @@ final class Planner {
             main = cur;
         }
 
-        List<Script.Run> runs = Script.runs(text, 4);
+        List<Script.Run> runs = Script.runs(text, MIN_RUN_LETTERS);
         boolean multi = runs.size() > 1;
         if (multi) {
+            // every voice needed must be loaded already, or the main one loaded and the other
+            // fitting beside it; anything else means a 13–16 s load in the middle of reading
+            java.util.LinkedHashSet<Voice> need = new java.util.LinkedHashSet<Voice>();
+            need.add(main);
             for (Script.Run r : runs) {
                 if (r.lang == null || r.lang.equals(main.lang)) continue;
                 Voice v = pick(c, r.lang, prefer);
-                if (v == null || !(e.isLoaded(v.id) || e.canHoldSecond(v))) { multi = false; break; }
+                if (v == null) { multi = false; break; }
+                need.add(v);
             }
+            if (multi) multi = need.size() == 2 && bothFit(e, need);
         }
         boolean first = true;
         if (!multi) {
@@ -83,6 +92,16 @@ final class Planner {
             first = false;
         }
         return out;
+    }
+
+    private static boolean bothFit(Engine e, java.util.Set<Voice> need) {
+        java.util.Iterator<Voice> it = need.iterator();
+        Voice a = it.next(), b = it.next();
+        boolean la = e.isLoaded(a.id), lb = e.isLoaded(b.id);
+        if (la && lb) return true;
+        if (la) return e.canHoldSecond(b);
+        if (lb) return e.canHoldSecond(a);
+        return false;
     }
 
     private static void add(Context c, List<Piece> out, Voice v, Voice prefer, int sid, String text, boolean shortFirst) {

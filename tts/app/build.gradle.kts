@@ -19,3 +19,16 @@ android {
     }
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
+
+// Without sherpa-onnx's libraries the APK builds fine and then cannot speak; stop here instead.
+val checkSherpaLibs = tasks.register("checkSherpaLibs") {
+    val dir = layout.projectDirectory.dir("src/main/jniLibs/armeabi-v7a")
+    doLast {
+        for (lib in listOf("libsherpa-onnx-jni.so", "libonnxruntime.so")) {
+            if (!dir.file(lib).asFile.isFile) {
+                throw GradleException("$lib missing in ${dir.asFile}: run tools/fetch-sherpa.sh first")
+            }
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(checkSherpaLibs) }

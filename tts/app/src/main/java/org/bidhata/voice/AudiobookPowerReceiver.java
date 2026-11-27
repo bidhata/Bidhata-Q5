@@ -14,6 +14,9 @@ public class AudiobookPowerReceiver extends BroadcastReceiver {
         String a = i.getAction();
         if (!Intent.ACTION_POWER_CONNECTED.equals(a) && !Intent.ACTION_BOOT_COMPLETED.equals(a)) return;
         if (!AudiobookService.hasJob(c)) return;
+        // keep the CPU up until the service has taken its own wake lock
+        android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "BidhataVoice:resume").acquire(10000);
         c.startService(new Intent(c, AudiobookService.class).setAction(AudiobookService.ACTION_RESUME));
     }
 }

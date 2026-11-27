@@ -91,8 +91,18 @@ public final class Book {
         return merge(out);
     }
 
+    private static final Pattern WRAP = Pattern.compile("(?<=\\S)[ \\t]*\\n(?=[ \\t]*\\S)");
+
+    /**
+     * Joins hard-wrapped lines: a single line break inside a paragraph becomes a space, blank
+     * lines stay paragraph breaks. The splitter treats a line break as the end of a sentence.
+     */
+    static String unwrap(String text) {
+        return WRAP.matcher(text).replaceAll(" ");
+    }
+
     private static void add(List<Chapter> out, String title, String text) {
-        String t = text.trim();
+        String t = unwrap(text).trim();
         if (t.length() > 0) out.add(new Chapter(title, t));
     }
 
@@ -220,8 +230,9 @@ public final class Book {
     public static String htmlToText(String html) {
         html = COMMENT.matcher(html).replaceAll(" ");
         html = DROP.matcher(html).replaceAll(" ");
+        // line breaks in the source are only wrapping; the block tags decide where lines end
+        html = html.replaceAll("\\s+", " ");
         html = BLOCK.matcher(html).replaceAll("\n");
-        html = html.replace("\r", "");
         String t = TextNorm.decodeEntities(html.replaceAll("<[^>]*>", ""));
         t = t.replace('\u00A0', ' ').replaceAll("[ \\t]+", " ");
         return BLANKS.matcher(t).replaceAll("\n").trim();

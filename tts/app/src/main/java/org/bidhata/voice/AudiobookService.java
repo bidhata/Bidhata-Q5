@@ -49,6 +49,8 @@ public class AudiobookService extends Service {
     static final String EXTRA_VOICE = "voice";
 
     private static final int NOTE_ID = 41;
+    /** The finished/failed note has its own id, so removing the progress one cannot take it along. */
+    private static final int NOTE_DONE_ID = 42;
     /** A piece takes well under a minute; the timeout only guards against a stuck render. */
     private static final long WAKE_MS = 10 * 60 * 1000L;
     private static final float HOT_C = 45f, COOL_C = 40f;
@@ -330,11 +332,11 @@ public class AudiobookService extends Service {
             if (!plugged) { why = getString(R.string.ab_wait_charger); wait = 30 * 60 * 1000L; }
             else if (hot) { why = getString(R.string.ab_wait_hot); wait = 60 * 1000L; }
             else if (engine.liveWithin(20000)) { why = getString(R.string.ab_wait_reader); wait = 3000; }
-            if (why == null) {
-                wakeLock.acquire(WAKE_MS);   // renewed before every piece
-                return;
-            }
-            wakeLock.release();
+            // asleep only while unplugged (the charger broadcast wakes us); awake through the
+            // short thermal and reader pauses, or their timed waits might never end
+            if (plugged) wakeLock.acquire(WAKE_MS);   // renewed before every piece
+            else wakeLock.release();
+            if (why == null) return;
             progress(why, -1, true);
             // the charger broadcast wakes us; the timeout only covers a missed broadcast
             synchronized (gate) { gate.wait(wait); }
@@ -407,6 +409,6 @@ public class AudiobookService extends Service {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build();
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_ID, n);
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_DONE_ID, n);
     }
 }

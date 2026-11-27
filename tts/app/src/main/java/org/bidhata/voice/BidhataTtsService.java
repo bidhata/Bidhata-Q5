@@ -71,14 +71,15 @@ public class BidhataTtsService extends TextToSpeechService {
                 return t;
             }
         });
-        super.onCreate();
+        // warm up the voice used last, before super.onCreate() asks for the system locale's one
+        // (which would otherwise win: onLoadLanguage only preloads into an empty engine)
         Engine e = Engine.get(this);
         if (e.isEmpty()) {
             Voice v = VoiceStore.byId(Prefs.lastVoice(this));
             if (v == null) v = VoiceStore.forLang(this, Prefs.defaultLang(this));
-            if (v == null && !VoiceStore.all().isEmpty()) v = VoiceStore.all().get(0);
             e.preload(v);
         }
+        super.onCreate();
     }
 
     @Override
@@ -277,15 +278,18 @@ public class BidhataTtsService extends TextToSpeechService {
                 short[] pcm = RenderCache.get(key);
                 if (pcm == null) {
                     pcm = renderOne(engine, p, speed, job);
-                    if (pcm == null) return;            // stopped
+                    if (pcm == null) return;            // stopped while waiting for the voice
+                    // kept even when stopped meanwhile: pause and resume in a reader sends the
+                    // same sentence again, which then starts at once
                     RenderCache.put(key, pcm);
+                    if (job.stopped) return;
                 }
                 if (p.voice.sampleRate != outRate) pcm = Pcm.resample(pcm, p.voice.sampleRate, outRate);
                 if (!offer(q, pcm, job)) return;
             }
         } catch (Throwable t) {
             Log.e(TAG, "render failed", t);
-            last = t instanceof IllegalStateException ? TextToSpeech.ERROR_NOT_INSTALLED_YET : TextToSpeech.ERROR_SYNTHESIS;
+            last = TextToSpeech.ERROR_SYNTHESIS;
         }
         offer(q, last, job);
     }
@@ -294,7 +298,11 @@ public class BidhataTtsService extends TextToSpeechService {
         for (int attempt = 0; attempt < 3; attempt++) {
             if (engine.await(p.voice, job) == null) return null;
             try {
-                return engine.generate(p.voice, p.sid, speed, p.text, job);
+                // no stop callback: sherpa checks it only between its own sentences, so it would
+                // save little and throw away a piece that is nearly done
+                short[] pcm = engine.generate(p.voice, p.sid, speed, p.text, null);
+                if (pcm == null) throw new IllegalStateException("no audio for: " + p.text);
+                return pcm;
             } catch (Engine.NotLoadedException e) {
                 // unloaded between await and generate (low memory): load again
             }
