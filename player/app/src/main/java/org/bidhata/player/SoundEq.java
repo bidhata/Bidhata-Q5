@@ -37,6 +37,8 @@ final class SoundEq {
     /** catalogue id when the parametric bands came from AutoEQ */
     String autoEqId = "";
 
+    private static float finite(float v) { return Float.isNaN(v) || Float.isInfinite(v) ? 0 : v; }
+
     float preamp() { return parametric ? paramPreamp : graphicPreamp; }
 
     String name() { return parametric ? paramName : graphicName; }
@@ -129,8 +131,8 @@ final class SoundEq {
                 JSONObject o = new JSONObject(s);
                 e.enabled = o.optBoolean("enabled", false);
                 e.parametric = "parametric".equals(o.optString("mode"));
-                e.graphicPreamp = (float) o.optDouble("graphicPreampDb", 0);
-                e.paramPreamp = (float) o.optDouble("parametricPreampDb", 0);
+                e.graphicPreamp = finite((float) o.optDouble("graphicPreampDb", 0));
+                e.paramPreamp = finite((float) o.optDouble("parametricPreampDb", 0));
                 readGains(o, e.gains);
                 readBands(o, e.bands);
                 e.graphicName = o.optString("graphicName", "");
@@ -195,6 +197,8 @@ final class SoundEq {
         static Preset fromJson(JSONObject o) {
             String name = o.optString("name", "Preset");
             float pre = (float) Math.max(-MAX_PREAMP, Math.min(MAX_PREAMP, o.optDouble("preampDb", 0)));
+            if (Float.isNaN(pre)) pre = 0; // "NaN" in an imported file
+
             if ("parametric".equals(o.optString("mode"))) {
                 ArrayList<SoundBand> b = new ArrayList<>();
                 readBands(o, b);

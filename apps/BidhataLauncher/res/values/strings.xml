@@ -214,4 +214,7 @@
     <string name="dt_zone">Time zone</string>
     <string name="dt_zone_find">Search a city</string>
     <string name="dt_24h">24-hour clock</string>
+    <string name="back">Back</string>
+    <string name="wifi_change_password">Change password</string>
+    <string name="wifi_forget_failed">Couldn\'t forget this network</string>
 </resources>

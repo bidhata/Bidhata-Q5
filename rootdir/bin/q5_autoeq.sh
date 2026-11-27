@@ -101,7 +101,7 @@ if [ "${TARGET#*:}" = "off" ]; then
     sed -i 's#</map>#    <boolean name="dsp.streq.enable" value="false" />\n</map>#' "$FILE"
     log -t q5_autoeq "AutoEQ off for $OUT"
 else
-    EQ=$(head -n 1 "$SRC" | tr -d '\r&<>"')
+    EQ=$(head -n 1 "$SRC" | tr -d '\r&<>"#\\')
     case "$EQ" in GraphicEQ:*) ;; *) log -t q5_autoeq "no GraphicEQ in $SRC"; exit 1 ;; esac
     sed -i "s#</map>#    <boolean name=\"dsp.masterswitch.enable\" value=\"true\" />\n    <boolean name=\"dsp.streq.enable\" value=\"true\" />\n    <string name=\"dsp.streq.stringp\">$EQ</string>\n</map>#" "$FILE"
     log -t q5_autoeq "AutoEQ applied to $OUT"

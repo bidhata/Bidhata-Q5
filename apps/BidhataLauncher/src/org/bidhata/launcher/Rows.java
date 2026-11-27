@@ -18,8 +18,34 @@ final class Rows {
         return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    /** Page title in the launcher's serif. */
-    static TextView title(Context c, CharSequence text) {
+    /**
+     * Page title in the launcher's serif. On a page (an Activity) it comes with a back arrow:
+     * the Q5 has no Back key and the navigation bar is hidden, so this is the only way out.
+     */
+    static android.view.View title(Context c, CharSequence text) {
+        TextView t = titleText(c, text);
+        if (!(c instanceof android.app.Activity)) return t;
+        final android.app.Activity a = (android.app.Activity) c;
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 0, 0, dp(c, 12));
+        android.widget.ImageButton back = new android.widget.ImageButton(c);
+        back.setImageResource(R.drawable.ic_back);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
+        back.setBackgroundResource(tv.resourceId);
+        back.setContentDescription(c.getString(R.string.back));
+        back.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override public void onClick(android.view.View v) { a.finish(); }
+        });
+        row.addView(back, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
+        t.setPadding(dp(c, 4), 0, 0, 0);
+        row.addView(t);
+        return row;
+    }
+
+    private static TextView titleText(Context c, CharSequence text) {
         TextView t = new TextView(c);
         t.setText(text);
         t.setTextColor(c.getColor(R.color.text));

@@ -74,8 +74,13 @@ public class BluetoothActivity extends Activity {
         });
         col.addView(scanRow);
         if (bt != null) {
-            bt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
-                @Override public void onServiceConnected(int p, BluetoothProfile proxy) { a2dp = (BluetoothA2dp) proxy; refresh(); }
+            // the app context: the launcher process lives on, a page that closed early must not
+            bt.getProfileProxy(getApplicationContext(), new BluetoothProfile.ServiceListener() {
+                @Override public void onServiceConnected(int p, BluetoothProfile proxy) {
+                    if (isDestroyed()) { bt.closeProfileProxy(BluetoothProfile.A2DP, proxy); return; }
+                    a2dp = (BluetoothA2dp) proxy;
+                    refresh();
+                }
                 @Override public void onServiceDisconnected(int p) { a2dp = null; }
             }, BluetoothProfile.A2DP);
         }
@@ -156,21 +161,26 @@ public class BluetoothActivity extends Activity {
 
     private void refresh() {
         boolean on = bt != null && bt.isEnabled();
-        power.setChecked(on);
+        // still turning on: keep the switch on
+        power.setChecked(on || (bt != null && bt.getState() == BluetoothAdapter.STATE_TURNING_ON));
         paired.removeAllViews();
         found.removeAllViews();
         scanRow.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) return;
 
-        for (final BluetoothDevice d : bt.getBondedDevices()) {
-            boolean audio = isAudio(d);
+        java.util.Set<BluetoothDevice> bonded = bt.getBondedDevices();
+        if (bonded == null) bonded = java.util.Collections.emptySet();
+        for (final BluetoothDevice d : bonded) {
+            final boolean audio = isAudio(d);
             int st = a2dp != null && audio ? a2dp.getConnectionState(d) : BluetoothProfile.STATE_DISCONNECTED;
             String sub = st == BluetoothProfile.STATE_CONNECTED ? getString(R.string.bt_connected)
                     : st == BluetoothProfile.STATE_CONNECTING ? getString(R.string.bt_connecting)
                     : audio ? getString(R.string.bt_tap_connect) : getString(R.string.wifi_saved);
             final boolean connected = st == BluetoothProfile.STATE_CONNECTED;
             View r = Rows.row(this, name(d), sub, new View.OnClickListener() {
-                @Override public void onClick(View v) { a2dpCall(connected ? "disconnect" : "connect", d); }
+                @Override public void onClick(View v) {
+                    if (audio) a2dpCall(connected ? "disconnect" : "connect", d); // others: nothing to connect
+                }
             });
             r.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override public boolean onLongClick(View v) { forget(d); return true; }

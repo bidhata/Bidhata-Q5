@@ -11,6 +11,9 @@
 
     <!-- Wi-Fi Share: serve internal storage to a browser on the same network -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- forget Wi-Fi networks saved by Android's own Settings; show the real Wi-Fi MAC in About -->
+    <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
+    <uses-permission android:name="android.permission.LOCAL_MAC_ADDRESS" />
     <!-- turn Bluetooth off while wired headphones are in, back on after -->
     <!-- see which app is in front, to keep the screen on for books / video / recording -->
     <uses-permission android:name="android.permission.REAL_GET_TASKS" />

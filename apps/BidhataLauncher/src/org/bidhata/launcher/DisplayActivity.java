@@ -94,7 +94,7 @@ public class DisplayActivity extends Activity {
 
     private void pickTimeout() {
         String[] names = new String[TIMEOUTS.length];
-        int cur = 0;
+        int cur = -1; // a value set elsewhere that isn't in the list: nothing ticked
         for (int i = 0; i < TIMEOUTS.length; i++) {
             names[i] = timeoutName(this, TIMEOUTS[i]);
             if (TIMEOUTS[i] == timeout(this)) cur = i;
@@ -107,7 +107,9 @@ public class DisplayActivity extends Activity {
                         d.dismiss();
                         refresh();
                     }
-                }).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show().setCanceledOnTouchOutside(true);
     }
 
     private void pickScale() {
@@ -117,7 +119,9 @@ public class DisplayActivity extends Activity {
                 .setTitle(R.string.text_size)
                 .setItems(names, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) { setFontScale(SCALES[w]); }
-                }).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show().setCanceledOnTouchOutside(true);
     }
 
     /**

@@ -61,7 +61,9 @@ public class ScrobbleSettingsActivity extends Activity {
         });
         wifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton v, boolean on) {
-                if (!binding) p.edit().putBoolean(Scrobbler.P_WIFI, on).apply();
+                if (binding) return;
+                p.edit().putBoolean(Scrobbler.P_WIFI, on).apply();
+                changed(); // switched off on mobile data: waiting listens can go now
             }
         });
         lfmBtn.setOnClickListener(new View.OnClickListener() {

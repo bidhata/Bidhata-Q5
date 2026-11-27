@@ -96,8 +96,10 @@ public class WifiActivity extends Activity {
     }
 
     private void refresh() {
-        boolean on = wifi.isWifiEnabled();
-        power.setChecked(on);
+        int ws = wifi.getWifiState();
+        boolean on = ws == WifiManager.WIFI_STATE_ENABLED;
+        // still turning on: keep the switch on, there is just nothing to list yet
+        power.setChecked(on || ws == WifiManager.WIFI_STATE_ENABLING);
         list.removeAllViews();
         if (!on) return;
 
@@ -150,7 +152,7 @@ public class WifiActivity extends Activity {
             @Override public void onClick(View v) { connect(ssid, r); }
         });
         row.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override public boolean onLongClick(View v) { forget(ssid); return true; }
+            @Override public boolean onLongClick(View v) { forget(ssid, r); return true; }
         });
         return row;
     }
@@ -206,7 +208,8 @@ public class WifiActivity extends Activity {
         WifiConfiguration c = new WifiConfiguration();
         c.SSID = "\"" + ssid + "\"";
         if (sec == Sec.PSK) {
-            c.preSharedKey = "\"" + password + "\"";
+            // 64 hex digits is the raw key itself; anything else is a passphrase and gets quoted
+            c.preSharedKey = password.matches("[0-9A-Fa-f]{64}") ? password : "\"" + password + "\"";
         } else if (sec == Sec.WEP) {
             c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
             c.allowedAuthAlgorithms.set(WifiConfiguration.AuthAlgorithm.OPEN);
@@ -227,18 +230,34 @@ public class WifiActivity extends Activity {
         wifi.reconnect();
     }
 
-    private void forget(final String ssid) {
+    private void forget(final String ssid, final ScanResult r) {
         final WifiConfiguration c = saved(ssid);
         if (c == null) return;
-        new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
+        AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                 .setMessage(getString(R.string.wifi_forget_q, ssid))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.wifi_forget, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
-                        wifi.removeNetwork(c.networkId);
-                        wifi.saveConfiguration();
-                        refresh();
+                        if (remove(c)) refresh();
                     }
-                }).show();
+                });
+        if (r != null && secure(r) != Sec.OPEN && secure(r) != Sec.EAP) {
+            // a mistyped password: forget the saved one, then ask again
+            b.setNeutralButton(R.string.wifi_change_password, new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    if (remove(c)) connect(ssid, r);
+                }
+            });
+        }
+        b.show().setCanceledOnTouchOutside(true);
+    }
+
+    private boolean remove(WifiConfiguration c) {
+        if (!wifi.removeNetwork(c.networkId)) {
+            android.widget.Toast.makeText(this, R.string.wifi_forget_failed, android.widget.Toast.LENGTH_LONG).show();
+            return false;
+        }
+        wifi.saveConfiguration();
+        return true;
     }
 }

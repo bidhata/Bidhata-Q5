@@ -205,11 +205,12 @@ final class SoundSettings {
 
     /** Send one section again. Calls arriving while one is queued collapse into it. */
     static void push(Context c, final int section) {
-        if (!engineUp()) return;
+        PlaybackService s = PlaybackService.get(); // once: it may stop between two lookups
+        if (s == null) return;
         final Context app = c.getApplicationContext();
         Track cur = null;
         if (section == REPLAYGAIN) {
-            cur = PlaybackService.get().current();
+            cur = s.current();
             if (cur == null) return;
         }
         final Track t = cur;
