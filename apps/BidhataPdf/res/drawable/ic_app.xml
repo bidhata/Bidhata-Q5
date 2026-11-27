@@ -1,9 +1,0 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="48" android:viewportHeight="48">
-    <!-- a page with its corner turning -->
-    <path android:fillColor="#FF1C1C1E" android:pathData="M4,4h40v40h-40z" />
-    <path android:fillColor="#FFECECEC" android:pathData="M12,8h24v22l-10,10h-14z" />
-    <path android:fillColor="#FFF0841E" android:pathData="M36,30l-10,10v-10z" />
-    <path android:fillColor="#FF8E8E93" android:pathData="M16,14h16v2h-16zM16,19h16v2h-16zM16,24h12v2h-12z" />
-</vector>
