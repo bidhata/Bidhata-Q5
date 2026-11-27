@@ -13,6 +13,15 @@ fi
 echo deadline > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
 echo 512 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
 
+# Home key (the left touch key under the screen). LineageOS only lets Home work once its setup
+# wizard has finished, and we ship no such wizard: the flag is copied from "device provisioned"
+# when the database is first made, which after a wipe happens before Android sets that. So set it.
+if ! content query --uri content://cmsettings/secure --projection name:value 2>/dev/null | \
+        grep -q "name=cm_setup_wizard_completed, value=1"; then
+    content insert --uri content://cmsettings/secure \
+        --bind name:s:cm_setup_wizard_completed --bind value:s:1 && log -t q5_tune "home key enabled"
+fi
+
 # Doze (deep sleep while idle). The image enables it in the framework config; this also covers
 # units that only got a live update.
 dumpsys deviceidle enable >/dev/null 2>&1
