@@ -2,7 +2,7 @@
 
 # Bidhata-Q5
 
-**A cheap little music player, finally done right.**
+**A cheap little music player, finally done right.** *(Hopefully. You decide!)*
 
 <p align="center">
   <a href="https://github.com/bidhata/Bidhata-Q5/stargazers"><img src="https://img.shields.io/github/stars/bidhata/Bidhata-Q5?style=for-the-badge&color=f0841e" alt="Stars"></a>
