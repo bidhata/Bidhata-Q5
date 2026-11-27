@@ -362,6 +362,30 @@ final class Library {
      * In the background: catch up with Android's media database (only if it changed, unless
      * force), then read the tags of new or changed files. Cheap when nothing changed.
      */
+    /** Covers, lyrics and waveforms cached on internal storage: keep them under a size cap. */
+    private static void pruneCaches(Context c) {
+        prune(new File(c.getFilesDir(), "embedded"), 48L << 20);
+        prune(new File(c.getFilesDir(), "waveform"), 8L << 20);
+        prune(new File(c.getFilesDir(), "lyrics"), 8L << 20);
+    }
+
+    /** Oldest files go first until the folder is under max bytes. */
+    private static void prune(File dir, long max) {
+        File[] f = dir.listFiles();
+        if (f == null) return;
+        long total = 0;
+        for (File x : f) total += x.length();
+        if (total <= max) return;
+        java.util.Arrays.sort(f, new java.util.Comparator<File>() {
+            @Override public int compare(File a, File b) { return Long.compare(a.lastModified(), b.lastModified()); }
+        });
+        for (File x : f) {
+            if (total <= max * 3 / 4) break;
+            total -= x.length();
+            x.delete();
+        }
+    }
+
     static void refresh(Context c, final boolean force) {
         final Context app = c.getApplicationContext();
         if (!refreshQueued.compareAndSet(false, true) && !force) return;
@@ -370,6 +394,7 @@ final class Library {
                 refreshQueued.set(false);
                 try {
                     load(app);
+                    pruneCaches(app);
                     if (force || mediaStoreSignature(app) != Prefs.get(app).getLong(PREF_SIG, 0)) {
                         boolean changed;
                         synchronized (Library.class) { changed = syncMediaStore(app); }

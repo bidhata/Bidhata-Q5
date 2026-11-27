@@ -121,6 +121,11 @@ final class Waveform {
         if (!src.isFile()) return null;
         File d = new File(c.getFilesDir(), "waveform");
         d.mkdirs();
-        return new File(d, CoverStore.safe(path) + "_" + src.length() + "_" + (src.lastModified() / 1000) + ".pk");
+        String prefix = CoverStore.safe(path) + "_";
+        File want = new File(d, prefix + src.length() + "_" + (src.lastModified() / 1000) + ".pk");
+        // the file was edited since: its old waveform is useless
+        File[] old = d.listFiles();
+        if (old != null) for (File f : old) if (f.getName().startsWith(prefix) && !f.equals(want)) f.delete();
+        return want;
     }
 }

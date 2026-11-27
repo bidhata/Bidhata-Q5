@@ -61,7 +61,7 @@ final class LyricsLoader {
     /** The online step, for when local() found nothing. */
     static Result online(Context c, Track t) {
         Result r = new Result();
-        if (!Prefs.get(c).getBoolean(PREF_DOWNLOAD, true)) return r;
+        if (!Prefs.get(c).getBoolean(PREF_DOWNLOAD, false)) return r;
         File miss = cacheFile(c, t, ".none");
         if (miss.isFile() && System.currentTimeMillis() - miss.lastModified() < MISS_RETRY_MS) return r;
         if (!onWifi(c)) {

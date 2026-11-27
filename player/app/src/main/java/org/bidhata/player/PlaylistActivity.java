@@ -28,6 +28,9 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
     private static final ExecutorService saver = Executors.newSingleThreadExecutor();
 
     private File file;
+    // the playlist's file as the saver thread knows it: a rename and the saves queued after it run
+    // in order on that thread, so they must not use the name the screen had when they were queued
+    private volatile File saverFile;
     private final List<Playlists.Entry> entries = new ArrayList<>();
     private final Adapter adapter = new Adapter();
     private ListView list;
@@ -46,6 +49,7 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
             return;
         }
         file = new File(path);
+        saverFile = file;
         setContentView(R.layout.queue_list_screen);
         PlaybackService.start(this);
         QueueUi.header(this, Playlists.name(file));
@@ -169,14 +173,14 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
 
     private void rename(final String name) {
         final Context app = getApplicationContext();
-        final File from = file;
         saver.execute(() -> {
             File to;
             try {
-                to = Playlists.rename(app, from, name);
+                to = Playlists.rename(app, saverFile, name);
             } catch (IOException e) {
                 to = null;
             }
+            if (to != null) saverFile = to;
             final File done = to;
             runOnUiThread(() -> {
                 if (done == null) {
@@ -193,8 +197,7 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
         QueueMenu.show(QueueMenu.dialog(this).setMessage(getString(R.string.queue_delete_q, Playlists.name(file)))
                 .setPositiveButton(R.string.queue_delete, (d, w) -> {
                     final Context app = getApplicationContext();
-                    final File f = file;
-                    saver.execute(() -> Playlists.delete(app, f));
+                    saver.execute(() -> Playlists.delete(app, saverFile));
                     finish();
                 })
                 .setNegativeButton(R.string.queue_cancel, null));
@@ -216,11 +219,10 @@ public class PlaylistActivity extends Activity implements PlaybackService.Listen
     private void save() {
         refresh();
         final Context app = getApplicationContext();
-        final File f = file;
         final List<Playlists.Entry> copy = new ArrayList<>(entries);
         saver.execute(() -> {
             try {
-                Playlists.write(app, f, copy);
+                Playlists.write(app, saverFile, copy);
             } catch (IOException e) {
                 runOnUiThread(() -> Toast.makeText(app, R.string.queue_saving_failed, Toast.LENGTH_SHORT).show());
             }

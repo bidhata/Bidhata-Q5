@@ -52,20 +52,9 @@ unsafe fn json_out(env: *mut JNIEnv, v: Option<Value>) -> jstring {
     match v { Some(v) => new_jstr(env, &v.to_string()), None => std::ptr::null_mut() }
 }
 
-// `env` is passed in by name: a macro's own identifiers are invisible to the body (hygiene)
-macro_rules! export {
-    ($name:ident ( $env:ident $(, $arg:ident : $ty:ty)* ) -> $ret:ty $body:block) => {
-        #[no_mangle]
-        pub unsafe extern "system" fn $name($env: *mut JNIEnv, _c: jclass, $($arg: $ty),*) -> $ret {
-            let _ = &$env;
-            $body
-        }
-    };
-}
-
 // ---- DSP ---------------------------------------------------------------------------------
 
-/// types: 0 peaking, 1 low shelf, 2 high shelf, 3 low pass, 4 high pass, 5 band pass, 6 notch
+// types: 0 peaking, 1 low shelf, 2 high shelf, 3 low pass, 4 high pass, 5 band pass, 6 notch
 export!(Java_org_bidhata_player_Engine_setEqualizer(env, enabled: jboolean, preamp_db: jfloat,
         types: jintArray, freqs: jfloatArray, gains: jfloatArray, qs: jfloatArray) -> jstring {
     let (t, f, g, q) = (ints(env, types), floats(env, freqs), floats(env, gains), floats(env, qs));
@@ -81,7 +70,7 @@ export!(Java_org_bidhata_player_Engine_setEqualizer(env, enabled: jboolean, prea
     result(env, api::audio_set_equalizer(enabled == JNI_TRUE, preamp_db, specs))
 });
 
-/// 0 off, 1 default, 2 crossfeed (strong), 3 easy
+// 0 off, 1 default, 2 crossfeed (strong), 3 easy
 export!(Java_org_bidhata_player_Engine_setCrossfeed(env, level: jint) -> jstring {
     result(env, api::audio_set_crossfeed(level.clamp(0, 3) as u8))
 });
@@ -90,14 +79,14 @@ export!(Java_org_bidhata_player_Engine_setCrossfade(env, enabled: jboolean, secs
     result(env, api::audio_set_crossfade(enabled == JNI_TRUE, secs))
 });
 
-/// 0 equal power, 1 linear, 2 square root, 3 S-curve
+// 0 equal power, 1 linear, 2 square root, 3 S-curve
 export!(Java_org_bidhata_player_Engine_setCrossfadeCurve(env, curve: jint) -> jstring {
     let c = match curve { 1 => api::CrossfadeCurveType::Linear, 2 => api::CrossfadeCurveType::SquareRoot,
                           3 => api::CrossfadeCurveType::SCurve, _ => api::CrossfadeCurveType::EqualPower };
     result(env, api::audio_set_crossfade_curve(c))
 });
 
-/// Gain for the playing track; setReplayGainNext is stamped on the next (gapless) track.
+// Gain for the playing track; setReplayGainNext is stamped on the next (gapless) track.
 export!(Java_org_bidhata_player_Engine_setReplayGain(env, db: jfloat) -> jstring { result(env, api::audio_set_replaygain(db)) });
 export!(Java_org_bidhata_player_Engine_setReplayGainNext(env, db: jfloat) -> jstring { result(env, api::audio_set_replaygain_default(db)) });
 
@@ -111,15 +100,15 @@ export!(Java_org_bidhata_player_Engine_setLimiter(env, enabled: jboolean, input_
     result(env, api::audio_set_limiter(enabled == JNI_TRUE, input_gain_db, ceiling_db, release_ms))
 });
 
-/// 0.5 .. 2.0; pitch moves with speed
+// 0.5 .. 2.0; pitch moves with speed
 export!(Java_org_bidhata_player_Engine_setSpeed(env, speed: jfloat) -> jstring { result(env, api::audio_set_playback_speed(speed)) });
 export!(Java_org_bidhata_player_Engine_set432Hz(env, on: jboolean) -> jstring { api::audio_set_432hz_tuning_enabled(on == JNI_TRUE); std::ptr::null_mut() });
-/// -12 .. 12 semitones, tempo kept (heavy on this CPU)
+// -12 .. 12 semitones, tempo kept (heavy on this CPU)
 export!(Java_org_bidhata_player_Engine_setPitch(env, semitones: jfloat) -> jstring { result(env, api::audio_set_pitch_shift_semitones(semitones)) });
 
 // ---- CUE ranges ----------------------------------------------------------------------------
 
-/// Play part of a file (CUE track). end < 0 = to the end of the file.
+// Play part of a file (CUE track). end < 0 = to the end of the file.
 export!(Java_org_bidhata_player_Engine_playRange(env, path: jstring, start: jdouble, end: jdouble) -> jstring {
     match jstr(env, path) {
         Some(p) => result(env, api::audio_play(p, Some(start), if end < 0.0 { None } else { Some(end) }).map(|_| ())),
@@ -150,13 +139,13 @@ fn meta_json(m: &scanner::AudioFileMetadata) -> Value {
     })
 }
 
-/// Tags and audio format of one file as JSON (keys as in meta_json), or null.
+// Tags and audio format of one file as JSON (keys as in meta_json), or null.
 export!(Java_org_bidhata_player_Engine_fileMetadata(env, path: jstring) -> jstring {
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
     json_out(env, scanner::extract_file_metadata(p).map(|m| meta_json(&m)))
 });
 
-/// Deep scan of a folder tree: {"files":[meta...], "deleted":[...], "total":n}. Slow: background only.
+// Deep scan of a folder tree: {"files":[meta...], "deleted":[...], "total":n}. Slow: background only.
 export!(Java_org_bidhata_player_Engine_scanFolder(env, root: jstring, filter_non_music: jboolean) -> jstring {
     let Some(r) = jstr(env, root) else { return std::ptr::null_mut() };
     let opts = scanner::ScanOptions { filter_non_music_files_and_folders: filter_non_music == JNI_TRUE, force_full_rescan: true };
@@ -165,14 +154,14 @@ export!(Java_org_bidhata_player_Engine_scanFolder(env, root: jstring, filter_non
     json_out(env, Some(json!({ "files": files, "deleted": res.deleted_paths, "total": res.total_files })))
 });
 
-/// The file's own embedded cover (JPEG/PNG bytes) or null.
+// The file's own embedded cover (JPEG/PNG bytes) or null.
 export!(Java_org_bidhata_player_Engine_embeddedCover(env, path: jstring) -> jbyteArray {
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
     match scanner::extract_embedded_artwork(p) { Some(b) => new_bytes(env, &b), None => std::ptr::null_mut() }
 });
 
-/// Editable tags as JSON (title, artist, album, album_artist, genre, year, track_number,
-/// disc_number, date, copyright, label, comment) or {"error": "..."}.
+// Editable tags as JSON (title, artist, album, album_artist, genre, year, track_number,
+// disc_number, date, copyright, label, comment) or {"error": "..."}.
 export!(Java_org_bidhata_player_Engine_readTags(env, path: jstring) -> jstring {
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
     let v = match metadata_editor::read_tags(p) {
@@ -182,7 +171,7 @@ export!(Java_org_bidhata_player_Engine_readTags(env, path: jstring) -> jstring {
     json_out(env, Some(v))
 });
 
-/// Write tags (same keys as readTags; missing keys are left as they are). null = ok, else error.
+// Write tags (same keys as readTags; missing keys are left as they are). null = ok, else error.
 export!(Java_org_bidhata_player_Engine_writeTags(env, path: jstring, fields_json: jstring) -> jstring {
     let (Some(p), Some(j)) = (jstr(env, path), jstr(env, fields_json)) else { return new_jstr(env, "bad arguments") };
     let fields: metadata_editor::TagEditFields = match serde_json::from_str(&j) {
@@ -197,7 +186,7 @@ export!(Java_org_bidhata_player_Engine_writeTags(env, path: jstring, fields_json
     }
 });
 
-/// ReplayGain tags {trackGain, trackPeak, albumGain, albumPeak}; NaN where missing; null if unreadable.
+// ReplayGain tags {trackGain, trackPeak, albumGain, albumPeak}; NaN where missing; null if unreadable.
 export!(Java_org_bidhata_player_Engine_readReplayGain(env, path: jstring) -> jdoubleArray {
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
     match replaygain::read_replaygain_tags(p) {
@@ -207,7 +196,7 @@ export!(Java_org_bidhata_player_Engine_readReplayGain(env, path: jstring) -> jdo
     }
 });
 
-/// Write ReplayGain tags; NaN = leave out. null = ok, else error.
+// Write ReplayGain tags; NaN = leave out. null = ok, else error.
 export!(Java_org_bidhata_player_Engine_writeReplayGain(env, path: jstring, values: jdoubleArray) -> jstring {
     let Some(p) = jstr(env, path) else { return new_jstr(env, "no path") };
     let f = &**env;
@@ -221,7 +210,7 @@ export!(Java_org_bidhata_player_Engine_writeReplayGain(env, path: jstring, value
     }))
 });
 
-/// Embedded lyrics text (unsynced USLT, or LRC-formatted text when the tag holds it), or null.
+// Embedded lyrics text (unsynced USLT, or LRC-formatted text when the tag holds it), or null.
 export!(Java_org_bidhata_player_Engine_embeddedLyrics(env, path: jstring) -> jstring {
     use lofty::prelude::*;
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
@@ -238,8 +227,8 @@ export!(Java_org_bidhata_player_Engine_embeddedLyrics(env, path: jstring) -> jst
 
 // ---- analysis and visualizer -----------------------------------------------------------------
 
-/// Full decode of one file: {"lufs","truePeakDb","dr","lra","clipping","peaks":[...]} or null.
-/// Slow (a whole decode): background thread only.
+// Full decode of one file: {"lufs","truePeakDb","dr","lra","clipping","peaks":[...]} or null.
+// Slow (a whole decode): background thread only.
 export!(Java_org_bidhata_player_Engine_analyze(env, path: jstring, peak_buckets: jint) -> jstring {
     let Some(p) = jstr(env, path) else { return std::ptr::null_mut() };
     json_out(env, audio_analysis::analyze_audio_file(p, peak_buckets.max(0) as u32).map(|a| json!({
@@ -248,12 +237,12 @@ export!(Java_org_bidhata_player_Engine_analyze(env, path: jstring, peak_buckets:
     })))
 });
 
-/// Turn the spectrum tap on only while a visualizer is on screen.
+// Turn the spectrum tap on only while a visualizer is on screen.
 export!(Java_org_bidhata_player_Engine_visualizerActive(env, on: jboolean) -> jboolean {
     visualizer_api::visualizer_set_active(on == JNI_TRUE)
 });
 
-/// Latest spectrum bars (0..1) or null.
+// Latest spectrum bars (0..1) or null.
 export!(Java_org_bidhata_player_Engine_visualizerBars(env) -> jfloatArray {
     match visualizer_api::visualizer_get_bars() { Some(b) => new_floats(env, &b.bars), None => std::ptr::null_mut() }
 });

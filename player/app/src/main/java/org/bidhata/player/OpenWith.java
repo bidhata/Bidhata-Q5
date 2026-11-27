@@ -81,12 +81,18 @@ final class OpenWith {
         return null;
     }
 
+    private static final long MAX_COPY = 300L * 1024 * 1024;
+
     private static String copyToCache(Context c, Uri u) {
         String name = displayName(c, u);
         if (name == null) name = "opened";
         File dir = new File(c.getCacheDir(), "opened");
+        // earlier copies go, unless the queue still plays them
+        java.util.Set<String> queued = new java.util.HashSet<>();
+        PlaybackService s = PlaybackService.get();
+        if (s != null) for (Track t : s.queue()) queued.add(t.path);
         File[] old = dir.listFiles();
-        if (old != null) for (File f : old) f.delete();
+        if (old != null) for (File f : old) if (!queued.contains(f.getPath())) f.delete();
         dir.mkdirs();
         File out = new File(dir, name.replace('/', '_'));
         try {
@@ -96,13 +102,20 @@ final class OpenWith {
             try {
                 byte[] buf = new byte[64 * 1024];
                 int n;
-                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                long total = 0;
+                while ((n = in.read(buf)) > 0) {
+                    os.write(buf, 0, n);
+                    // internal storage is small: don't copy huge files (an app that only hands out
+                    // a stream for a multi-GB DSD file); such a file has to be opened from storage
+                    if ((total += n) > MAX_COPY) throw new IOException("too large to copy");
+                }
             } finally {
                 in.close();
                 os.close();
             }
             return out.getPath();
         } catch (IOException | SecurityException e) {
+            out.delete();
             return null;
         }
     }

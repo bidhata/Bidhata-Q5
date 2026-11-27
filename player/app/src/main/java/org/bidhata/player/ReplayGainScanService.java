@@ -149,6 +149,11 @@ public class ReplayGainScanService extends Service {
         try {
             if (Library.songs().isEmpty()) Library.load(getApplicationContext());
             List<Track> tracks = kind == ALL ? new ArrayList<>(Library.songs()) : ToolsPickActivity.resolve(kind, key);
+            // CUE tracks share one audio file: measure and tag that file once
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (java.util.Iterator<Track> it = tracks.iterator(); it.hasNext(); ) {
+                if (!seen.add(it.next().path)) it.remove();
+            }
             total = tracks.size();
             Map<String, List<Track>> albums = new LinkedHashMap<>();
             for (Track t : tracks) {

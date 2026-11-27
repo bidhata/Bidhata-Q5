@@ -378,7 +378,8 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
                     showLyricsResult(t, r);
                     return;
                 }
-                lyricsWork.execute(new Runnable() {
+                if (lyricsWork.isShutdown()) return; // the screen closed meanwhile
+                try { lyricsWork.execute(new Runnable() {
                     @Override public void run() {
                         // skipped past while waiting for an earlier download: nobody wants these
                         if (t.id != shownTrack || !lyricsShown) {
@@ -389,7 +390,7 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
                         }
                         showLyricsResult(t, LyricsLoader.online(app, t));
                     }
-                });
+                }); } catch (java.util.concurrent.RejectedExecutionException closed) { /* screen closed */ }
             }
         });
     }

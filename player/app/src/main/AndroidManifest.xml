@@ -97,7 +97,5 @@
             </intent-filter>
         </activity>
 
-        <!-- engine test bench, started from adb only -->
-        <activity android:name=".ProbeActivity" android:exported="true" />
     </application>
 </manifest>

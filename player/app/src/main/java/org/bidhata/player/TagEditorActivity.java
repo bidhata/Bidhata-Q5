@@ -235,9 +235,9 @@ public class TagEditorActivity extends Activity {
 
     private void confirmSave() {
         if (working) return;
-        final String playing = Tools.playingPath();
+        final java.util.Set<String> busy = Tools.busyPaths();
         boolean touchesPlaying = false;
-        for (String p : paths) if (p.equals(playing)) touchesPlaying = true;
+        for (String p : paths) if (busy.contains(p)) touchesPlaying = true;
         if (!touchesPlaying) { save(); return; }
         Tools.show(new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
                 .setTitle(R.string.tools_playing_title)
@@ -366,7 +366,7 @@ public class TagEditorActivity extends Activity {
         MediaScannerConnection.scanFile(app, done.toArray(new String[0]), null,
                 new MediaScannerConnection.OnScanCompletedListener() {
                     @Override public void onScanCompleted(String path, Uri uri) {
-                        if (left.decrementAndGet() == 0) Library.load(app);
+                        if (left.decrementAndGet() == 0) Library.refresh(app, false);
                     }
                 });
     }

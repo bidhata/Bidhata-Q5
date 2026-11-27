@@ -12,6 +12,30 @@ use std::sync::OnceLock;
 
 static CONTEXT: OnceLock<usize> = OnceLock::new();
 
+/// Runs one JNI call; a panic becomes a null/false/zero result (and a log line) instead of
+/// unwinding into Java or aborting the process. Only used for JNI return types, for which the
+/// all-zero value is valid (null pointers, false, 0).
+pub(crate) fn guard<R>(name: &str, f: impl FnOnce() -> R) -> R {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(v) => v,
+        Err(_) => {
+            log::error!("[bidhata] {} failed (engine panic); returning no result", name);
+            unsafe { std::mem::zeroed() }
+        }
+    }
+}
+
+// `env` is passed in by name: a macro's own identifiers are invisible to the body (hygiene)
+macro_rules! export {
+    ($name:ident ( $env:ident $(, $arg:ident : $ty:ty)* ) -> $ret:ty $body:block) => {
+        #[no_mangle]
+        pub unsafe extern "system" fn $name($env: *mut JNIEnv, _c: jclass, $($arg: $ty),*) -> $ret {
+            let _ = &$env;
+            crate::guard(stringify!($name), || $body)
+        }
+    };
+}
+
 mod extra;
 
 // Strings cross as UTF-16: JNI's "UTF" calls use modified UTF-8, which mangles emoji, and
@@ -51,6 +75,7 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_nativeInit(
     _cls: jclass,
     context: jobject,
 ) -> jboolean {
+    crate::guard("Java_org_bidhata_player_Engine_nativeInit", || {
     if CONTEXT.get().is_none() {
         let f = &**env;
         let mut vm: *mut jni::sys::JavaVM = std::ptr::null_mut();
@@ -79,6 +104,7 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_nativeInit(
             JNI_FALSE
         }
     }
+    })
 }
 
 /// The engine picks output strategies from a cached device profile (what Flick's own init does).
@@ -99,10 +125,12 @@ unsafe fn detect_device(env: *mut JNIEnv, context: jobject) {
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_play(env: *mut JNIEnv, _c: jclass, path: jstring) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_play", || {
     match jstr(env, path) {
         Some(p) => result(env, api::audio_play(p, None, None).map(|_| ())),
         None => new_jstr(env, "no path"),
     }
+    })
 }
 
 /// Gapless: decode the next file ahead so it starts the moment this one ends.
@@ -110,48 +138,63 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_play(env: *mut JNIE
 /// error. Report that as "not queued", so Java starts that track itself when this one ends.
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_queueNext(env: *mut JNIEnv, _c: jclass, path: jstring) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_queueNext", || {
     let Some(p) = jstr(env, path) else { return new_jstr(env, "no path") };
     match api::audio_queue_next(p, None, None) {
         Ok(()) if api::audio_has_queued_next() => std::ptr::null_mut(),
         Ok(()) => new_jstr(env, "not queued"),
         Err(e) => new_jstr(env, &e),
     }
+    })
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_pause(env: *mut JNIEnv, _c: jclass) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_pause", || {
     result(env, api::audio_pause())
+    })
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_resume(env: *mut JNIEnv, _c: jclass) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_resume", || {
     result(env, api::audio_resume())
+    })
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_stop(env: *mut JNIEnv, _c: jclass) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_stop", || {
     result(env, api::audio_stop())
+    })
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_seek(env: *mut JNIEnv, _c: jclass, secs: jdouble) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_seek", || {
     result(env, api::audio_seek(secs))
+    })
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_setVolume(env: *mut JNIEnv, _c: jclass, v: jfloat) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_setVolume", || {
     result(env, api::audio_set_volume(v))
+    })
 }
 
 /// "idle" | "playing" | "paused" | "buffering" | "crossfading" | "stopped"
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_state(env: *mut JNIEnv, _c: jclass) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_state", || {
     new_jstr(env, &api::audio_get_state())
+    })
 }
 
 /// {position, duration (-1 if unknown), buffer level} or null when nothing is loaded
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_progress(env: *mut JNIEnv, _c: jclass) -> jdoubleArray {
+    crate::guard("Java_org_bidhata_player_Engine_progress", || {
     let Some(p) = api::audio_get_progress() else { return std::ptr::null_mut() };
     let v = [p.position_secs, p.duration_secs.unwrap_or(-1.0), p.buffer_level as f64];
     let f = &**env;
@@ -160,6 +203,7 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_progress(env: *mut 
         (f.v1_1.SetDoubleArrayRegion)(env, arr, 0, v.len() as jsize, v.as_ptr());
     }
     arr
+    })
 }
 
 /// One pending event as tab-separated text, or null:
@@ -167,6 +211,7 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_progress(env: *mut 
 /// (tabs, because paths may contain ':'). Progress events are dropped: Java asks progress().
 #[no_mangle]
 pub unsafe extern "system" fn Java_org_bidhata_player_Engine_pollEvent(env: *mut JNIEnv, _c: jclass) -> jstring {
+    crate::guard("Java_org_bidhata_player_Engine_pollEvent", || {
     loop {
         let Some(ev) = api::audio_poll_event() else { return std::ptr::null_mut() };
         let s = match ev {
@@ -179,4 +224,5 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_pollEvent(env: *mut
         };
         return new_jstr(env, &s);
     }
+    })
 }

@@ -20,5 +20,8 @@ lofty = "0.25.4"
 [profile.release]
 lto = true
 codegen-units = 1
-panic = "abort"
+# unwind, not abort: Flick catches panics in its audio threads, and the JNI functions below turn
+# any other panic into a "no result" for Java instead of killing the app (a damaged file must not
+# crash the player on every start)
+panic = "unwind"
 opt-level = 3

@@ -101,6 +101,15 @@ public class DuplicatesActivity extends Activity {
     }
 
     private void confirmDelete(final Track t) {
+        if (Cue.range(t) != null) {
+            // its file is the whole album's audio: deleting it would remove every track
+            new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
+                    .setMessage(R.string.lib_delete_cue_track)
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+                    .setCanceledOnTouchOutside(true);
+            return;
+        }
         new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
                 .setTitle(R.string.lib_delete_confirm_title)
                 .setMessage(getString(R.string.lib_delete_confirm, t.path))

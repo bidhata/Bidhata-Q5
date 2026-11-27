@@ -259,13 +259,16 @@ final class Playlists {
         return r != null ? new Entry(r.cuePath, r.number, t) : new Entry(t.path, 0, t);
     }
 
+    private static String oneLine(String s) { return s.replace('\r', ' ').replace('\n', ' '); }
+
     private static String lineFor(Entry e, File base) {
         StringBuilder b = new StringBuilder();
         Track t = e.track;
         if (t != null) {
             b.append("#EXTINF:").append(t.durationMs > 0 ? t.durationMs / 1000 : -1).append(',');
-            if (!t.artist.isEmpty()) b.append(t.artist).append(" - ");
-            b.append(t.title.replace('\n', ' ')).append('\n');
+            // one line per entry: multi-value tags may hold line breaks
+            if (!t.artist.isEmpty()) b.append(oneLine(t.artist)).append(" - ");
+            b.append(oneLine(t.title)).append('\n');
         }
         String path;
         if (t == null) path = e.line;

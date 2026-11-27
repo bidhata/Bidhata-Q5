@@ -107,4 +107,16 @@ final class Tools {
         Track t = s == null ? null : s.current();
         return t == null ? null : t.path;
     }
+
+    /** The file playing now and the one queued after it (already being decoded for gapless). */
+    static java.util.Set<String> busyPaths() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        PlaybackService s = PlaybackService.get();
+        if (s == null || s.current() == null) return out;
+        out.add(s.current().path);
+        java.util.List<Track> q = s.queue();
+        int i = s.index();
+        if (i + 1 < q.size()) out.add(q.get(i + 1).path);
+        return out;
+    }
 }

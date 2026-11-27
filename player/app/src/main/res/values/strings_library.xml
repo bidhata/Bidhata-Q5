@@ -80,4 +80,5 @@
     <string name="lib_deep_found">Found %1$d new songs.</string>
     <string name="lib_deep_failed">The scan did not finish.</string>
     <string name="lib_storage">Storage</string>
+    <string name="lib_delete_cue_track">This song is one track of a CUE album: its file holds the whole album, so it can\'t be deleted from here.</string>
 </resources>

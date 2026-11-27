@@ -235,7 +235,10 @@ public class CoverSearchActivity extends Activity {
                 if (destroyed) return;
                 saving = false;
                 setBusy(false, ok ? R.string.tools_cover_saved : R.string.tools_cover_failed);
-                if (ok) showCurrent();
+                if (ok) {
+                    Art.forget(); // library, Now playing and lock screen show the new cover at once
+                    showCurrent();
+                }
             }
         });
     }
@@ -247,6 +250,7 @@ public class CoverSearchActivity extends Activity {
                 .setPositiveButton(R.string.tools_remove_cover, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         dest.delete();
+                        Art.forget();
                         showCurrent();
                     }
                 }));

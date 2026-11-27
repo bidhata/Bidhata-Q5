@@ -31,7 +31,7 @@ final class NpSettings {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding((int) (20 * dp), (int) (8 * dp), (int) (20 * dp), (int) (8 * dp));
 
-        toggle(a, col, p, LyricsLoader.PREF_DOWNLOAD, true, R.string.np_set_lyrics, R.string.np_set_lyrics_sub, changed);
+        toggle(a, col, p, LyricsLoader.PREF_DOWNLOAD, false, R.string.np_set_lyrics, R.string.np_set_lyrics_sub, changed);
         toggle(a, col, p, Waveform.PREF, false, R.string.np_set_waveform, R.string.np_set_waveform_sub, changed);
         toggle(a, col, p, COLOURS, true, R.string.np_set_colours, R.string.np_set_colours_sub, changed);
         toggle(a, col, p, AWAKE, false, R.string.np_set_awake, R.string.np_set_awake_sub, changed);

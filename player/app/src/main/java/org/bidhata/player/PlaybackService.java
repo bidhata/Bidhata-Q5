@@ -90,6 +90,7 @@ public class PlaybackService extends Service {
     /** the following song last sent to the engine for gapless playback */
     private Track requestedNext;
     private boolean restoring;
+    private String pendingAction;
     private int errorsInARow;
     // read by the engine thread too
     private volatile boolean playing;
@@ -153,6 +154,12 @@ public class PlaybackService extends Service {
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
         String a = i != null ? i.getAction() : null;
+        // a tap on the notification left by a process the system killed starts us here: the queue
+        // is still being read back, so hold the button until it is
+        if (restoring && (ACTION_TOGGLE.equals(a) || ACTION_NEXT.equals(a) || ACTION_PREV.equals(a))) {
+            pendingAction = a;
+            return START_NOT_STICKY;
+        }
         if (ACTION_TOGGLE.equals(a)) toggle();
         else if (ACTION_NEXT.equals(a)) next();
         else if (ACTION_PREV.equals(a)) previous();
@@ -771,6 +778,8 @@ public class PlaybackService extends Service {
                 main.post(new Runnable() {
                     @Override public void run() {
                         restoring = false;
+                        final String held = pendingAction;
+                        pendingAction = null;
                         if (s == null || !queue.isEmpty() || instance != PlaybackService.this) return;
                         queue.addAll(s.queue);
                         unshuffled = shuffle == SHUFFLE_OFF ? null
@@ -783,6 +792,9 @@ public class PlaybackService extends Service {
                         session.setActive(true);
                         updateState();
                         for (Listener l : listeners) l.onPlayerChanged();
+                        if (ACTION_TOGGLE.equals(held)) toggle();
+                        else if (ACTION_NEXT.equals(held)) next();
+                        else if (ACTION_PREV.equals(held)) previous();
                     }
                 });
             }
