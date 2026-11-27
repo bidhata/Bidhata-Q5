@@ -1,0 +1,62 @@
+diff --git a/src/com/android/providers/media/MtpService.java b/src/com/android/providers/media/MtpService.java
+index ca9c811..295c311 100644
+--- a/src/com/android/providers/media/MtpService.java
++++ b/src/com/android/providers/media/MtpService.java
+@@ -179,30 +179,42 @@ public class MtpService extends Service {
+         }
+     }
+ 
++    // Bidhata-Q5: object events go out on their own thread. Sending one blocks in the kernel until
++    // the computer reads it, and some hosts never do; the media scanner (and every app saving a file)
++    // calls these, so a connected PC could stall scanning for good. The server is looked up under the
++    // lock but written to outside it, so a stuck event can't hold up USB connect and disconnect.
++    private final java.util.concurrent.ExecutorService mEvents =
++            java.util.concurrent.Executors.newSingleThreadExecutor();
++
++    private static final int ADDED = 0, REMOVED = 1, UPDATED = 2;
++
++    private void sendEvent(final int what, final int objectHandle) {
++        mEvents.execute(new Runnable() {
++            @Override public void run() {
++                final MtpServer server;
++                synchronized (mBinder) {
++                    server = mServer;
++                }
++                if (server == null) return;
++                if (what == ADDED) server.sendObjectAdded(objectHandle);
++                else if (what == REMOVED) server.sendObjectRemoved(objectHandle);
++                else server.sendObjectUpdated(objectHandle);
++            }
++        });
++    }
++
+     private final IMtpService.Stub mBinder =
+             new IMtpService.Stub() {
+         public void sendObjectAdded(int objectHandle) {
+-            synchronized (mBinder) {
+-                if (mServer != null) {
+-                    mServer.sendObjectAdded(objectHandle);
+-                }
+-            }
++            sendEvent(ADDED, objectHandle);
+         }
+ 
+         public void sendObjectRemoved(int objectHandle) {
+-            synchronized (mBinder) {
+-                if (mServer != null) {
+-                    mServer.sendObjectRemoved(objectHandle);
+-                }
+-            }
++            sendEvent(REMOVED, objectHandle);
+         }
+ 
+         public void sendObjectUpdated(int objectHandle) {
+-            synchronized (mBinder) {
+-                if (mServer != null) {
+-                    mServer.sendObjectUpdated(objectHandle);
+-                }
+-            }
++            sendEvent(UPDATED, objectHandle);
+         }
+     };
+ 

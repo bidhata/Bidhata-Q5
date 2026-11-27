@@ -99,7 +99,7 @@ no longer starts. The reset hole always gets the PC in.
 
 - The first start takes **about 5 minutes** (Android prepares every app once). Later starts
   are much faster.
-- Bundled apps (HiBy Music, VLC, Cool Reader and others) install themselves in the first
+- Bundled apps (VLC, Cool Reader and others) install themselves in the first
   minute after the home screen appears.
 - Pair your Bluetooth headphones again; the player's Bluetooth identity changed.
 - TWRP (the recovery tool for updates) is now installed too.

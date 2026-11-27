@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Install the bundled apps (HiBy Music, VLC, Cool Reader, Material Files, Markor, Calculator++,
+# Install the bundled apps (VLC, Cool Reader, Material Files, Markor, Calculator++,
 # F-Droid) as ordinary user apps, so they can be updated or removed like any other app.
 # Each APK is remembered once installed, so a ROM update that adds an app installs just that one.
 
@@ -99,21 +99,6 @@ if pm path org.coolreader >/dev/null 2>&1 && ! grep -qxF "cr3:v3" "$MARK"; then
     crset crengine.page.header.font.size 20
     chown -R media_rw:media_rw /data/media/0/.cr3
     echo "cr3:v3" >> "$MARK"
-fi
-
-# HiBy Music, once: the Black theme (it starts in Green otherwise), and its own lockscreen off
-# (OPTION.xml system_app: 0 HiBy lock, 1 system, 2 off) so it never stacks on top of ours.
-H=/data/data/com.hiby.music
-if pm path com.hiby.music >/dev/null 2>&1 && ! grep -qxF "hiby:v2" "$MARK" && [ -d $H ]; then
-    am force-stop com.hiby.music
-    own=$(stat -c %u:%g $H)
-    mkdir -p $H/shared_prefs
-    O=$H/shared_prefs/OPTION.xml
-    [ -f $O ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > $O
-    sed -i '/name="system_app"/d; /<string name="theme">/d' $O
-    sed -i 's#</map>#    <int name="system_app" value="2" />\n    <string name="theme">black</string>\n</map>#' $O
-    chown $own $H/shared_prefs $O; chmod 771 $H/shared_prefs; chmod 660 $O
-    echo "hiby:v2" >> "$MARK"
 fi
 
 # JamesDSP, once: it keeps a permanent "running" notification. The audio engine doesn't need it,

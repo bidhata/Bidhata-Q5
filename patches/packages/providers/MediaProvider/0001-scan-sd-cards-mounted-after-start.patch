@@ -1,0 +1,18 @@
+diff --git a/src/com/android/providers/media/MediaScannerService.java b/src/com/android/providers/media/MediaScannerService.java
+index 51d8514..a24c529 100644
+--- a/src/com/android/providers/media/MediaScannerService.java
++++ b/src/com/android/providers/media/MediaScannerService.java
+@@ -262,8 +262,11 @@ public class MediaScannerService extends Service implements Runnable
+                         };
+                     }
+                     else if (MediaProvider.EXTERNAL_VOLUME.equals(volume)) {
+-                        // scan external storage volumes
+-                        directories = mExternalStoragePaths;
++                        // scan external storage volumes. Bidhata-Q5: the volumes mounted now, not
++                        // the ones at onCreate: an SD card that mounts a moment after the scanner
++                        // starts would otherwise never be scanned while this process lives
++                        directories = ((StorageManager) getSystemService(Context.STORAGE_SERVICE))
++                                .getVolumePaths();
+                     }
+ 
+                     if (directories != null) {

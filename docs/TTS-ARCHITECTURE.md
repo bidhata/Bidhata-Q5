@@ -11,7 +11,7 @@ So the design has **two ways to the same voices**:
 1. **Live** – a normal Android system TTS engine. Any app can use it; Cool Reader reads with it.
    Natural voices, with a pause after each sentence.
 2. **Rendered** – "Make audiobook": the same engine renders a book to audio files ahead of time
-   (overnight while charging). Gap-free; played in HiBy like any audiobook.
+   (overnight while charging). Gap-free; played in Bidhata Player like any audiobook.
 
 ## Components
 

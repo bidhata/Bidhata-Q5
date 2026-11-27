@@ -1,7 +1,6 @@
 # Apps installed on first boot (copied to /system/preinstall, installed by q5_preinstall.sh).
 # One line per app: file name, sha256, download URL(s). tools/fetch-apps.sh checks every hash.
 # To add or update an app: drop the APK in, run `sha256sum`, add a line, done.
-com.hiby.music_5586.apk                  0b23d8b3a1497cdc4fe70b7212bdde13a9f59068923ac4f531bd2d2526829e3e  https://pool.apk.aptoide.com/appupdater/com-hiby-music-5586-77545736-7e2de033dfb9f176614da801c5fa4d46.apk
 helium314.keyboard_4201.apk              69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86  fdroid
 me.zhanghai.android.files_40.apk         2fe900bf43d725b655008d438f5ca46d0da0f301e3784403b5b96c3fc2df6e8a  fdroid
 net.gsantner.markor_164.apk              c29412e02d03e4f0511746a1bcef48c6b73fc1f70c1024fbf04903b0b3f4c485  fdroid

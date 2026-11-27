@@ -43,8 +43,9 @@ throwaway gadget into a DAP I actually reach for.
 - **Better resampling** (Android's high-quality resampler) for anything that isn't 44.1 kHz.
 - **Louder speaker.** The stock volume table held the amp 11 dB below its limit. Now it's 3 dB.
 - **USB DACs** work through an OTG adapter (the kernel has USB audio support).
-- **HiBy Music** comes preinstalled, the last version that still runs on this hardware, set
-  to its Black theme and with its own lockscreen off so it doesn't fight ours.
+- **Bidhata Player** is the music app: Flick's audio engine, gapless, bit-perfect USB DACs,
+  ReplayGain, EQ, lyrics and tag editing, at half the battery cost of HiBy Music (which earlier
+  versions shipped).
 
 **Looks like a DAP, not a phone**
 
@@ -114,7 +115,7 @@ Long-press any tile on home → **Edit tiles**. This opens `/sdcard/Bidhata/home
 
 ```json
 {"tiles": [
-  {"label": "Music", "icon": "music", "apps": ["com.hiby.music", "org.videolan.vlc"]},
+  {"label": "Music", "icon": "music", "apps": ["org.bidhata.player", "org.videolan.vlc"]},
   {"label": "Notes", "icon": "notes", "apps": ["net.gsantner.markor"]},
   {"label": "Calc",  "icon": "app",   "apps": ["org.solovyev.android.calculator"]},
   {"label": "Sound", "icon": "sound", "action": "sound"},
@@ -157,7 +158,7 @@ More → Power & updates → **Background features** has a switch for each of th
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screens/01_home.png" width="200"><br>Home | <img src="docs/screens/02_home_playing.png" width="200"><br>Home, playing | <img src="docs/screens/03_lock_idle.png" width="200"><br>Lockscreen |
-| <img src="docs/screens/04_lock_playing.png" width="200"><br>Lockscreen, playing | <img src="docs/screens/05_hiby.png" width="200"><br>HiBy Music | <img src="docs/screens/06_more.png" width="200"><br>More |
+| <img src="docs/screens/04_lock_playing.png" width="200"><br>Lockscreen, playing | <img src="docs/screens/05_hiby.png" width="200"><br>HiBy Music (until 0.4.8) | <img src="docs/screens/06_more.png" width="200"><br>More |
 | <img src="docs/screens/07_sound.png" width="200"><br>Sound | <img src="docs/screens/08_autoeq.png" width="200"><br>AutoEQ search | <img src="docs/screens/09_power.png" width="200"><br>Scheduled power |
 | <img src="docs/screens/10_reader.png" width="200"><br>Cool Reader | <img src="docs/screens/11_recorder.png" width="200"><br>Recorder | <img src="docs/screens/12_fm.png" width="200"><br>FM Radio |
 | <img src="docs/screens/13_settings.png" width="200"><br>Settings | <img src="docs/screens/14_about.png" width="200"><br>About | <img src="docs/screens/bootanimation.gif" width="200"><br>Boot |
@@ -289,7 +290,7 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   their own licences (`tts/NOTICE.md`).
 
 **The apps that make it a complete player**
-- **HiBy Music** (HiBy), **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
+- **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
   **HeliBoard** (Helium314 and contributors), **Material Files** (Hai Zhang),
   **Markor** (Gregor Santner), **F-Droid**, and **Calculator++** (Sergey Solovyev).
 

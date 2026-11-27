@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * Bidhata home ("B"): a now-playing card (showing the audio output: LDAC, AAC, wired...) that
- * follows whichever player owns the active media session (normally HiBy), and eight tiles for
+ * follows whichever player owns the active media session (normally Bidhata Player), and eight tiles for
  * what a music player is used for. Everything else lives behind "More".
  */
 public class HomeActivity extends Activity {
@@ -309,7 +309,7 @@ public class HomeActivity extends Activity {
 
     private void openPlayer() {
         if (controller != null) launchFirst(new String[] { controller.getPackageName() });
-        else launchFirst(new String[] { "org.bidhata.player", "com.hiby.music", "org.videolan.vlc" });
+        else launchFirst(new String[] { "org.bidhata.player", "org.videolan.vlc" });
     }
 
     // ---- now playing --------------------------------------------------------------------------
