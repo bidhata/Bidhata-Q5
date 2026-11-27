@@ -154,8 +154,11 @@ final class AppList {
             if (!seen.add(pkg)) continue;
             Integer glyph = GLYPHS.get(ri.activityInfo.packageName);
             Drawable icon = glyph != null ? ctx.getDrawable(glyph) : ri.loadIcon(pm);
-            apps.add(new App(ri.loadLabel(pm).toString(), icon,
-                    new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name)));
+            ComponentName target = "com.android.settings".equals(pkg)
+                    // Settings opens the Bidhata hub; Android's own Settings is its Advanced row
+                    ? new ComponentName(ctx, SettingsHubActivity.class)
+                    : new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
+            apps.add(new App(ri.loadLabel(pm).toString(), icon, target));
         }
         final Collator c = Collator.getInstance();
         Collections.sort(apps, new Comparator<App>() {
