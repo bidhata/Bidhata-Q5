@@ -10,8 +10,10 @@
 
    ```sh
    settings put secure tts_default_synth org.bidhata.voice
-   # optional: speak Bengali when an app does not say which language it wants
-   settings put secure tts_default_locale ben-IND
+   # optional: the language Android asks for when an app does not choose one
+   # (format engine:locale, see TtsEngines.parseEnginePrefFromList). The engine reads the script
+   # anyway, so this only matters for text without letters.
+   settings put secure tts_default_locale org.bidhata.voice:bn-IN
    ```
 
 4. **Voices** are not in the firmware: `tts/tools/make-voices.sh <downloads> <out>` builds

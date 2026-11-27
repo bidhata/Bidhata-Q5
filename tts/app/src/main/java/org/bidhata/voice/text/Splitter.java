@@ -119,6 +119,11 @@ public final class Splitter {
      * at most {@link #FIRST_CHUNK} characters: the first clause when it fits, else the first words.
      */
     public static List<String> chunks(String text, boolean shortFirst) {
+        return chunks(text, shortFirst, MAX_CHUNK);
+    }
+
+    /** As above with another limit; a large one keeps whole sentences together. */
+    public static List<String> chunks(String text, boolean shortFirst, int maxChunk) {
         List<String> out = new ArrayList<String>();
         boolean first = shortFirst;
         for (String sentence : sentences(text)) {
@@ -142,12 +147,12 @@ public final class Splitter {
                         if (r.length() > 0) rest.add(0, r.toString());
                     }
                     out.add(head);
-                    if (!rest.isEmpty()) out.addAll(pack(rest, MAX_CHUNK));
+                    if (!rest.isEmpty()) out.addAll(pack(rest, maxChunk));
                     continue;
                 }
             }
-            if (sentence.length() <= MAX_CHUNK) out.add(sentence);
-            else out.addAll(pack(cl, MAX_CHUNK));
+            if (sentence.length() <= maxChunk) out.add(sentence);
+            else out.addAll(pack(cl, maxChunk));
         }
         return out;
     }

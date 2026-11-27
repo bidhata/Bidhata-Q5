@@ -77,6 +77,14 @@ public class SettingsActivity extends Activity {
 
         Ui.section(col, getString(R.string.sec_speed));
         speed(col);
+        final boolean split = Prefs.splitClauses(this);
+        Ui.row(col, getString(R.string.split_title), getString(split ? R.string.split_on : R.string.split_off),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        Prefs.setSplitClauses(SettingsActivity.this, !split);
+                        build();
+                    }
+                });
 
         Ui.section(col, getString(R.string.sec_test));
         test(col);

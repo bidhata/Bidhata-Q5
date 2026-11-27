@@ -33,6 +33,8 @@ final class Planner {
         Piece(Voice v, int sid, String text) { this.voice = v; this.sid = sid; this.text = text; }
     }
 
+    /** Sentences longer than this are still cut (at clauses), even with splitting off. */
+    private static final int WHOLE_SENTENCE = 400;
     /** Latin letters below this many stay with a loaded Indic voice (see above). */
     private static final int KEEP_INDIC_FOR_LATIN = 120;
 
@@ -86,7 +88,9 @@ final class Planner {
     private static void add(Context c, List<Piece> out, Voice v, Voice prefer, int sid, String text, boolean shortFirst) {
         int s = (prefer != null && v.id.equals(prefer.id) && v.hasSpeaker(sid)) ? sid : Prefs.speaker(c, v);
         String norm = TextNorm.normalize(text, v.lang);
-        for (String chunk : Splitter.chunks(norm, shortFirst)) out.add(new Piece(v, s, chunk));
+        List<String> chunks = Prefs.splitClauses(c) ? Splitter.chunks(norm, shortFirst)
+                : Splitter.chunks(norm, false, WHOLE_SENTENCE);
+        for (String chunk : chunks) out.add(new Piece(v, s, chunk));
     }
 
     private static Voice pick(Context c, String lang, Voice prefer) {

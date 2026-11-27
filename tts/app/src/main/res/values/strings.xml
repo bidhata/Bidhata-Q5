@@ -22,6 +22,9 @@
     <string name="sec_speed">Speed</string>
     <string name="speed_value">%1$d%%</string>
     <string name="speed_hint">On top of the speed the reading app sets</string>
+    <string name="split_title">Start speaking sooner</string>
+    <string name="split_on">On: long sentences are read in parts, with short pauses inside them. Tap to turn off.</string>
+    <string name="split_off">Off: whole sentences, with longer pauses between them. Tap to turn on.</string>
     <string name="sec_packs">Voice packs</string>
     <string name="pack_detail">%1$s · %2$s</string>
     <string name="pack_licence">Licence: %1$s</string>

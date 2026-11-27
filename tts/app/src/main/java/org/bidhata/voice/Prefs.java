@@ -29,6 +29,14 @@ public final class Prefs {
     public static int rate(Context c) { return get(c).getInt("rate", 100); }
     public static void setRate(Context c, int r) { get(c).edit().putInt("rate", r).apply(); }
 
+    /**
+     * Split sentences at commas so speech starts sooner. With the voices 2–3x slower than real
+     * time this trades one long pause before a sentence for a shorter one plus small pauses
+     * inside it (less silence overall). Off: whole sentences, pauses only between them.
+     */
+    public static boolean splitClauses(Context c) { return get(c).getBoolean("split", true); }
+    public static void setSplitClauses(Context c, boolean on) { get(c).edit().putBoolean("split", on).apply(); }
+
     public static String lastVoice(Context c) { return get(c).getString("last_voice", null); }
     public static void setLastVoice(Context c, String id) { get(c).edit().putString("last_voice", id).apply(); }
 }

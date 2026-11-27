@@ -120,6 +120,10 @@ public class BidhataTtsService extends TextToSpeechService {
 
     @Override
     protected String[] onGetLanguage() {
+        if (language[0].length() == 0 && !VoiceStore.all().isEmpty()) {
+            Voice v = VoiceStore.all().get(0);
+            return new String[] {v.lang, v.country3(), ""};
+        }
         return language;
     }
 
