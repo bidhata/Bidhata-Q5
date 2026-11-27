@@ -1,0 +1,22 @@
+[package]
+name = "bidhata_audio"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "JNI bridge from the Bidhata player to Flick's Rust audio engine"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Flick's engine (MIT, github.com/moss-apps/Flick), checked out next to this repo.
+rust_lib_flick_player = { path = "../../../flick/rust" }
+jni = "0.22"
+ndk-context = "0.1"
+log = "0.4"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+opt-level = 3
