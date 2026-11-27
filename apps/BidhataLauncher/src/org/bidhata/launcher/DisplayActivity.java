@@ -75,6 +75,10 @@ public class DisplayActivity extends Activity {
             @Override public void onClick(View v) { pickScale(); }
         });
         col.addView(textRow);
+        bootRow = Rows.row(this, getString(R.string.bootname_title), BootName.current(this), new View.OnClickListener() {
+            @Override public void onClick(View v) { askBootName(); }
+        });
+        col.addView(bootRow);
         TextView note = new TextView(this);
         note.setText(R.string.display_note);
         note.setTextColor(getColor(R.color.text_dim));
@@ -90,6 +94,48 @@ public class DisplayActivity extends Activity {
         int best = 1;
         for (int i = 0; i < SCALES.length; i++) if (Math.abs(SCALES[i] - now) < Math.abs(SCALES[best] - now)) best = i;
         Rows.setSub(textRow, getString(SCALE_NAMES[best]));
+    }
+
+    private View bootRow;
+
+    /** Ask for a name; the personal boot animation is built in the background. */
+    private void askBootName() {
+        final android.widget.EditText in = new android.widget.EditText(this);
+        in.setSingleLine(true);
+        in.setHint(R.string.bootname_hint);
+        in.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(16),
+                new android.text.InputFilter.AllCaps() });
+        in.setText(BootName.current(this));
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
+                .setTitle(R.string.bootname_title)
+                .setView(in)
+                .setPositiveButton(R.string.bootname_save, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        final String name = in.getText().toString().trim();
+                        if (name.isEmpty() || name.equals(BootName.DEFAULT)) {
+                            BootName.reset(DisplayActivity.this);
+                            Rows.setSub(bootRow, BootName.DEFAULT);
+                            return;
+                        }
+                        Rows.setSub(bootRow, getString(R.string.bootname_working));
+                        BootName.save(DisplayActivity.this, name, new BootName.Done() {
+                            @Override public void done(boolean ok) {
+                                if (isDestroyed()) return;
+                                Rows.setSub(bootRow, ok ? name : getString(R.string.bootname_failed));
+                                if (ok) android.widget.Toast.makeText(DisplayActivity.this, R.string.bootname_done,
+                                        android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                })
+                .setNeutralButton(R.string.bootname_default, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        BootName.reset(DisplayActivity.this);
+                        Rows.setSub(bootRow, BootName.DEFAULT);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show().setCanceledOnTouchOutside(true);
     }
 
     private void pickTimeout() {

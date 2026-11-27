@@ -102,6 +102,26 @@ if pm path org.coolreader >/dev/null 2>&1 && ! grep -qxF "cr3:v3" "$MARK"; then
     echo "cr3:v3" >> "$MARK"
 fi
 
+# Cool Reader shows internal storage as "SD" and the real card as "EXT SD", so books on the card
+# are easy to miss. Every boot: the card's Books folder goes into Cool Reader's favourite folders
+# (by the card's current id: a format changes it). Only while Cool Reader isn't running.
+CRDB=/data/media/0/.cr3/cr3db.sqlite
+if [ -f $CRDB ] && ! pidof org.coolreader >/dev/null; then
+    for card in /storage/*-*; do
+        [ -d "$card" ] || continue
+        case "$card" in */emulated*|*/self*) continue;; esac
+        for dir in "$card/Books"; do
+            [ -d "$dir" ] || continue
+            n=$(sqlite3 $CRDB "select count(*) from favorite_folders where path='$dir';" 2>/dev/null)
+            [ "$n" = 0 ] && sqlite3 $CRDB "insert into favorite_folders (path, position) values ('$dir', (select ifnull(max(position),0)+1 from favorite_folders));"
+        done
+    done
+    # folders of a card that is gone (formatted, swapped) would just be dead links
+    for old in $(sqlite3 $CRDB "select path from favorite_folders where path like '/storage/%';" 2>/dev/null); do
+        [ -d "$old" ] || sqlite3 $CRDB "delete from favorite_folders where path='$old';"
+    done
+fi
+
 # JamesDSP, once: it keeps a permanent "running" notification. The audio engine doesn't need it,
 # so mute the app's notifications (the same switch as Settings > Apps > JamesDSP > Block).
 if pm path james.dsp >/dev/null 2>&1 && ! grep -qxF "jdsp:v1" "$MARK"; then

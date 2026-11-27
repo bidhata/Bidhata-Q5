@@ -29,67 +29,12 @@ public class AppsActivity extends Activity {
             @Override public void onClick(View v) { toggleShare(); }
         });
 
-        bootValue = (TextView) findViewById(R.id.bootname_value);
-        bootValue.setText(BootName.current(this));
-        findViewById(R.id.bootname).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { askBootName(); }
-        });
-        findViewById(R.id.power_row).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                startActivity(new Intent(AppsActivity.this, PowerActivity.class));
-            }
-        });
         Extensions.addMoreRows(this, (android.widget.LinearLayout) findViewById(R.id.ext_rows));
         grid = (GridView) findViewById(R.id.grid);
         AppList.get(this, appsReady);
     }
 
     private GridView grid;
-    private TextView bootValue;
-
-    /** Ask for a name; build the personal boot animation in the background. */
-    private void askBootName() {
-        final android.widget.EditText in = new android.widget.EditText(this);
-        in.setSingleLine(true);
-        in.setHint(R.string.bootname_hint);
-        in.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(16),
-                new android.text.InputFilter.AllCaps() });
-        in.setText(bootValue.getText());
-        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
-                .setTitle(R.string.bootname_title)
-                .setView(in)
-                .setPositiveButton(R.string.bootname_save, new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(android.content.DialogInterface d, int w) {
-                        String name = in.getText().toString().trim();
-                        if (name.isEmpty() || name.equals(BootName.DEFAULT)) resetBootName(); else makeBootName(name);
-                    }
-                })
-                .setNeutralButton(R.string.bootname_default, new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(android.content.DialogInterface d, int w) { resetBootName(); }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void makeBootName(final String name) {
-        bootValue.setText(R.string.bootname_working);
-        BootName.save(this, name, new BootName.Done() {
-            @Override public void done(boolean ok) {
-                if (isDestroyed()) return;
-                if (ok) {
-                    bootValue.setText(name);
-                    android.widget.Toast.makeText(AppsActivity.this, R.string.bootname_done, android.widget.Toast.LENGTH_SHORT).show();
-                } else {
-                    bootValue.setText(R.string.bootname_failed);
-                }
-            }
-        });
-    }
-
-    private void resetBootName() {
-        BootName.reset(this);
-        bootValue.setText(BootName.DEFAULT);
-    }
 
     private final AppList.Listener appsReady = new AppList.Listener() {
         @Override public void onApps(final List<AppList.App> apps) {
@@ -136,6 +81,7 @@ public class AppsActivity extends Activity {
         }
         if (ShareService.currentIp(this) == null) {
             shareUrl.setText(R.string.share_no_wifi);
+            shareUrl.setVisibility(View.VISIBLE);
             return;
         }
         startService(svc);
@@ -152,10 +98,12 @@ public class AppsActivity extends Activity {
             shareTitle.setText(R.string.share_on);
             shareTitle.setTextColor(getColor(R.color.accent));
             shareUrl.setText(ShareService.url);
+            shareUrl.setVisibility(View.VISIBLE);
         } else {
             shareTitle.setText(R.string.share_off);
             shareTitle.setTextColor(getColor(R.color.text));
-            shareUrl.setText(R.string.share_hint);
+            // one line while it's off: the apps below get the room
+            shareUrl.setVisibility(View.GONE);
         }
     }
 }

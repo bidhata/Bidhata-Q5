@@ -56,7 +56,12 @@ final class AppList {
 
     /** Apps we know get a matching Adwaita glyph so the grid reads as one family. */
     private static final Map<String, Integer> GLYPHS = new HashMap<>();
+    private static final java.util.HashMap<String, String> NAMES = new java.util.HashMap<>();
     static {
+        // what each reader is for, instead of its project name
+        NAMES.put("org.coolreader", "EPUB Reader");
+        NAMES.put("org.koreader.launcher.fdroid", "PDF Reader");
+        NAMES.put("org.koreader.launcher", "PDF Reader");
         GLYPHS.put("com.android.settings", R.drawable.c_settings);
         GLYPHS.put("me.zhanghai.android.files", R.drawable.c_files);
         GLYPHS.put("com.amaze.filemanager", R.drawable.c_files);
@@ -159,7 +164,8 @@ final class AppList {
                     // Settings opens the Bidhata hub; Android's own Settings is its Advanced row
                     ? new ComponentName(ctx, SettingsHubActivity.class)
                     : new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
-            apps.add(new App(ri.loadLabel(pm).toString(), icon, target));
+            String name = NAMES.get(ri.activityInfo.packageName);
+            apps.add(new App(name != null ? name : ri.loadLabel(pm).toString(), icon, target));
         }
         final Collator c = Collator.getInstance();
         Collections.sort(apps, new Comparator<App>() {
