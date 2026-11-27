@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Queue feature: queue editing, playlists, CUE, playback settings -->
+<resources>
+    <string name="queue_title">Queue</string>
+    <string name="queue_playlists">Playlists</string>
+    <string name="queue_playback">Playback</string>
+    <string name="queue_back">Back</string>
+    <string name="queue_close">Close</string>
+
+    <string name="queue_cannot_open">This file cannot be played</string>
+    <string name="queue_play_next">Play next</string>
+    <string name="queue_add_to_queue">Add to queue</string>
+    <string name="queue_add_to_playlist">Add to playlist…</string>
+    <string name="queue_play">Play</string>
+    <string name="queue_remove">Remove</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="queue_clear_upcoming">Clear upcoming</string>
+    <string name="queue_clear_upcoming_q">Remove every song after the one playing?</string>
+    <string name="queue_edit">Edit order</string>
+    <string name="queue_done">Done</string>
+    <string name="queue_empty">Nothing queued.\nPick songs in the library to start.</string>
+    <string name="queue_added_next">Plays next</string>
+    <string name="queue_added">Added to the queue</string>
+    <string name="queue_added_to">Added to %1$s</string>
+    <string name="queue_left">%1$s · %2$s left</string>
+
+    <string name="queue_new_playlist">New playlist</string>
+    <string name="queue_new_playlist_dots">New playlist…</string>
+    <string name="queue_name_hint">Name</string>
+    <string name="queue_create">Create</string>
+    <string name="queue_rename">Rename</string>
+    <string name="queue_delete">Delete</string>
+    <string name="queue_cancel">Cancel</string>
+    <string name="queue_delete_q">Delete “%1$s”? Its file in the Playlists folder goes too.</string>
+    <string name="queue_name_taken">That name is taken or not allowed</string>
+    <string name="queue_import">Import</string>
+    <string name="queue_imported">Imported %1$s</string>
+    <string name="queue_import_failed">Could not import that playlist</string>
+    <string name="queue_import_hint">Open an .m3u or .m3u8 file with Bidhata Player from a file manager, or copy it into the Playlists folder over USB.</string>
+    <string name="queue_playlists_empty">No playlists yet.\nCreate one here, or copy .m3u files into the Playlists folder over USB.</string>
+    <string name="queue_playlist_empty">This playlist is empty.\nLong-press songs in the library to add them.</string>
+    <string name="queue_not_found">%1$d not found</string>
+    <string name="queue_missing_song">Not found</string>
+    <string name="queue_saving_failed">Could not save the playlist</string>
+
+    <string name="queue_shuffle_off">Shuffle off</string>
+    <string name="queue_shuffle_songs">Shuffle songs</string>
+    <string name="queue_shuffle_albums">Shuffle albums</string>
+    <string name="queue_shuffle_albums_short">Albums</string>
+    <string name="queue_stop_after">Stop after this song</string>
+    <string name="queue_stop_after_short">Stop after</string>
+    <string name="queue_repeat_short_off">Repeat</string>
+    <string name="queue_repeat_short_all">All</string>
+    <string name="queue_repeat_short_one">One</string>
+
+    <string name="queue_set_order">Order</string>
+    <string name="queue_set_repeat">Repeat</string>
+    <string name="queue_set_shuffle">Shuffle</string>
+    <string name="queue_set_gapless">Gapless playback</string>
+    <string name="queue_set_gapless_sub">Always on. Songs that share a sample rate, and CUE tracks, follow each other without a gap.</string>
+    <string name="queue_set_tap">Tapping a song plays</string>
+    <string name="queue_tap_list">The whole list from that song</string>
+    <string name="queue_tap_song">Just that song</string>
+    <string name="queue_set_outputs">Headphones and outputs</string>
+    <string name="queue_set_bt_pause">Pause when Bluetooth disconnects</string>
+    <string name="queue_set_bt_pause_sub">When off, music carries on through the speaker</string>
+    <string name="queue_set_bt_resume">Resume when it reconnects</string>
+    <string name="queue_set_bt_resume_sub">Same headphones, within %1$s</string>
+    <string name="queue_set_bt_window">Reconnect window</string>
+    <string name="queue_minutes">%1$d minutes</string>
+    <string name="queue_one_minute">1 minute</string>
+    <string name="queue_set_wired_resume">Resume when headphones go back in</string>
+    <string name="queue_set_wired_resume_sub">Only if unplugging them paused the music</string>
+    <string name="queue_set_usb_pause">Pause when a USB DAC is removed</string>
+    <string name="queue_set_buttons">Headset button</string>
+    <string name="queue_set_buttons_sub">Press once to play or pause, twice for the next song, three times for the previous one. Hold for the next song.</string>
+</resources>

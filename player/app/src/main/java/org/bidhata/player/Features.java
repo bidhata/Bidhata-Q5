@@ -6,5 +6,8 @@ final class Features {
 
     static final Object[][] ENTRIES = {
         // { R.string.x, XActivity.class },
+        { R.string.queue_title, QueueActivity.class },
+        { R.string.queue_playlists, PlaylistsActivity.class },
+        { R.string.queue_playback, PlaybackSettingsActivity.class },
     };
 }

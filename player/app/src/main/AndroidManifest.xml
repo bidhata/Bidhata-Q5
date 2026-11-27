@@ -5,6 +5,8 @@
     <!-- the SD card is only writable for system apps on Android 6 (tag editing) -->
     <uses-permission android:name="android.permission.WRITE_MEDIA_STORAGE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Bluetooth headphones connecting / disconnecting (pause and resume rules) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
 
     <application
         android:label="@string/app_name"
@@ -23,6 +25,52 @@
         <activity android:name=".NowPlayingActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />
 
         <service android:name=".PlaybackService" android:exported="false" />
+
+        <!-- queue: the queue, playlists, playback settings, "Open with" from file managers -->
+        <activity android:name=".QueueActivity" android:screenOrientation="portrait" />
+        <activity android:name=".PlaylistsActivity" android:screenOrientation="portrait" />
+        <activity android:name=".PlaylistActivity" android:screenOrientation="portrait" />
+        <activity android:name=".PlaybackSettingsActivity" android:screenOrientation="portrait" />
+        <activity
+            android:name=".OpenWithActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-ogg" />
+                <data android:mimeType="application/x-flac" />
+                <data android:mimeType="application/x-mpegurl" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
+            </intent-filter>
+            <!-- file managers that send no type: go by the extension -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.flac" />
+                <data android:pathPattern=".*\\.ape" />
+                <data android:pathPattern=".*\\.wv" />
+                <data android:pathPattern=".*\\.dsf" />
+                <data android:pathPattern=".*\\.dff" />
+                <data android:pathPattern=".*\\.opus" />
+                <data android:pathPattern=".*\\.m4a" />
+                <data android:pathPattern=".*\\.mp3" />
+                <data android:pathPattern=".*\\.wav" />
+                <data android:pathPattern=".*\\.ogg" />
+                <data android:pathPattern=".*\\.m3u" />
+                <data android:pathPattern=".*\\.m3u8" />
+                <data android:pathPattern=".*\\.cue" />
+            </intent-filter>
+        </activity>
 
         <!-- engine test bench, started from adb only -->
         <activity android:name=".ProbeActivity" android:exported="true" />
