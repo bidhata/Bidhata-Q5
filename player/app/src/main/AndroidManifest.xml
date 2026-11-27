@@ -20,6 +20,9 @@
         </activity>
         <activity android:name=".GroupActivity" android:screenOrientation="portrait" />
         <activity android:name=".MoreActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SoundActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SoundEqActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SoundAutoEqActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".NowPlayingActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />
 
         <service android:name=".PlaybackService" android:exported="false" />

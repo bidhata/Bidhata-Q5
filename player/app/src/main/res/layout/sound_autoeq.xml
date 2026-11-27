@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <include layout="@layout/page_title" android:id="@+id/title" />
+    <TextView
+        android:id="@+id/intro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:textColor="@color/text_dim"
+        android:textSize="12sp" />
+    <EditText
+        android:id="@+id/search"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_margin="12dp"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:background="@drawable/sound_search_bg"
+        android:drawableLeft="@drawable/sound_ic_search"
+        android:drawablePadding="8dp"
+        android:hint="@string/sound_autoeq_search"
+        android:textColorHint="@color/text_dim"
+        android:textColor="@color/text"
+        android:textSize="15sp"
+        android:singleLine="true"
+        android:inputType="text|textNoSuggestions"
+        android:imeOptions="actionSearch|flagNoExtractUi" />
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:fastScrollEnabled="true" />
+</LinearLayout>
