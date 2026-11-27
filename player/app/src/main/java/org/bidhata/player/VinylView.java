@@ -202,9 +202,8 @@ public class VinylView extends View {
         c.drawCircle(r, r, r * 0.92f, p);
         p.setStyle(Paint.Style.FILL);
 
-        // dark text on a light label, light text on a dark one
-        boolean light = CoverColors.luminance(labelColor) > 0.3;
-        int ink = light ? 0xE6141414 : 0xF2F4F4F4;
+        // label colours are always light (CoverColors.readable), so the ink is dark
+        int ink = 0xE6141414;
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         tp.setColor(ink);
         tp.setTypeface(android.graphics.Typeface.SERIF);

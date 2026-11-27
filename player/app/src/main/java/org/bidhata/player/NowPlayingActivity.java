@@ -41,8 +41,11 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
     private WaveformSeekBar seek;
     private ImageButton toggle, shuffle, repeat, lyricsBtn, vizBtn;
     private final Handler tick = new Handler();
-    private boolean dragging, resumed, lyricsShown;
-    private long shownTrack = -1, lyricsFor = -1;
+    private boolean dragging, resumed;
+    // read by the lyrics thread to skip look-ups nobody waits for any more
+    private volatile boolean lyricsShown;
+    private volatile long shownTrack = -1;
+    private long lyricsFor = -1;
     private SharedPreferences prefs;
 
     /** colour taken from this song's cover (or record label); 0 = none */
@@ -79,6 +82,8 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
         lyricsBtn = (ImageButton) findViewById(R.id.lyrics_btn);
         vizBtn = (ImageButton) findViewById(R.id.viz_btn);
         artFrame.setClipToOutline(true);
+        // surface_hi vanishes on the darkest backdrops; a faint light line shows on all of them
+        seek.setProgressBackgroundTintList(ColorStateList.valueOf(WaveformSeekBar.UNPLAYED));
         artFrame.setContentDescription(getString(R.string.np_lyrics));
 
         click(R.id.close, new Runnable() { @Override public void run() { finish(); } });
@@ -357,29 +362,52 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
         });
     }
 
+    /** Files and tags first (quick, on the work thread); the network only if still wanted. */
     private void loadLyrics(final Track t) {
         lyricsFor = t.id;
         lyricsView.showMessage(getString(R.string.np_lyrics_looking));
-        lyricsWork.execute(new Runnable() {
+        final android.content.Context app = getApplicationContext();
+        work.execute(new Runnable() {
             @Override public void run() {
-                final LyricsLoader.Result r = LyricsLoader.find(getApplicationContext(), t);
-                runOnUiThread(new Runnable() {
+                Lyrics l = LyricsLoader.local(app, t);
+                if (l != null) {
+                    LyricsLoader.Result r = new LyricsLoader.Result();
+                    r.lyrics = l;
+                    showLyricsResult(t, r);
+                    return;
+                }
+                lyricsWork.execute(new Runnable() {
                     @Override public void run() {
-                        if (t.id != shownTrack || isDestroyed()) return;
-                        if (r.lyrics == null) {
-                            lyricsView.showMessage(getString(r.needsWifi ? R.string.np_lyrics_wifi : R.string.np_lyrics_none));
+                        // skipped past while waiting for an earlier download: nobody wants these
+                        if (t.id != shownTrack || !lyricsShown) {
+                            runOnUiThread(new Runnable() {
+                                @Override public void run() { if (lyricsFor == t.id) lyricsFor = -1; }
+                            });
                             return;
                         }
-                        int from = r.lyrics.source == Lyrics.FROM_FILE ? R.string.np_from_file
-                                : r.lyrics.source == Lyrics.FROM_TAGS ? R.string.np_from_tags : R.string.np_from_online;
-                        lyricsView.setLyrics(r.lyrics, getString(from));
-                        PlaybackService s = svc();
-                        if (s != null) lyricsView.setPosition(s.positionMs(), false);
-                        // synced lyrics want the quicker tick
-                        tick.removeCallbacks(advance);
-                        advance.run();
+                        showLyricsResult(t, LyricsLoader.online(app, t));
                     }
                 });
+            }
+        });
+    }
+
+    private void showLyricsResult(final Track t, final LyricsLoader.Result r) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (t.id != shownTrack || isDestroyed()) return;
+                if (r.lyrics == null) {
+                    lyricsView.showMessage(getString(r.needsWifi ? R.string.np_lyrics_wifi : R.string.np_lyrics_none));
+                    return;
+                }
+                int from = r.lyrics.source == Lyrics.FROM_FILE ? R.string.np_from_file
+                        : r.lyrics.source == Lyrics.FROM_TAGS ? R.string.np_from_tags : R.string.np_from_online;
+                lyricsView.setLyrics(r.lyrics, getString(from));
+                PlaybackService s = svc();
+                if (s != null) lyricsView.setPosition(s.positionMs(), false);
+                // synced lyrics want the quicker tick
+                tick.removeCallbacks(advance);
+                advance.run();
             }
         });
     }
@@ -449,6 +477,8 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
         } else if (t != null && !seek.hasPeaks()) {
             loadWaveform(t);
         }
+        // "download missing lyrics" just switched on while the panel says there are none
+        if (lyricsShown && t != null && lyricsView.lyrics() == null) loadLyrics(t);
         // album colours also tint the backdrop, which is made together with the cover
         boolean colours = NpSettings.colours(prefs);
         if (colours != coloursShown && t != null) loadCover(t);

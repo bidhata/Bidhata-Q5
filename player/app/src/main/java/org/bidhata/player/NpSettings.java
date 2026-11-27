@@ -69,13 +69,22 @@ final class NpSettings {
 
         ScrollView sv = new ScrollView(a);
         sv.addView(col);
-        new AlertDialog.Builder(a, R.style.Theme_Player_Dialog)
+        AlertDialog d = new AlertDialog.Builder(a, R.style.Theme_Player_Dialog)
                 .setTitle(R.string.np_options)
                 .setView(sv)
                 .setPositiveButton(R.string.np_done, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { d.dismiss(); }
                 })
-                .show();
+                .create();
+        // there may be no Back key: a Done button, and a margin to tap outside
+        d.setCanceledOnTouchOutside(true);
+        d.show();
+        int screen = a.getResources().getDisplayMetrics().heightPixels;
+        android.view.View root = d.getWindow().getDecorView();
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(a.getResources().getDisplayMetrics().widthPixels,
+                android.view.View.MeasureSpec.AT_MOST), android.view.View.MeasureSpec.UNSPECIFIED);
+        if (root.getMeasuredHeight() > screen * 0.75f)
+            d.getWindow().setLayout(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, (int) (screen * 0.75f));
     }
 
     private static void toggle(Activity a, LinearLayout col, final SharedPreferences p, final String key,
@@ -84,7 +93,7 @@ final class NpSettings {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight((int) (56 * dp));
+        row.setMinimumHeight((int) (52 * dp));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(a);

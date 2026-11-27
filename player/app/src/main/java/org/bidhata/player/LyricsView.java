@@ -64,6 +64,17 @@ public class LyricsView extends FrameLayout {
         addView(source, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
 
+        // an obvious way back to the cover (the player may have no Back key)
+        android.widget.ImageButton close = new android.widget.ImageButton(c);
+        close.setImageResource(R.drawable.ic_close);
+        close.setImageTintList(android.content.res.ColorStateList.valueOf(dim));
+        close.setBackgroundResource(R.drawable.round_btn);
+        close.setContentDescription(c.getString(R.string.np_lyrics_hide));
+        close.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) { if (onEmptyClick != null) onEmptyClick.onClick(LyricsView.this); }
+        });
+        addView(close, new LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.RIGHT));
+
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 if (lyrics != null && lyrics.synced() && onSeek != null) onSeek.seek(lyrics.times[pos]);
@@ -72,7 +83,8 @@ public class LyricsView extends FrameLayout {
         });
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override public void onScrollStateChanged(AbsListView v, int state) {
-                if (state == SCROLL_STATE_TOUCH_SCROLL || state == SCROLL_STATE_FLING)
+                // only a finger counts: our own smooth scrolls report FLING too
+                if (state == SCROLL_STATE_TOUCH_SCROLL)
                     userScrolledAt = SystemClock.uptimeMillis();
             }
             @Override public void onScroll(AbsListView v, int first, int visible, int total) { }
@@ -87,7 +99,7 @@ public class LyricsView extends FrameLayout {
 
     void setOnSeek(OnSeek s) { onSeek = s; }
 
-    /** Taps that are not on a synced line (plain lyrics, messages): back to the cover. */
+    /** The close button, and taps that are not on a synced line (plain lyrics, messages): back to the cover. */
     void setOnBackgroundClick(OnClickListener l) { onEmptyClick = l; }
 
     void setAccent(int c) {
@@ -137,9 +149,9 @@ public class LyricsView extends FrameLayout {
         recolour();
         // a finger moved the list recently: let the reader be
         if (i < 0 || SystemClock.uptimeMillis() - userScrolledAt < 4000) return;
-        int y = list.getHeight() / 2 - dp(20);
-        if (animate) list.smoothScrollToPositionFromTop(i, y, 400);
-        else list.setSelectionFromTop(i, y);
+        // offsets count from below the top padding, which already ends just above the middle
+        if (animate) list.smoothScrollToPositionFromTop(i, 0, 400);
+        else list.setSelectionFromTop(i, 0);
     }
 
     /** Only the rows on screen change colour; nothing is rebuilt. */

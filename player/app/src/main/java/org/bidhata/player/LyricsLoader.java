@@ -23,6 +23,7 @@ import java.net.URLEncoder;
  *   3. lyrics in the file's tags
  *   4. LRCLib, if the user allows it and we are on Wi-Fi
  * Blocking: call from a background thread, and only when the lyrics are about to be shown.
+ * local() covers 1-3 and is quick; online() is step 4 and may wait on the network.
  */
 final class LyricsLoader {
     private LyricsLoader() { }
@@ -57,10 +58,10 @@ final class LyricsLoader {
         return l;
     }
 
-    static Result find(Context c, Track t) {
+    /** The online step, for when local() found nothing. */
+    static Result online(Context c, Track t) {
         Result r = new Result();
-        r.lyrics = local(c, t);
-        if (r.lyrics != null || !Prefs.get(c).getBoolean(PREF_DOWNLOAD, true)) return r;
+        if (!Prefs.get(c).getBoolean(PREF_DOWNLOAD, true)) return r;
         File miss = cacheFile(c, t, ".none");
         if (miss.isFile() && System.currentTimeMillis() - miss.lastModified() < MISS_RETRY_MS) return r;
         if (!onWifi(c)) {
@@ -69,7 +70,7 @@ final class LyricsLoader {
         }
         String text;
         try {
-            text = online(t);
+            text = lrclib(t);
         } catch (Exception e) {
             return r; // network trouble: try again next time
         }
@@ -108,7 +109,7 @@ final class LyricsLoader {
     // ---- LRCLib (https://lrclib.net, free, no key) ----
 
     /** Lyrics text, null if LRCLib has none; throws on network errors (not remembered as a miss). */
-    private static String online(Track t) throws Exception {
+    private static String lrclib(Track t) throws Exception {
         long sec = t.durationMs / 1000;
         if (!t.artist.isEmpty()) {
             String q = "track_name=" + enc(t.title) + "&artist_name=" + enc(t.artist)
@@ -155,7 +156,7 @@ final class LyricsLoader {
 
     private static String enc(String s) throws Exception { return URLEncoder.encode(s, "UTF-8"); }
 
-    /** Body of a 200 answer, null for 404 and other "not here" answers; throws for network errors and 5xx. */
+    /** Body of a 200 answer, null for 404; throws for anything else (busy, rate limited, offline). */
     private static String get(String url) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         try {
@@ -164,8 +165,8 @@ final class LyricsLoader {
             h.setRequestProperty("User-Agent", "BidhataPlayer/0.1 (Android music player)");
             h.setRequestProperty("Accept", "application/json");
             int code = h.getResponseCode();
-            if (code >= 500) throw new java.io.IOException("server " + code);
-            if (code != 200) return null;
+            if (code == 404) return null;
+            if (code != 200) throw new java.io.IOException("lrclib " + code);
             return new String(readAll(h.getInputStream()), "UTF-8");
         } finally {
             h.disconnect();

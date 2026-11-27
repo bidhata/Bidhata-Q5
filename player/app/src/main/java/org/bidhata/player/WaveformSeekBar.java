@@ -13,6 +13,9 @@ import android.widget.SeekBar;
  */
 public class WaveformSeekBar extends SeekBar {
 
+    /** unplayed part: faint white, so it reads on every backdrop (surface_hi can be darker than it) */
+    static final int UNPLAYED = 0x38FFFFFF;
+
     private float[] peaks;
     private final Paint played = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rest = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -22,7 +25,7 @@ public class WaveformSeekBar extends SeekBar {
     public WaveformSeekBar(Context c, AttributeSet a) {
         super(c, a);
         dp = getResources().getDisplayMetrics().density;
-        rest.setColor(c.getColor(R.color.surface_hi));
+        rest.setColor(UNPLAYED);
         head.setColor(c.getColor(R.color.text));
         played.setColor(CoverColors.AMBER);
     }
