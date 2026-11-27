@@ -67,6 +67,8 @@ throwaway gadget into a DAP I actually reach for.
 - **Scheduled power**: switch off at night, switch itself back on in the morning.
 - **Bluetooth switches off** by itself when you plug in wired headphones, and back on when you unplug.
 - The screen **stays awake while reading, watching video or recording**.
+- **Skip tracks without looking**: with the screen off, hold volume up for the next track,
+  volume down for the previous one.
 - **Updates without a PC**: More → Power & updates → Restart into TWRP, then install the zip.
 - All the phone stuff (dialer, contacts, calendar, camera, browser, gallery) is gone.
 
