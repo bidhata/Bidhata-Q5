@@ -216,20 +216,40 @@ final class Library {
             marksLoaded = true;
         }
 
-        snap = new Snap(Collections.unmodifiableList(out), byPath, byId, byAlbum);
-
-        // CUE sheets: each becomes an album of its tracks, and the single big audio file it splits
-        // stops showing as one long "song" (it would only duplicate the album)
-        List<Cue.Album> cues = Cue.albums(c);
-        cueAlbums = Collections.unmodifiableList(cues);
+        // CUE sheets: each track becomes a song of its own (and an album, see albums()); the single
+        // big audio file it splits stops showing as one long song. Built before publishing, so no
+        // screen ever sees the image file appear and vanish.
+        List<Cue.Album> cues = Cue.albums(c, byPath);
         if (!cues.isEmpty()) {
             Set<String> images = new HashSet<>();
             for (Cue.Album a : cues) images.addAll(a.audioPaths);
             List<Track> kept = new ArrayList<>(out.size());
-            for (Track t : out) if (!images.contains(t.path)) kept.add(t);
-            snap = new Snap(Collections.unmodifiableList(kept), byPath, byId, byAlbum);
+            for (Track t : out) {
+                if (images.contains(t.path)) byPath.remove(t.path); else kept.add(t);
+            }
+            for (Cue.Album a : cues) {
+                for (Track t : a.tracks) {
+                    kept.add(t);
+                    byPath.put(key(t), t);
+                    byId.put(t.id, t);
+                }
+                byAlbum.put(a.tracks.isEmpty() ? 0 : a.tracks.get(0).albumId, a.tracks);
+            }
+            Collections.sort(kept, BY_TITLE);
+            out = kept;
         }
+        cueAlbums = Collections.unmodifiableList(cues);
+        snap = new Snap(Collections.unmodifiableList(out), byPath, byId, byAlbum);
         return true;
+    }
+
+    /**
+     * The identity of a song for hearts, ratings and plays: its path, or for a CUE track the sheet
+     * and track number (all tracks of a sheet share one audio file).
+     */
+    static String key(Track t) {
+        Cue.Range r = Cue.range(t);
+        return r == null ? t.path : r.cuePath + "#" + r.number;
     }
 
     /** CUE albums found by the last load (their tracks play ranges of one file). */
@@ -649,23 +669,23 @@ final class Library {
 
     // ---------------------------------------------------------------- favourites and ratings
 
-    static boolean isFavourite(Track t) { return t != null && favs.contains(t.path); }
+    static boolean isFavourite(Track t) { return t != null && favs.contains(key(t)); }
 
     static int rating(Track t) {
-        Integer r = t == null ? null : ratings.get(t.path);
+        Integer r = t == null ? null : ratings.get(key(t));
         return r == null ? 0 : r;
     }
 
     /** Any thread; the write happens in the background. */
     static void setFavourite(Context c, Track t, boolean on) {
-        if (on) favs.add(t.path); else favs.remove(t.path);
-        saveMarks(c, t.path);
+        if (on) favs.add(key(t)); else favs.remove(key(t));
+        saveMarks(c, key(t));
     }
 
     /** 0 clears the rating. */
     static void setRating(Context c, Track t, int stars) {
-        if (stars > 0) ratings.put(t.path, Math.min(5, stars)); else ratings.remove(t.path);
-        saveMarks(c, t.path);
+        if (stars > 0) ratings.put(key(t), Math.min(5, stars)); else ratings.remove(key(t));
+        saveMarks(c, key(t));
     }
 
     private static void saveMarks(Context c, final String path) {
@@ -691,7 +711,7 @@ final class Library {
 
     static List<Track> favourites() {
         List<Track> out = new ArrayList<>();
-        for (Track t : snap.songs) if (favs.contains(t.path)) out.add(t);
+        for (Track t : snap.songs) if (favs.contains(key(t))) out.add(t);
         return out;
     }
 
@@ -779,6 +799,7 @@ final class Library {
         Group singles = null;
         Collator coll = collator();
         for (Track t : snap.songs) {
+            if (Cue.range(t) != null) continue; // CUE tracks come in as their sheet's album below
             if (t.album.isEmpty()) {
                 if (singles == null) {
                     singles = new Group(c.getString(R.string.lib_singles), c.getString(R.string.lib_singles_sub));
@@ -799,6 +820,7 @@ final class Library {
             if (a.tracks.isEmpty()) continue;
             Group g = new Group(a.title, a.performer);
             g.key = coll.getCollationKey(a.title);
+            g.year = Cue.year(a.date);
             g.tracks.addAll(a.tracks);
             g.cue = true;
             out.add(g);
@@ -972,6 +994,8 @@ final class Library {
             Integer j = byTags.get(k);
             if (j == null) byTags.put(k, i); else union(parent, i, j);
 
+            // CUE tracks share their image's file name by design: compare them by tags only
+            if (Cue.range(t) != null) continue;
             String f = fileKey(t.path);
             if (f.isEmpty()) continue;
             j = byName.get(f);

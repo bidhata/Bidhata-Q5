@@ -26,7 +26,7 @@ final class History {
         LibraryDb.io.execute(new Runnable() {
             @Override public void run() {
                 ContentValues v = new ContentValues();
-                v.put("path", t.path);
+                v.put("path", Library.key(t));
                 v.put("time", now);
                 v.put("listened_ms", playedMs);
                 LibraryDb.get(app).insert("plays", null, v);
@@ -53,7 +53,7 @@ final class History {
 
     /** How often a song was played. Background thread. */
     static int playCount(Context c, Track t) {
-        Cursor cur = LibraryDb.get(c).rawQuery("SELECT COUNT(*) FROM plays WHERE path = ?", new String[] {t.path});
+        Cursor cur = LibraryDb.get(c).rawQuery("SELECT COUNT(*) FROM plays WHERE path = ?", new String[] {Library.key(t)});
         try {
             return cur.moveToFirst() ? cur.getInt(0) : 0;
         } finally {

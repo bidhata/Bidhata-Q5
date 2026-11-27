@@ -85,9 +85,11 @@ final class Cue {
     }
 
     /** All CUE albums on the device. Background thread. */
-    static List<Album> albums(Context c) {
+    static List<Album> albums(Context c) { return albums(c, Tracks.byPath(Library.songs())); }
+
+    /** Same, matching sheets against a library that is still being built. */
+    static List<Album> albums(Context c, Map<String, Track> known) {
         List<Album> out = new ArrayList<>();
-        Map<String, Track> known = Tracks.byPath(Library.songs());
         for (String p : findAll(c)) {
             Album a = parse(p, known);
             if (a != null) out.add(a);
@@ -225,6 +227,8 @@ final class Cue {
         List<String> audio = new ArrayList<>();
         for (String name : files) audio.add(resolve(folder, name, base, files.size()));
         for (String p : audio) if (p != null && !album.audioPaths.contains(p)) album.audioPaths.add(p);
+        // the engine can't play part of a WavPack or DSD file: leave such an image as one song
+        for (String p : album.audioPaths) if (!rangeable(p)) return null;
 
         for (int i = 0; i < raw.size(); i++) {
             RawTrack r = raw.get(i);
@@ -243,11 +247,26 @@ final class Cue {
             long id = Tracks.syntheticId(cuePath + "#" + i);
             String artist = r.performer != null && !r.performer.isEmpty() ? r.performer : album.performer;
             Track t = Tracks.make(id, path, r.title != null && !r.title.isEmpty() ? r.title : "Track " + r.number,
-                    artist, album.title, file != null ? file.albumId : 0, durationMs);
+                    artist, album.title, coverId(cuePath), durationMs);
             ranges.put(id, new Range(cuePath, r.number, r.start, end));
             album.tracks.add(t);
         }
         return album;
+    }
+
+    /** One cover identity per sheet (bit 35; Library uses 33 for albums, 34 for scanned files). */
+    static long coverId(String cuePath) { return (cuePath.hashCode() & 0xffffffffL) | (1L << 35); }
+
+    private static boolean rangeable(String path) {
+        String p = path.toLowerCase(Locale.ROOT);
+        return !(p.endsWith(".wv") || p.endsWith(".dsf") || p.endsWith(".dff"));
+    }
+
+    /** The year from "REM DATE 1973" or "1973-05-01"; 0 if none. */
+    static int year(String date) {
+        if (date == null) return 0;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{4})").matcher(date);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
 
     /** mm:ss:ff, 75 frames a second */

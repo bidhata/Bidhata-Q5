@@ -97,6 +97,7 @@ public class PlaybackService extends Service {
 
     // engine-thread state
     private boolean nextQueued;
+    private long engineStartedAt;
     private Track engineNext;
     private String enginePath;
     private long positionSavedAt;
@@ -567,6 +568,9 @@ public class PlaybackService extends Service {
             @Override public void run() {
                 Engine.setReplayGain(SoundSettings.gainFor(getApplicationContext(), t));
                 Cue.Range r = Cue.range(t);
+                // events still queued from the song being replaced must not act on the new one
+                while (Engine.pollEvent() != null) { }
+                engineStartedAt = SystemClock.elapsedRealtime();
                 String err = r != null ? Engine.playRange(t.path, r.startSec, r.endSec) : Engine.play(t.path);
                 if (err != null) {
                     Log.w(TAG, "play " + t.path + ": " + err);
@@ -674,8 +678,10 @@ public class PlaybackService extends Service {
         if ("next_ready".equals(f[0])) {
             if (f.length > 1 && engineNext != null && f[1].equals(engineNext.path)) nextQueued = true;
         } else if ("ended".equals(f[0])) {
-            // a late event for a song we already replaced
+            // a late event for a song we already replaced (CUE tracks of one sheet share a path,
+            // so also ignore an "ended" that arrives right after a fresh start)
             if (f.length > 1 && enginePath != null && !f[1].equals(enginePath)) return;
+            if (SystemClock.elapsedRealtime() - engineStartedAt < 400) return;
             final Track went = nextQueued ? engineNext : null;
             nextQueued = false;
             engineNext = null;
