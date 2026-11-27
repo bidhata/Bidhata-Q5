@@ -87,6 +87,7 @@ final class Library {
     private static volatile Snap snap = new Snap(Collections.<Track>emptyList(), Collections.<String, Track>emptyMap(),
             Collections.<Long, Track>emptyMap(), Collections.<Long, List<Track>>emptyMap());
     private static volatile boolean loaded;
+    private static boolean marksLoaded;
 
     private static final Set<String> favs = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
     private static final Map<String, Integer> ratings = new ConcurrentHashMap<>();
@@ -205,10 +206,13 @@ final class Library {
         } finally {
             m.close();
         }
-        favs.retainAll(f);
-        favs.addAll(f);
-        ratings.keySet().retainAll(r.keySet());
-        ratings.putAll(r);
+        // only add: a heart set a moment ago may not have reached the database yet,
+        // and removals only ever happen through setFavourite/setRating
+        if (!marksLoaded) {
+            favs.addAll(f);
+            ratings.putAll(r);
+            marksLoaded = true;
+        }
 
         snap = new Snap(Collections.unmodifiableList(out), byPath, byId, byAlbum);
         return true;
