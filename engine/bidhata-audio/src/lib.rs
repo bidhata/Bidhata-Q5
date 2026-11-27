@@ -62,6 +62,10 @@ pub unsafe extern "system" fn Java_org_bidhata_player_Engine_nativeInit(
         ndk_context::initialize_android_context(vm as *mut c_void, global as *mut c_void);
         let _ = CONTEXT.set(global as usize);
         detect_device(env, context);
+        // The engine's "pending volume" starts as 0.0 rather than "none", so the very first
+        // output stream would play silently until someone sets a volume (Flick's app always
+        // does). Start at full scale.
+        let _ = api::audio_set_volume(1.0);
     }
     if api::audio_is_initialized() {
         return JNI_TRUE;
