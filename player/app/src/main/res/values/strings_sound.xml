@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_title">Sound</string>
+    <string name="sound_back">Back</string>
+
+    <!-- sections -->
+    <string name="sound_sec_eq">Equalizer</string>
+    <string name="sound_sec_space">Crossfeed</string>
+    <string name="sound_sec_crossfade">Crossfade</string>
+    <string name="sound_sec_rg">ReplayGain</string>
+    <string name="sound_sec_dynamics">Limiter &amp; compressor</string>
+    <string name="sound_sec_speed">Speed &amp; tuning</string>
+
+    <!-- main screen rows -->
+    <string name="sound_eq">Equalizer</string>
+    <string name="sound_eq_off">Off</string>
+    <string name="sound_eq_summary">%1$s · %2$s</string>
+    <string name="sound_graphic">Graphic</string>
+    <string name="sound_parametric">Parametric</string>
+    <string name="sound_flat">Flat</string>
+    <string name="sound_custom">Custom</string>
+    <string name="sound_edited">%1$s · edited</string>
+    <string name="sound_autoeq">AutoEQ</string>
+    <string name="sound_autoeq_sub">Headphone correction from measurements</string>
+    <string name="sound_autoeq_active">Active: %1$s</string>
+
+    <string name="sound_crossfeed">Crossfeed</string>
+    <string name="sound_crossfeed_sub">Blends a little of each channel into the other, so headphones sound less \"inside your head\"</string>
+    <string-array name="sound_crossfeed_levels">
+        <item>Off</item>
+        <item>Default</item>
+        <item>Strong</item>
+        <item>Easy</item>
+    </string-array>
+    <string-array name="sound_crossfeed_help">
+        <item>Off: the original stereo image</item>
+        <item>Default: natural, like speakers in a room</item>
+        <item>Strong: most speaker-like, narrowest image</item>
+        <item>Easy: gentle, keeps most of the width</item>
+    </string-array>
+
+    <string name="sound_crossfade">Crossfade</string>
+    <string name="sound_crossfade_sub">Fades the end of each song into the next</string>
+    <string name="sound_crossfade_len">Length</string>
+    <string name="sound_crossfade_curve">Curve</string>
+    <string-array name="sound_crossfade_curves">
+        <item>Equal power</item>
+        <item>Linear</item>
+        <item>Square root</item>
+        <item>S-curve</item>
+    </string-array>
+
+    <string name="sound_rg_mode">Mode</string>
+    <string-array name="sound_rg_modes">
+        <item>Off</item>
+        <item>Track</item>
+        <item>Album</item>
+    </string-array>
+    <string-array name="sound_rg_modes_help">
+        <item>Off: play every file as it is</item>
+        <item>Track: every song at the same loudness</item>
+        <item>Album: keeps the loudness steps within an album</item>
+    </string-array>
+    <string name="sound_rg_preamp">Preamp</string>
+    <string name="sound_rg_noclip">Prevent clipping</string>
+    <string name="sound_rg_noclip_sub">Never raise a song above its loudest peak</string>
+    <string name="sound_rg_untagged">Files without ReplayGain</string>
+
+    <string name="sound_limiter">Limiter</string>
+    <string name="sound_limiter_sub">Catches peaks above the ceiling</string>
+    <string name="sound_ceiling">Ceiling</string>
+    <string name="sound_release">Release</string>
+    <string name="sound_compressor">Compressor</string>
+    <string name="sound_compressor_sub">Evens out loud and quiet parts</string>
+    <string name="sound_threshold">Threshold</string>
+    <string name="sound_ratio">Ratio</string>
+    <string name="sound_attack">Attack</string>
+    <string name="sound_makeup">Makeup gain</string>
+
+    <string name="sound_speed">Speed</string>
+    <string name="sound_speed_sub">Pitch follows speed, like a turntable</string>
+    <string name="sound_432">432 Hz tuning</string>
+    <string name="sound_432_sub">Retunes from A = 440 Hz to 432 Hz</string>
+    <string name="sound_pitch">Pitch shift</string>
+    <string name="sound_pitch_sub">Keeps the tempo · uses more battery</string>
+
+    <string name="sound_reset_all">Reset sound settings</string>
+    <string name="sound_reset_all_q">Turn every sound effect off and set everything back to neutral? Your saved presets stay.</string>
+    <string name="sound_reset">Reset</string>
+    <string name="sound_hold_reset">Hold a slider\'s name to reset it</string>
+
+    <!-- equalizer screen -->
+    <string name="sound_eq_switch">Equalizer on</string>
+    <string name="sound_preamp">Preamp</string>
+    <string name="sound_presets">Presets</string>
+    <string name="sound_more">More</string>
+    <string name="sound_graph_desc">Equalizer curve. Drag a band up or down; double-tap it to reset.</string>
+    <string name="sound_builtin">Built-in</string>
+    <string name="sound_yours">Yours</string>
+    <string name="sound_band_n">Band %1$d</string>
+    <string name="sound_add_band">Add band</string>
+    <string name="sound_add_band_full">31 bands is the most the engine runs</string>
+    <string name="sound_no_bands">No bands yet. Add one, load AutoEQ or import a ParametricEQ.txt.</string>
+    <string name="sound_band_title">%1$s · %2$s</string>
+    <string name="sound_band_sub">%1$s · Q %2$s</string>
+    <string name="sound_type">Type</string>
+    <string name="sound_freq">Frequency</string>
+    <string name="sound_gain">Gain</string>
+    <string name="sound_q">Q</string>
+    <string-array name="sound_band_types">
+        <item>Peaking</item>
+        <item>Low shelf</item>
+        <item>High shelf</item>
+        <item>Low pass</item>
+        <item>High pass</item>
+        <item>Band pass</item>
+        <item>Notch</item>
+    </string-array>
+    <string name="sound_delete">Delete</string>
+    <string name="sound_delete_band_q">Delete this band?</string>
+    <string name="sound_done">Done</string>
+    <string name="sound_cancel">Cancel</string>
+    <string name="sound_ok">OK</string>
+    <string name="sound_on">On</string>
+    <string name="sound_off">Off</string>
+    <string name="sound_less">Less</string>
+    <string name="sound_more_step">More</string>
+
+    <string name="sound_save_preset">Save as preset…</string>
+    <string name="sound_import_folder">Import from Bidhata/EQ…</string>
+    <string name="sound_import_text">Import ParametricEQ.txt…</string>
+    <string name="sound_export">Export to Bidhata/EQ</string>
+    <string name="sound_auto_preamp">Set preamp to prevent clipping</string>
+    <string name="sound_clear">Reset this curve to flat</string>
+    <string name="sound_preset_name">Preset name</string>
+    <string name="sound_saved">Saved \"%1$s\"</string>
+    <string name="sound_rename">Rename</string>
+    <string name="sound_delete_preset_q">Delete \"%1$s\"?</string>
+    <string name="sound_exported">Saved to %1$s</string>
+    <string name="sound_export_failed">Could not write to %1$s</string>
+    <string name="sound_folder_empty">Put .json or ParametricEQ.txt files in %1$s</string>
+    <string name="sound_imported">Loaded \"%1$s\"</string>
+    <string name="sound_imported_skipped">Loaded \"%1$s\" (%2$d filters left out)</string>
+    <string name="sound_import_failed">No equalizer settings found in that file</string>
+    <string name="sound_no_picker">No file picker here; looking in Bidhata/EQ instead</string>
+    <string name="sound_preamp_set">Preamp set to %1$s</string>
+    <string name="sound_graphic_n">Graphic</string>
+    <string name="sound_parametric_n">Parametric · %1$d bands</string>
+
+    <!-- AutoEQ -->
+    <string name="sound_autoeq_search">Search headphones</string>
+    <string name="sound_autoeq_intro">Pick your headphones to correct them towards a neutral target. %1$d models, offline.</string>
+    <string name="sound_autoeq_loaded">AutoEQ: %1$s</string>
+    <string name="sound_autoeq_none">No headphones match</string>
+    <string name="sound_autoeq_credit">Corrections from the AutoEq project by Jaakko Pasanen (MIT licence), using measurements by oratory1990, crinacle, Rtings and others.</string>
+
+    <!-- built-in presets -->
+    <string name="sound_preset_flat">Flat</string>
+    <string name="sound_preset_bass">Bass boost</string>
+    <string name="sound_preset_treble">Treble boost</string>
+    <string name="sound_preset_vocal">Vocal</string>
+    <string name="sound_preset_loudness">Loudness</string>
+    <string name="sound_preset_classical">Classical</string>
+    <string name="sound_preset_rock">Rock</string>
+    <string name="sound_preset_electronic">Electronic</string>
+    <string name="sound_preset_speech">Podcast &amp; speech</string>
+</resources>
