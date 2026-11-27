@@ -15,6 +15,7 @@ import android.text.InputType;
 import android.text.TextWatcher;
 import android.text.format.Formatter;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -140,6 +141,7 @@ public class SdCardActivity extends Activity implements SdJobs.Listener {
         unregisterReceiver(media);
         jobs.setListener(null);
         jobs.stopPageJobs();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // a junk list or format question is only good for the card as it was just now
         if (dialog != null) dialog.dismiss();
         dialog = null;
@@ -261,6 +263,8 @@ public class SdCardActivity extends Activity implements SdJobs.Listener {
 
     @Override
     public void onProgress(SdJobs.Kind k, String text, int pct) {
+        // page jobs stop when the page goes away, so the screen must not time out under them
+        if (!k.volume) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         workHeading.setVisibility(View.VISIBLE);
         workRow.setVisibility(View.VISIBLE);
         setLabel(workRow, text);
@@ -272,13 +276,14 @@ public class SdCardActivity extends Activity implements SdJobs.Listener {
 
     @Override
     public void onDone(SdJobs.Kind k, SdJobs.Result r) {
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         workHeading.setVisibility(View.GONE);
         workRow.setVisibility(View.GONE);
         refresh();
         if (k == SdJobs.Kind.SCAN && r.junk != null) {
             showJunk(r.junk);
         } else if (k == SdJobs.Kind.COUNT) {
-            if (r.ok && card != null) formatStep1(r.files, r.more);
+            if (card != null) formatStep1(r.ok ? r.files : -1, r.more);
         } else {
             show(new AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
                     .setTitle(r.title).setMessage(r.text)
@@ -385,13 +390,19 @@ public class SdCardActivity extends Activity implements SdJobs.Listener {
                 .setPositiveButton(R.string.sd_junk_review, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         // second, separate question: one stray tap must never delete anything
-                        show(new AlertDialog.Builder(SdCardActivity.this, R.style.Theme_Bidhata_Dialog)
+                        AlertDialog q = show(new AlertDialog.Builder(SdCardActivity.this, R.style.Theme_Bidhata_Dialog)
                                 .setTitle(R.string.sd_junk)
                                 .setMessage(getString(R.string.sd_junk_q, j.items.size(), total))
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .setPositiveButton(R.string.sd_junk_delete, new DialogInterface.OnClickListener() {
                                     @Override public void onClick(DialogInterface d2, int w2) { started(jobs.clean(j)); }
                                 }));
+                        // Delete sits where "Delete..." was: a double tap must not reach it
+                        final Button del = q.getButton(DialogInterface.BUTTON_POSITIVE);
+                        del.setEnabled(false);
+                        del.postDelayed(new Runnable() {
+                            @Override public void run() { del.setEnabled(true); }
+                        }, 1200);
                     }
                 }));
     }

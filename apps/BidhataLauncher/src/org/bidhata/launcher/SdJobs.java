@@ -358,13 +358,16 @@ final class SdJobs {
         return new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(new Date(System.currentTimeMillis() - 1000));
     }
 
-    /** {tag, message} pairs logged at or after {@code since}. fsck_msdos logs to both buffers. */
+    /**
+     * {tag, message} pairs logged at or after {@code since}. fsck_msdos logs to both buffers;
+     * vold's SLOG lines are tagged "Vold", its LOG()/PLOG() lines "vold" (base logging, system buffer).
+     */
     private static List<String[]> logSince(String since) {
         List<String[]> out = new ArrayList<>();
         Process p = null;
         try {
             p = Runtime.getRuntime().exec(new String[] {"/system/bin/logcat", "-d", "-b", "main", "-b", "system",
-                    "-v", "threadtime", "-s", "fsck_msdos:V", "Vold:V"});
+                    "-v", "threadtime", "-s", "fsck_msdos:V", "Vold:V", "vold:V"});
             BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
             String line;
             while ((line = r.readLine()) != null) {
@@ -419,7 +422,7 @@ final class SdJobs {
 
     private String discardLine(String since) {
         for (String[] l : logSince(since)) {
-            if (!"Vold".equals(l[0])) continue;
+            if (!"vold".equals(l[0])) continue;  // WipeBlockDevice, Utils.cpp
             if (l[1].startsWith("Discard success")) return "\n\n" + app.getString(R.string.sd_discard_ok);
             if (l[1].startsWith("Discard failure")) return "\n\n" + app.getString(R.string.sd_discard_failed);
         }
@@ -598,6 +601,7 @@ final class SdJobs {
                 if (c == null || c.root() == null || !c.internalPath.equals(j.internal)) return gone();
                 List<String> gone = new ArrayList<>();
                 int done = 0, failed = 0, i = 0;
+                try {
                 for (Item it : j.items) {
                     checkCancel();
                     if (++i % 10 == 0) progress(app.getString(R.string.sd_junk_deleting), i * 100 / j.items.size());
@@ -618,7 +622,10 @@ final class SdJobs {
                     }
                     if (ok) done++; else failed++;
                 }
-                rescan(gone, j);
+                } finally {
+                    // also when stopped half way: what is gone must leave the media database
+                    rescan(gone, j);
+                }
                 String text = app.getString(R.string.sd_junk_done, done, Formatter.formatShortFileSize(app, j.total));
                 if (failed > 0) text += "\n" + app.getString(R.string.sd_junk_skipped, failed);
                 return new Result(true, app.getString(R.string.sd_junk), text);
@@ -659,7 +666,8 @@ final class SdJobs {
             @Override public Result run() throws Exception {
                 SdCard c = SdCard.byId(app, id);
                 File root = c != null ? c.root() : null;
-                if (root == null) return new Result(true, null, null, null, -1, false);
+                // unknown count (-1) rather than a wrong "0 files" when the mount is closed to us
+                if (root == null || root.list() == null) return new Result(true, null, null, null, -1, false);
                 progress(app.getString(R.string.sd_counting), -1);
                 long[] n = new long[1];
                 boolean more = countTree(root, n, System.currentTimeMillis() + 8000);
