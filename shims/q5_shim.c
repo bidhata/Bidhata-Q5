@@ -88,3 +88,17 @@ ssize_t __write_chk(int fd, const void *buf, size_t count, size_t buf_size)
     }
     return write(fd, buf, count);
 }
+
+/* Same story for buffered writes (sherpa-onnx 1.13). bionic contract: the bytes asked for
+ * (size * count) must fit in the buffer they come from. */
+#include <stdio.h>
+EXPORT size_t __fwrite_chk(const void *buf, size_t size, size_t count, FILE *stream, size_t buf_size);
+size_t __fwrite_chk(const void *buf, size_t size, size_t count, FILE *stream, size_t buf_size)
+{
+    /* no __builtin_mul_overflow in this toolchain: check without multiplying */
+    if (size != 0 && count > buf_size / size) {
+        __android_log_print(ANDROID_LOG_FATAL, "q5_shim", "fwrite: %zu x %zu > buffer %zu", size, count, buf_size);
+        abort();
+    }
+    return fwrite(buf, size, count, stream);
+}
