@@ -189,7 +189,12 @@ export!(Java_org_bidhata_player_Engine_writeTags(env, path: jstring, fields_json
         Ok(f) => f,
         Err(e) => return new_jstr(env, &format!("bad fields: {e}")),
     };
-    result(env, metadata_editor::write_tags(p, fields).map(|_| ()))
+    // the engine reports some failures inside an Ok(result) with success = false
+    match metadata_editor::write_tags(p, fields) {
+        Ok(r) if r.success => std::ptr::null_mut(),
+        Ok(r) => new_jstr(env, &r.error.unwrap_or_else(|| "could not write tags".into())),
+        Err(e) => new_jstr(env, &e),
+    }
 });
 
 /// ReplayGain tags {trackGain, trackPeak, albumGain, albumPeak}; NaN where missing; null if unreadable.

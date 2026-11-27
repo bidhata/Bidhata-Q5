@@ -121,7 +121,7 @@ public class ToolsPickActivity extends Activity {
             list.setAdapter(new Rows.Songs(this, songs));
         } else {
             List<Library.Group> groups = new ArrayList<>();
-            for (Library.Group g : kind == ALBUMS ? Library.albums() : Library.folders()) {
+            for (Library.Group g : kind == ALBUMS ? Library.albums(this, Library.ALBUM_NAME) : Library.folders(this, Library.GROUP_NAME)) {
                 if (q.isEmpty() || matches(q, g.name, g.sub)) groups.add(g);
             }
             shown.addAll(groups);
