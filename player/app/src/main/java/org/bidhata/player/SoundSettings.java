@@ -218,7 +218,12 @@ final class SoundSettings {
             QUEUED[section].set(false);
             try {
                 switch (section) {
-                    case EQ: applyEq(app, EQ_SPEC.getAndSet(null)); break;
+                    case EQ: {
+                        // a task queued earlier may already have sent the newest curve
+                        SoundEq.Spec spec = EQ_SPEC.getAndSet(null);
+                        if (spec != null) applyEq(app, spec);
+                        break;
+                    }
                     case CROSSFEED_S: applyCrossfeed(app); break;
                     case CROSSFADE: applyCrossfade(app); break;
                     case DYNAMICS: applyDynamics(app); break;
@@ -250,6 +255,7 @@ final class SoundSettings {
         e.apply();
         LIVE.clear();
         SoundEq.reset();
-        for (int s = EQ; s <= REPLAYGAIN; s++) push(c, s);
+        pushEq(c, SoundEq.get(c));
+        for (int s = CROSSFEED_S; s <= REPLAYGAIN; s++) push(c, s);
     }
 }

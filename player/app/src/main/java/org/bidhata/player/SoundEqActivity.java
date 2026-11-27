@@ -206,7 +206,7 @@ public class SoundEqActivity extends Activity implements SoundEqView.Listener {
     }
 
     @Override
-    public void onBandsCommitted() { eq.save(this); }
+    public void onBandsCommitted() { changed(true); }
 
     // ---- parametric bands ----
 
@@ -337,7 +337,8 @@ public class SoundEqActivity extends Activity implements SoundEqView.Listener {
                 if (o instanceof String) {
                     TextView h = convert != null ? (TextView) convert
                             : (TextView) LayoutInflater.from(SoundEqActivity.this).inflate(R.layout.sound_header, parent, false);
-                    h.setPadding(SoundUi.dp(SoundEqActivity.this, 24), h.getPaddingTop() / 2, 0, h.getPaddingBottom() / 2);
+                    h.setPadding(SoundUi.dp(SoundEqActivity.this, 24), SoundUi.dp(SoundEqActivity.this, 10), 0,
+                            SoundUi.dp(SoundEqActivity.this, 4));
                     h.setText((String) o);
                     return h;
                 }

@@ -1,124 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/scroll"
+<!-- the title row stays put (its back arrow must always be reachable); the rest scrolls -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:orientation="horizontal"
+        android:gravity="bottom">
+        <include
+            android:id="@+id/title"
+            layout="@layout/page_title"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="bottom">
-            <include
-                android:id="@+id/title"
-                layout="@layout/page_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-            <Switch
-                android:id="@+id/enabled"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginRight="12dp"
-                android:layout_marginBottom="4dp"
-                android:contentDescription="@string/sound_eq_switch" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/preset"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:textColor="@color/accent"
-            android:textSize="13sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginLeft="16dp"
-            android:layout_marginRight="16dp"
-            android:layout_marginTop="12dp"
-            android:padding="2dp"
-            android:orientation="horizontal"
-            android:background="@drawable/sound_seg_bg">
-            <TextView
-                android:id="@+id/mode_graphic"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/sound_graphic"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/mode_param"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/sound_parametric"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-        </LinearLayout>
-
-        <org.bidhata.player.SoundEqView
-            android:id="@+id/graph"
-            android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginLeft="8dp"
-            android:layout_marginRight="8dp"
-            android:contentDescription="@string/sound_graph_desc" />
-
-        <LinearLayout
-            android:id="@+id/bands"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="12dp"
+            android:layout_weight="1" />
+        <Switch
+            android:id="@+id/enabled"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginRight="12dp"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:background="@drawable/sound_card" />
-
-        <LinearLayout
-            android:id="@+id/preamp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="12dp"
-            android:layout_marginRight="12dp"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:background="@drawable/sound_card" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/presets"
-                style="@style/SoundPill"
-                android:background="@drawable/pill_accent"
-                android:textColor="@color/bg"
-                android:text="@string/sound_presets" />
-            <TextView
-                android:id="@+id/autoeq"
-                style="@style/SoundPill"
-                android:text="@string/sound_autoeq" />
-            <TextView
-                android:id="@+id/more"
-                style="@style/SoundPill"
-                android:text="@string/sound_more" />
-        </LinearLayout>
+            android:layout_marginBottom="4dp"
+            android:contentDescription="@string/sound_eq_switch" />
     </LinearLayout>
-</ScrollView>
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:id="@+id/preset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textColor="@color/accent"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginTop="12dp"
+                android:padding="2dp"
+                android:orientation="horizontal"
+                android:background="@drawable/sound_seg_bg">
+                <TextView
+                    android:id="@+id/mode_graphic"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/sound_graphic"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium" />
+                <TextView
+                    android:id="@+id/mode_param"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/sound_parametric"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+
+            <org.bidhata.player.SoundEqView
+                android:id="@+id/graph"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginLeft="8dp"
+                android:layout_marginRight="8dp"
+                android:contentDescription="@string/sound_graph_desc" />
+
+            <LinearLayout
+                android:id="@+id/bands"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_marginRight="12dp"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:background="@drawable/sound_card" />
+
+            <LinearLayout
+                android:id="@+id/preamp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_marginRight="12dp"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:background="@drawable/sound_card" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/presets"
+                    style="@style/SoundPill"
+                    android:background="@drawable/pill_accent"
+                    android:textColor="@color/bg"
+                    android:text="@string/sound_presets" />
+                <TextView
+                    android:id="@+id/autoeq"
+                    style="@style/SoundPill"
+                    android:text="@string/sound_autoeq" />
+                <TextView
+                    android:id="@+id/more"
+                    style="@style/SoundPill"
+                    android:text="@string/sound_more" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

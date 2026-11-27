@@ -47,6 +47,10 @@ public class SoundEqView extends View {
     private final Path fillPath = new Path();
 
     private final double[] freqs = new double[POINTS];
+    // parametric axis marks and scale labels, worked out outside onDraw
+    private final float[] markX = new float[3];
+    private static final String[] MARKS = { "100", "1k", "10k" };
+    private String plusLabel = "+12", minusLabel = "-12";
     private final float[] db = new float[POINTS];
     private final float[] gains = new float[10];
     private final String[] valueText = new String[10];
@@ -202,6 +206,12 @@ public class SoundEqView extends View {
         if (!graphic) {
             for (SoundBand b : bands) if (b.on && b.hasGain()) max = Math.max(max, Math.abs(b.gain));
             range = Math.min(24f, Math.max(12f, (float) Math.ceil(max / 6f) * 6f));
+            int r = Math.round(range);
+            plusLabel = "+" + r;
+            minusLabel = "-" + r;
+            markX[0] = freqX(100);
+            markX[1] = freqX(1000);
+            markX[2] = freqX(10000);
         }
         curvePath.reset();
         fillPath.reset();
@@ -249,15 +259,15 @@ public class SoundEqView extends View {
             }
         } else {
             label.setColor(dimColor);
-            c.drawText("100", freqX(100), labelY, label);
-            c.drawText("1k", freqX(1000), labelY, label);
-            c.drawText("10k", freqX(10000), labelY, label);
+            for (int i = 0; i < 3; i++) {
+                c.drawText(MARKS[i], markX[i], labelY, label);
+                c.drawLine(markX[i], top, markX[i], bottom, grid);
+            }
             label.setTextAlign(Paint.Align.LEFT);
-            c.drawText(rangeLabel(true), 2 * density, top + label.getTextSize() / 2, label);
+            c.drawText(plusLabel, 2 * density, top + label.getTextSize() / 2, label);
             c.drawText("0", 2 * density, yz + label.getTextSize() / 3, label);
-            c.drawText(rangeLabel(false), 2 * density, bottom, label);
+            c.drawText(minusLabel, 2 * density, bottom, label);
             label.setTextAlign(Paint.Align.CENTER);
-            for (float x : new float[] { freqX(100), freqX(1000), freqX(10000) }) c.drawLine(x, top, x, bottom, grid);
         }
 
         c.drawPath(fillPath, fill);
@@ -282,11 +292,6 @@ public class SoundEqView extends View {
                 c.drawCircle(x, y, 4 * density, thumb);
             }
         }
-    }
-
-    private String rangeLabel(boolean plus) {
-        int r = Math.round(range);
-        return plus ? "+" + r : "-" + r;
     }
 
     // ---- touch (graphic mode only) ----

@@ -27,15 +27,19 @@ public class SoundActivity extends Activity {
     }
 
     private void build() {
+        // the title (and its back arrow) stays on screen; the cards scroll under it
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        TextView title = (TextView) LayoutInflater.from(this).inflate(R.layout.page_title, root, false);
+        title.setText(R.string.sound_title);
+        root.addView(title);
+        SoundUi.addBack(this, title);
         ScrollView sv = new ScrollView(this);
+        root.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(0, 0, 0, SoundUi.dp(this, 24));
         sv.addView(col);
-        TextView title = (TextView) LayoutInflater.from(this).inflate(R.layout.page_title, col, false);
-        title.setText(R.string.sound_title);
-        col.addView(title);
-        SoundUi.addBack(this, title);
 
         // equalizer
         SoundUi.header(col, R.string.sound_sec_eq);
@@ -143,7 +147,7 @@ public class SoundActivity extends Activity {
                 })
                 .setNegativeButton(R.string.sound_cancel, null)));
 
-        setContentView(sv);
+        setContentView(root);
         refresh();
         bindEq();
     }
