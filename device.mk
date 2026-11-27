@@ -216,6 +216,7 @@ PRODUCT_PACKAGES += q5_poweron
 # Bidhata home screen (replaces Trebuchet as the default launcher)
 PRODUCT_PACKAGES += \
     BidhataLauncher \
+    BidhataPlayer \
     BidhataRecorder \
     FMRadio
 

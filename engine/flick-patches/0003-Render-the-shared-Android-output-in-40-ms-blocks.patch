@@ -1,0 +1,72 @@
+From 4a5da83283a988fa301839156ad643ca7bb0224e Mon Sep 17 00:00:00 2001
+From: Krish Paul <me@krishnendu.com>
+Date: Fri, 27 Nov 2026 23:54:54 +0800
+Subject: [PATCH 3/4] Render the shared Android output in 40 ms blocks
+
+The mixed (shared float) Oboe stream asked for 10 ms callbacks in
+low-latency mode, waking the render thread 100 times a second. On
+Android 6 the performance mode is ignored by the OpenSL ES backend
+anyway; the callback size is what counts.
+
+Shared non-Bluetooth float streams now use ~40 ms callbacks (25 a second)
+with no performance mode. Oboe keeps one such buffer enqueued, so seek
+latency grows by about 30 ms. Exclusive, integer (DoP) and Bluetooth
+streams are unchanged.
+---
+ rust/src/audio/engine.rs | 28 ++++++++++++++++++++++++++--
+ 1 file changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/rust/src/audio/engine.rs b/rust/src/audio/engine.rs
+index 61f66db8..87d1461d 100644
+--- a/rust/src/audio/engine.rs
++++ b/rust/src/audio/engine.rs
+@@ -3849,13 +3849,27 @@ fn open_android_output_stream(
+                         )),
+                     }
+                 } else {
++                    // A plain shared float stream goes through the system
++                    // mixer anyway, so it gains nothing from 10 ms bursts.
++                    // Render it in larger blocks to let the CPU sleep between
++                    // callbacks. Exclusive / integer / Bluetooth requests
++                    // keep their settings.
++                    let power_saving = sharing_mode == SharingMode::Shared && !is_bluetooth;
++                    let (stream_frames_per_callback, stream_performance_mode) = if power_saving {
++                        (
++                            android_power_frames_per_callback(target_sample_rate),
++                            PerformanceMode::None,
++                        )
++                    } else {
++                        (frames_per_callback, performance_mode)
++                    };
+                     let mut builder = oboe::AudioStreamBuilder::default()
+                         .set_stereo()
+                         .set_f32()
+                         .set_sample_rate(target_sample_rate as i32)
+-                        .set_frames_per_callback(frames_per_callback)
++                        .set_frames_per_callback(stream_frames_per_callback)
+                         .set_sharing_mode(sharing_mode)
+-                        .set_performance_mode(performance_mode)
++                        .set_performance_mode(stream_performance_mode)
+                         .set_usage(Usage::Media)
+                         .set_content_type(ContentType::Music)
+                         .set_channel_conversion_allowed(false)
+@@ -4142,6 +4156,16 @@ fn android_frames_per_callback(target_sample_rate: u32) -> i32 {
+     ((target_sample_rate / 100).clamp(96, 1024)) as i32
+ }
+ 
++/// Callback size for the shared (mixed) output: about 40 ms, so the render
++/// thread wakes ~25 times a second instead of 100. Oboe's OpenSL ES backend
++/// keeps one such buffer enqueued at a time, so this adds ~30 ms over the
++/// old 10 ms blocks to seek latency; the AudioTrack buffer below it is the
++/// cushion while a block renders.
++#[cfg(target_os = "android")]
++fn android_power_frames_per_callback(target_sample_rate: u32) -> i32 {
++    ((target_sample_rate / 25).clamp(1024, 8192)) as i32
++}
++
+ #[cfg(target_os = "android")]
+ fn audio_api_label(audio_api: AudioApi) -> &'static str {
+     match audio_api {
+-- 
+2.43.0
+

@@ -291,7 +291,9 @@ And the people who tear these cheap players apart and write it up. You know who 
 
 My own code in this tree is Apache 2.0 (see [LICENSE](LICENSE)). Everything else keeps its own
 licence. JamesDSP (`prebuilt/jamesdsp`) is GPL-3.0; its source is at
-<https://github.com/james34602/JamesDSPManager>. Proprietary
+<https://github.com/james34602/JamesDSPManager>. Bidhata Player's engine includes Flick (MIT),
+Symphonia (MPL-2.0) and SoundTouch (LGPL-2.1, statically linked; everything needed to rebuild and
+relink it is in this repo): see [player/NOTICE.md](player/NOTICE.md). Proprietary
 MediaTek files and third-party APKs are not in this repo: `extract-files.sh` takes the drivers
 from TIMMKOO's T-ROM package and `tools/fetch-apps.sh` downloads the apps from their official
 sources.

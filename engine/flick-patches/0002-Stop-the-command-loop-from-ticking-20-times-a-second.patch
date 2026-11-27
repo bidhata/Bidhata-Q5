@@ -1,0 +1,260 @@
+From ed2e91553be862e0d2ba7eb594bfe2e55490311c Mon Sep 17 00:00:00 2001
+From: Krish Paul <me@krishnendu.com>
+Date: Fri, 27 Nov 2026 23:51:36 +0800
+Subject: [PATCH 2/4] Stop the command loop from ticking 20 times a second
+
+The engine's command thread woke every 50 ms whatever the state, also
+while paused or stopped.
+
+It now waits on both the command and the finished-track channels, so a
+track end is handled the moment it happens, and only ticks when something
+is time-driven: 50 ms while a queued successor has not reported ready or a
+crossfade is about to start, 250 ms for output supervision while playing,
+and not at all when paused, stopped or idle.
+---
+ rust/src/audio/engine.rs | 194 ++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 193 insertions(+), 1 deletion(-)
+
+diff --git a/rust/src/audio/engine.rs b/rust/src/audio/engine.rs
+index 1baef898..61f66db8 100644
+--- a/rust/src/audio/engine.rs
++++ b/rust/src/audio/engine.rs
+@@ -298,6 +298,9 @@ pub struct AudioCallbackData {
+     /// skip disabled-crossfade checks without taking the source/crossfader
+     /// locks that the real-time callback needs.
+     crossfade_configured: AtomicBool,
++    /// Lock-free mirror of the configured crossfade length (f32 bits), so
++    /// the command loop can tell how close the fade trigger is.
++    crossfade_trigger_secs_bits: AtomicU32,
+     /// Repeat One guard. While set, the command loop clears any queued
+     /// successor, refuses to install a new one, and auto-crossfade stays
+     /// disabled. Replaying the current track must not preserve a successor
+@@ -452,6 +455,7 @@ impl AudioCallbackData {
+             crossfade_forces_dsp: AtomicBool::new(false),
+             crossfade_active: AtomicBool::new(false),
+             crossfade_configured: AtomicBool::new(false),
++            crossfade_trigger_secs_bits: AtomicU32::new(0.0f32.to_bits()),
+             repeat_one: AtomicBool::new(false),
+             next_ready_reported: AtomicBool::new(true),
+             stream_needs_restart: AtomicBool::new(false),
+@@ -4666,7 +4670,8 @@ fn command_processing_loop(
+             }
+         }
+ 
+-        match command_rx.recv_timeout(std::time::Duration::from_millis(50)) {
++        let poll = command_poll_interval(&callback_data);
++        match wait_for_command(&command_rx, &finished_rx, poll) {
+             Ok(command) => {
+                 match command {
+                     AudioCommand::Play { path } => {
+@@ -4810,6 +4815,9 @@ fn command_processing_loop(
+                         callback_data
+                             .crossfade_forces_dsp
+                             .store(enabled, Ordering::Relaxed);
++                        callback_data
++                            .crossfade_trigger_secs_bits
++                            .store(duration_secs.to_bits(), Ordering::Relaxed);
+                         callback_data
+                             .crossfade_configured
+                             .store(enabled, Ordering::Relaxed);
+@@ -5005,6 +5013,92 @@ fn command_processing_loop(
+     }
+ }
+ 
++/// Tick used while something time-driven is close: a successor that has not
++/// reported ready yet, or a crossfade about to start.
++const COMMAND_POLL_FAST: std::time::Duration = std::time::Duration::from_millis(50);
++/// Tick while playing otherwise: output supervision and retries.
++const COMMAND_POLL_PLAYING: std::time::Duration = std::time::Duration::from_millis(250);
++
++/// How long the command loop may sleep when no command or finished track
++/// arrives. `None` means nothing is time-driven (paused, stopped, idle): it
++/// sleeps until the next command or finished track, with no periodic wake-up.
++fn command_poll_interval(callback_data: &AudioCallbackData) -> Option<std::time::Duration> {
++    if !callback_data.next_ready_reported.load(Ordering::Relaxed) {
++        return Some(COMMAND_POLL_FAST);
++    }
++    // Raw DSD/DoP silence keeps the output open while paused; keep watching it.
++    let wire_silence = callback_data.dop_wire_silence.load(Ordering::Relaxed)
++        || callback_data.dsd_wire_silence.load(Ordering::Relaxed);
++    let idle = if wire_silence {
++        Some(COMMAND_POLL_PLAYING)
++    } else {
++        None
++    };
++    if callback_data.is_paused() {
++        return idle;
++    }
++    let sources = callback_data.sources.lock();
++    let Some(current) = sources.current() else {
++        return idle;
++    };
++    if callback_data.crossfade_configured.load(Ordering::Relaxed)
++        && !callback_data.crossfade_active.load(Ordering::Relaxed)
++        && sources.has_next()
++    {
++        let trigger =
++            f32::from_bits(callback_data.crossfade_trigger_secs_bits.load(Ordering::Relaxed));
++        // The fade starts at `remaining <= trigger` (or less for short
++        // tracks); switch to the fast tick well before that.
++        let lead = current.remaining_secs() - trigger as f64;
++        if trigger <= 0.0 || lead <= COMMAND_POLL_PLAYING.as_secs_f64() * 2.0 {
++            return Some(COMMAND_POLL_FAST);
++        }
++    }
++    Some(COMMAND_POLL_PLAYING)
++}
++
++/// Wait for the next command for up to `timeout` (forever when `None`).
++/// A finished track also ends the wait (as a timeout) so the loop reports
++/// it at once: that event starts the next track when nothing was queued.
++fn wait_for_command(
++    command_rx: &Receiver<AudioCommand>,
++    finished_rx: &Receiver<FinishedTrack>,
++    timeout: Option<std::time::Duration>,
++) -> Result<AudioCommand, crossbeam_channel::RecvTimeoutError> {
++    use crossbeam_channel::{RecvTimeoutError, Select, TryRecvError};
++
++    match command_rx.try_recv() {
++        Ok(command) => return Ok(command),
++        Err(TryRecvError::Disconnected) => return Err(RecvTimeoutError::Disconnected),
++        Err(TryRecvError::Empty) => {}
++    }
++    if !finished_rx.is_empty() {
++        return Err(RecvTimeoutError::Timeout);
++    }
++
++    let mut select = Select::new();
++    let command_index = select.recv(command_rx);
++    select.recv(finished_rx);
++    let ready = match timeout {
++        Some(timeout) => select.ready_timeout(timeout).ok(),
++        None => Some(select.ready()),
++    };
++    match ready {
++        Some(index) if index == command_index => command_rx.try_recv().map_err(|error| match error {
++            TryRecvError::Empty => RecvTimeoutError::Timeout,
++            TryRecvError::Disconnected => RecvTimeoutError::Disconnected,
++        }),
++        // A finished track is waiting; the loop drains it at the top.
++        Some(_) if !finished_rx.is_empty() => Err(RecvTimeoutError::Timeout),
++        // The finished channel is closed: wait on commands alone.
++        Some(_) => match timeout {
++            Some(timeout) => command_rx.recv_timeout(timeout),
++            None => command_rx.recv().map_err(|_| RecvTimeoutError::Disconnected),
++        },
++        None => Err(RecvTimeoutError::Timeout),
++    }
++}
++
+ fn spawn_decoder(
+     path: PathBuf,
+     sample_rate: u32,
+@@ -5878,6 +5972,104 @@ mod tests {
+         source
+     }
+ 
++    fn long_source(path: &str, secs: f64) -> AudioSource {
++        let info = SourceInfo {
++            path: PathBuf::from(path),
++            range: PlaybackRange::default(),
++            original_sample_rate: 48_000,
++            output_sample_rate: 48_000,
++            channels: 2,
++            total_samples: (secs * 48_000.0) as u64 * 2,
++            duration_secs: secs,
++            http_origin: None,
++        };
++        AudioSource::new(info).0
++    }
++
++    #[test]
++    fn command_loop_sleeps_without_a_tick_when_nothing_plays() {
++        let data = build_callback_data(48_000, 2);
++        assert_eq!(command_poll_interval(&data), None);
++
++        data.sources.lock().set_current(long_source("a.flac", 60.0));
++        data.set_paused(true);
++        assert_eq!(command_poll_interval(&data), None);
++
++        data.dsd_wire_silence.store(true, Ordering::Relaxed);
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_PLAYING));
++    }
++
++    #[test]
++    fn command_loop_ticks_fast_only_when_timing_matters() {
++        let data = build_callback_data(48_000, 2);
++        data.sources.lock().set_current(long_source("a.flac", 60.0));
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_PLAYING));
++
++        // Waiting for the successor to report ready.
++        data.next_ready_reported.store(false, Ordering::Relaxed);
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_FAST));
++        data.next_ready_reported.store(true, Ordering::Relaxed);
++
++        // Crossfade configured with a successor: fast only near the trigger.
++        data.sources.lock().queue_next(long_source("b.flac", 60.0));
++        data.crossfade_configured.store(true, Ordering::Relaxed);
++        data.crossfade_trigger_secs_bits
++            .store(5.0f32.to_bits(), Ordering::Relaxed);
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_PLAYING));
++        data.crossfade_trigger_secs_bits
++            .store(59.8f32.to_bits(), Ordering::Relaxed);
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_FAST));
++        // Unknown length: stay on the fast tick.
++        data.crossfade_trigger_secs_bits
++            .store(0.0f32.to_bits(), Ordering::Relaxed);
++        assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_FAST));
++    }
++
++    #[test]
++    fn finished_track_ends_an_untimed_command_wait_at_once() {
++        let (command_tx, command_rx) = bounded::<AudioCommand>(4);
++        let (finished_tx, finished_rx) = bounded::<FinishedTrack>(4);
++        let sender = std::thread::spawn(move || {
++            std::thread::sleep(std::time::Duration::from_millis(50));
++            finished_tx
++                .send(FinishedTrack {
++                    source: long_source("a.flac", 1.0),
++                    next_playback_id: None,
++                })
++                .unwrap();
++            finished_tx
++        });
++        let started = std::time::Instant::now();
++        assert!(matches!(
++            wait_for_command(&command_rx, &finished_rx, None),
++            Err(crossbeam_channel::RecvTimeoutError::Timeout)
++        ));
++        assert!(started.elapsed() < std::time::Duration::from_secs(2));
++        assert_eq!(finished_rx.len(), 1, "the finished track is left for the loop");
++        let _finished_tx = sender.join().unwrap();
++
++        // Commands still arrive, and a timed wait still times out.
++        finished_rx.try_recv().unwrap();
++        command_tx.send(AudioCommand::SkipToNext).unwrap();
++        assert!(matches!(
++            wait_for_command(&command_rx, &finished_rx, None),
++            Ok(AudioCommand::SkipToNext)
++        ));
++        assert!(matches!(
++            wait_for_command(
++                &command_rx,
++                &finished_rx,
++                Some(std::time::Duration::from_millis(10))
++            ),
++            Err(crossbeam_channel::RecvTimeoutError::Timeout)
++        ));
++        drop(command_tx);
++        assert!(matches!(
++            wait_for_command(&command_rx, &finished_rx, None),
++            Err(crossbeam_channel::RecvTimeoutError::Disconnected)
++        ));
++    }
++
+     fn build_source(samples: &[f32], sample_rate: u32, channels: usize) -> AudioSource {
+         build_source_with_path("test.wav", samples, sample_rate, channels)
+     }
+-- 
+2.43.0
+

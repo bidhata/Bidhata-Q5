@@ -1,0 +1,481 @@
+From 4027baac11893a21c10de8c0606c7931e7e64dc9 Mon Sep 17 00:00:00 2001
+From: Krish Paul <me@krishnendu.com>
+Date: Fri, 27 Nov 2026 23:49:56 +0800
+Subject: [PATCH 1/4] Let decoders sleep on a full ring instead of polling
+ every 1 ms
+
+A decoder with a full ring used to sleep 1 ms in a loop until a chunk fit,
+about 1000 wake-ups a second per decoder, twice that with a gapless
+successor queued, and the same while paused.
+
+Now it parks until a quarter of the ring is free and refills it in one
+burst. The audio callback wakes it when it crosses that mark (checked on
+every read, so a racing wake is never lost); stopping the source, dropping
+it, or stopping the decoder handle wakes it too. The ring stays at least
+three quarters full.
+---
+ rust/src/audio/decoder.rs               |  14 +-
+ rust/src/audio/dsd_engine/dsd_thread.rs |   8 +-
+ rust/src/audio/source.rs                | 241 +++++++++++++++++++++++-
+ rust/src/audio/wavpack_thread.rs        |   8 +-
+ 4 files changed, 253 insertions(+), 18 deletions(-)
+
+diff --git a/rust/src/audio/decoder.rs b/rust/src/audio/decoder.rs
+index b39437a7..196f6545 100644
+--- a/rust/src/audio/decoder.rs
++++ b/rust/src/audio/decoder.rs
+@@ -8,7 +8,9 @@ use crate::dev_eprintln;
+ use crate::audio::http_source::HttpMediaSource;
+ use crate::audio::opus_decoder;
+ use crate::audio::resampler::AudioResampler;
+-use crate::audio::source::{AudioSource, PlaybackRange, SourceInfo, SourceProducer};
++use crate::audio::source::{
++    AudioSource, PlaybackRange, SourceInfo, SourceProducer, PRODUCER_WAIT_TIMEOUT_MS,
++};
+ use std::collections::HashMap;
+ use std::fs::File;
+ use std::path::{Path, PathBuf};
+@@ -493,6 +495,10 @@ impl DecoderThread {
+     /// Signal the decoder to stop.
+     pub fn stop(&self) {
+         self.stop_signal.store(true, Ordering::Release);
++        // The thread may be parked on a full ring; wake it to see the flag.
++        if let Some(handle) = &self.handle {
++            handle.thread().unpark();
++        }
+     }
+ 
+     /// Wait for the decoder thread to finish.
+@@ -761,7 +767,7 @@ fn decode_thread(
+             offset += written;
+ 
+             if written == 0 {
+-                producer.wait_for_space(chunk.len().min(1024), 100);
++                producer.wait_for_space(chunk.len().min(1024), PRODUCER_WAIT_TIMEOUT_MS);
+             }
+         }
+         if end_frame.is_some_and(|end| current_frame >= end) {
+@@ -796,7 +802,7 @@ fn decode_thread(
+                 let w = producer.write(chunk);
+                 offset += w;
+                 if w == 0 {
+-                    producer.wait_for_space(chunk.len().min(1024), 100);
++                    producer.wait_for_space(chunk.len().min(1024), PRODUCER_WAIT_TIMEOUT_MS);
+                 }
+             }
+         }
+@@ -1060,7 +1066,7 @@ mod tests {
+             );
+             samples.extend_from_slice(&buffer[..count]);
+         }
+-        (source.info, initial_position, samples)
++        (source.info.clone(), initial_position, samples)
+     }
+ 
+     fn check_segments(file: &TestFile, expected: &[f32], rate: u32) {
+diff --git a/rust/src/audio/dsd_engine/dsd_thread.rs b/rust/src/audio/dsd_engine/dsd_thread.rs
+index 674a1842..539331a7 100644
+--- a/rust/src/audio/dsd_engine/dsd_thread.rs
++++ b/rust/src/audio/dsd_engine/dsd_thread.rs
+@@ -6,7 +6,7 @@ use crate::audio::dsd_engine::format::{
+ use crate::audio::decoder::remix_interleaved_channels;
+ use crate::audio::dsd_engine::output::DsdOutputRouter;
+ use crate::audio::resampler::AudioResampler;
+-use crate::audio::source::{AudioSource, SourceInfo, SourceProducer};
++use crate::audio::source::{AudioSource, SourceInfo, SourceProducer, PRODUCER_WAIT_TIMEOUT_MS};
+ use anyhow::{anyhow, Result};
+ use std::path::PathBuf;
+ use std::sync::atomic::{AtomicBool, Ordering};
+@@ -198,6 +198,10 @@ impl DsdDecoderThread {
+ 
+     pub fn stop(&self) {
+         self.stop_signal.store(true, Ordering::Release);
++        // The thread may be parked on a full ring; wake it to see the flag.
++        if let Some(handle) = &self.handle {
++            handle.thread().unpark();
++        }
+     }
+ 
+     pub fn join(mut self) -> Result<()> {
+@@ -456,7 +460,7 @@ fn write_to_ring_buffer(samples: &[f32], producer: &mut SourceProducer, stop_sig
+         offset += written;
+ 
+         if written == 0 {
+-            producer.wait_for_space(chunk.len().min(1024), 100);
++            producer.wait_for_space(chunk.len().min(1024), PRODUCER_WAIT_TIMEOUT_MS);
+         }
+     }
+ }
+diff --git a/rust/src/audio/source.rs b/rust/src/audio/source.rs
+index 41ac0e0c..e587e2cd 100644
+--- a/rust/src/audio/source.rs
++++ b/rust/src/audio/source.rs
+@@ -7,8 +7,9 @@ use ringbuf::traits::{Consumer, Observer, Producer, Split};
+ use ringbuf::HeapRb;
+ use std::collections::HashMap;
+ use std::path::PathBuf;
+-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+-use std::sync::Arc;
++use std::sync::atomic::{fence, AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
++use std::sync::{Arc, OnceLock};
++use std::thread::Thread;
+ 
+ /// Size of the sample ring buffer per source (in samples, not frames)
+ /// 48000 samples/sec * 2 channels * 5 seconds = 480,000 samples
+@@ -16,6 +17,42 @@ pub const SOURCE_BUFFER_SIZE: usize = 480_000;
+ 
+ static NEXT_PLAYBACK_ID: AtomicU64 = AtomicU64::new(1);
+ 
++/// A decoder blocked on a full ring sleeps until this fraction of the ring is
++/// free again, then refills it in one burst. With the default ring that is
++/// ~1.25 s of 48 kHz stereo, so the decoder wakes about once a second instead
++/// of polling, and the ring never drops below three quarters full.
++const REFILL_FRACTION: usize = 4;
++
++/// Backstop for [`SourceProducer::wait_for_space`] in decoder loops. Wakes
++/// normally come from the consumer, a stop or a source drop; this only bounds
++/// the damage if one is ever missed, and is long enough to stay out of the
++/// way while paused.
++pub const PRODUCER_WAIT_TIMEOUT_MS: u64 = 10_000;
++
++/// Lets the decoder sleep on a full ring and the consumer wake it.
++struct SpaceWaiter {
++    /// Free space the parked producer waits for; 0 when nobody waits.
++    wake_at: AtomicUsize,
++    /// The producer thread, recorded on its first wait.
++    thread: OnceLock<Thread>,
++}
++
++impl SpaceWaiter {
++    fn new() -> Self {
++        Self {
++            wake_at: AtomicUsize::new(0),
++            thread: OnceLock::new(),
++        }
++    }
++
++    /// Wake the producer if it is parked (or about to park).
++    fn wake(&self) {
++        if let Some(thread) = self.thread.get() {
++            thread.unpark();
++        }
++    }
++}
++
+ /// File-relative bounds of a logical PCM track. The end is exclusive; None
+ /// means decode to EOF. Playback positions remain relative to the start.
+ #[derive(Debug, Clone, Copy, Default, PartialEq)]
+@@ -118,6 +155,8 @@ pub struct AudioSource {
+     /// are the payload (native DSD bytes / DoP words), so any gain would
+     /// corrupt the bitstream.
+     bit_exact: AtomicBool,
++    /// Shared with the producer so a read can wake a decoder waiting for space.
++    waiter: Arc<SpaceWaiter>,
+ }
+ 
+ /// Handle given to the decoder thread to write samples.
+@@ -133,6 +172,9 @@ pub struct SourceProducer {
+     stop_signal: Arc<AtomicBool>,
+     /// Total samples written
+     samples_written: u64,
++    /// Ring capacity in samples (interleaved).
++    capacity: usize,
++    waiter: Arc<SpaceWaiter>,
+ }
+ 
+ impl AudioSource {
+@@ -162,6 +204,7 @@ impl AudioSource {
+         let decoder_finished = Arc::new(AtomicBool::new(false));
+         let position = Arc::new(AtomicU64::new(0));
+         let stop_signal = Arc::new(AtomicBool::new(false));
++        let waiter = Arc::new(SpaceWaiter::new());
+ 
+         let source = AudioSource {
+             info,
+@@ -175,6 +218,7 @@ impl AudioSource {
+             replaygain_gain: AtomicU32::new(1.0f32.to_bits()),
+             replaygain_db: AtomicU32::new(0.0f32.to_bits()),
+             bit_exact: AtomicBool::new(false),
++            waiter: Arc::clone(&waiter),
+         };
+ 
+         let producer = SourceProducer {
+@@ -183,6 +227,8 @@ impl AudioSource {
+             position,
+             stop_signal,
+             samples_written: 0,
++            capacity,
++            waiter,
+         };
+ 
+         (source, producer)
+@@ -336,12 +382,33 @@ impl AudioSource {
+             self.state = SourceState::Finished;
+         }
+ 
++        self.wake_producer_if_room();
++
+         read
+     }
+ 
++    /// Wake a decoder parked on a full ring once it has room for a refill.
++    /// Checked on every read, so a wake that races the producer going to
++    /// sleep is retried on the next callback instead of being lost. The
++    /// unpark itself happens about once per refill, not per callback.
++    #[inline]
++    fn wake_producer_if_room(&self) {
++        // Pairs with the fence in `wait_for_space`: either we see the
++        // producer's wake_at, or it sees the space we just freed.
++        fence(Ordering::SeqCst);
++        let wake_at = self.waiter.wake_at.load(Ordering::Relaxed);
++        if wake_at != 0
++            && self.capacity - self.consumer.occupied_len() >= wake_at
++            && self.waiter.wake_at.swap(0, Ordering::AcqRel) != 0
++        {
++            self.waiter.wake();
++        }
++    }
++
+     /// Signal the decoder to stop (used when skipping tracks).
+     pub fn signal_stop(&self) {
+         self.stop_signal.store(true, Ordering::Release);
++        self.waiter.wake();
+     }
+ 
+     /// Get remaining duration in seconds.
+@@ -355,6 +422,14 @@ impl AudioSource {
+     }
+ }
+ 
++impl Drop for AudioSource {
++    /// Nothing can read this ring any more, so let its decoder exit instead
++    /// of sleeping on a buffer that will never drain.
++    fn drop(&mut self) {
++        self.signal_stop();
++    }
++}
++
+ impl SourceProducer {
+     /// Write samples to the ring buffer.
+     ///
+@@ -394,26 +469,58 @@ impl SourceProducer {
+         self.samples_written
+     }
+ 
+-    /// Wait for space in the buffer (with timeout).
++    /// Block until the ring has room for a refill, the source is stopped,
++    /// the thread is unparked (e.g. by its decoder handle's `stop()`), or
++    /// `timeout_ms` passes. Callers re-check their own stop flags and retry.
++    ///
++    /// "Room for a refill" is `min_space` or a quarter of the ring, whichever
++    /// is larger, so a full ring costs one wake-up per refill rather than a
++    /// poll every millisecond. Returns true when that much space is free.
+     ///
+     /// This is NOT real-time safe and should only be used in the decoder thread.
+     pub fn wait_for_space(&self, min_space: usize, timeout_ms: u64) -> bool {
+-        use std::thread::sleep;
+         use std::time::{Duration, Instant};
+ 
+-        let start = Instant::now();
+-        let timeout = Duration::from_millis(timeout_ms);
++        let target = min_space
++            .max(self.capacity / REFILL_FRACTION)
++            .clamp(1, self.capacity.max(1));
++        let deadline = Instant::now() + Duration::from_millis(timeout_ms);
++        let me = std::thread::current();
++        let owns_waiter = self.waiter.thread.get_or_init(|| me.clone()).id() == me.id();
+ 
+-        while self.producer.vacant_len() < min_space {
++        loop {
++            if self.producer.vacant_len() >= target {
++                return true;
++            }
+             if self.should_stop() {
+                 return false;
+             }
+-            if start.elapsed() > timeout {
++            let now = Instant::now();
++            if now >= deadline {
+                 return false;
+             }
+-            sleep(Duration::from_millis(1));
++            let remaining = deadline - now;
++
++            if !owns_waiter {
++                // Only the thread recorded first can be unparked; anyone
++                // else falls back to a coarse sleep.
++                std::thread::sleep(remaining.min(Duration::from_millis(20)));
++                continue;
++            }
++
++            self.waiter.wake_at.store(target, Ordering::Relaxed);
++            // Pairs with the fence in `AudioSource::wake_producer_if_room`.
++            fence(Ordering::SeqCst);
++            if self.producer.vacant_len() >= target || self.should_stop() {
++                self.waiter.wake_at.store(0, Ordering::Relaxed);
++                continue;
++            }
++            std::thread::park_timeout(remaining);
++            self.waiter.wake_at.store(0, Ordering::Relaxed);
++            // Any wake (consumer, stop, decoder handle) goes back to the
++            // caller so it can check its own stop flag.
++            return self.producer.vacant_len() >= target;
+         }
+-        true
+     }
+ }
+ 
+@@ -763,4 +870,118 @@ mod tests {
+             PathBuf::from("cur.flac")
+         );
+     }
++
++    fn wait_in_thread(
++        producer: super::SourceProducer,
++    ) -> (
++        std::sync::mpsc::Receiver<bool>,
++        std::thread::JoinHandle<super::SourceProducer>,
++    ) {
++        let (tx, rx) = std::sync::mpsc::channel();
++        let handle = std::thread::spawn(move || {
++            let ok = producer.wait_for_space(1, 10_000);
++            let _ = tx.send(ok);
++            producer
++        });
++        (rx, handle)
++    }
++
++    fn full_source(capacity: usize) -> (AudioSource, super::SourceProducer) {
++        let (source, mut producer) =
++            AudioSource::new_with_capacity(source_info("track.flac"), capacity);
++        assert_eq!(producer.write(&vec![0.5; capacity]), capacity);
++        (source, producer)
++    }
++
++    const NOT_YET: std::time::Duration = std::time::Duration::from_millis(100);
++    const SOON: std::time::Duration = std::time::Duration::from_secs(3);
++
++    #[test]
++    fn full_ring_producer_sleeps_until_a_quarter_is_free() {
++        let (mut source, producer) = full_source(400);
++        let (rx, handle) = wait_in_thread(producer);
++
++        let mut out = [0.0; 60];
++        assert_eq!(source.read(&mut out), 60);
++        assert!(rx.recv_timeout(NOT_YET).is_err(), "woke before the refill threshold");
++
++        assert_eq!(source.read(&mut out), 60);
++        assert_eq!(rx.recv_timeout(SOON), Ok(true));
++        handle.join().unwrap();
++    }
++
++    #[test]
++    fn signal_stop_wakes_a_waiting_producer() {
++        let (source, producer) = full_source(400);
++        let (rx, handle) = wait_in_thread(producer);
++        assert!(rx.recv_timeout(NOT_YET).is_err());
++
++        source.signal_stop();
++        assert_eq!(rx.recv_timeout(SOON), Ok(false));
++        assert!(handle.join().unwrap().should_stop());
++    }
++
++    #[test]
++    fn dropping_the_source_stops_its_producer() {
++        let (source, producer) = full_source(400);
++        let (rx, handle) = wait_in_thread(producer);
++        assert!(rx.recv_timeout(NOT_YET).is_err());
++
++        drop(source);
++        assert_eq!(rx.recv_timeout(SOON), Ok(false));
++        assert!(handle.join().unwrap().should_stop());
++    }
++
++    #[test]
++    fn unparking_the_decoder_thread_returns_to_the_caller() {
++        // Decoder handles unpark their thread on stop() so the decode loop
++        // can see its own stop flag.
++        let (_source, producer) = full_source(400);
++        let (rx, handle) = wait_in_thread(producer);
++        assert!(rx.recv_timeout(NOT_YET).is_err());
++
++        handle.thread().unpark();
++        assert_eq!(rx.recv_timeout(SOON), Ok(false));
++        handle.join().unwrap();
++    }
++
++    #[test]
++    fn blocking_producer_streams_every_sample_in_order() {
++        const TOTAL: usize = 200_000;
++        let (mut source, mut producer) =
++            AudioSource::new_with_capacity(source_info("track.flac"), 1_000);
++
++        let start = std::time::Instant::now();
++        let writer = std::thread::spawn(move || {
++            let samples: Vec<f32> = (0..TOTAL).map(|i| i as f32).collect();
++            let mut offset = 0;
++            while offset < TOTAL {
++                let chunk = &samples[offset..(offset + 97).min(TOTAL)];
++                let written = producer.write(chunk);
++                offset += written;
++                if written == 0 {
++                    producer.wait_for_space(chunk.len(), 10_000);
++                }
++            }
++            producer.finish();
++        });
++
++        let mut expected = 0usize;
++        let mut out = [0.0f32; 37];
++        while expected < TOTAL {
++            let n = source.read(&mut out);
++            for sample in &out[..n] {
++                assert_eq!(*sample, expected as f32);
++                expected += 1;
++            }
++            if n == 0 {
++                std::thread::yield_now();
++            }
++        }
++        writer.join().unwrap();
++        assert!(
++            start.elapsed() < std::time::Duration::from_secs(5),
++            "producer missed wake-ups"
++        );
++    }
+ }
+diff --git a/rust/src/audio/wavpack_thread.rs b/rust/src/audio/wavpack_thread.rs
+index 4025fbbb..992cc786 100644
+--- a/rust/src/audio/wavpack_thread.rs
++++ b/rust/src/audio/wavpack_thread.rs
+@@ -1,6 +1,6 @@
+ use crate::audio::decoder_handle::DecoderHandle;
+ use crate::audio::resampler::AudioResampler;
+-use crate::audio::source::{AudioSource, SourceInfo, SourceProducer};
++use crate::audio::source::{AudioSource, SourceInfo, SourceProducer, PRODUCER_WAIT_TIMEOUT_MS};
+ use anyhow::{anyhow, Result};
+ use std::ffi::CString;
+ use std::os::raw::c_char;
+@@ -214,6 +214,10 @@ impl WavpackDecoderThread {
+ 
+     pub fn stop(&self) {
+         self.stop_signal.store(true, Ordering::Release);
++        // The thread may be parked on a full ring; wake it to see the flag.
++        if let Some(handle) = &self.handle {
++            handle.thread().unpark();
++        }
+     }
+ 
+     pub fn is_running(&self) -> bool {
+@@ -415,7 +419,7 @@ fn write_to_ring_buffer(samples: &[f32], producer: &mut SourceProducer, stop_sig
+         offset += written;
+ 
+         if written == 0 {
+-            producer.wait_for_space(chunk.len().min(1024), 100);
++            producer.wait_for_space(chunk.len().min(1024), PRODUCER_WAIT_TIMEOUT_MS);
+         }
+     }
+ }
+-- 
+2.43.0
+

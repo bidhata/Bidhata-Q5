@@ -1,0 +1,187 @@
+From ab15966d99e025a72fb09ec1586e511d60fe1247 Mon Sep 17 00:00:00 2001
+From: Krish Paul <me@krishnendu.com>
+Date: Sat, 28 Nov 2026 00:00:07 +0800
+Subject: [PATCH 4/4] Let the output play out the last track before pausing it
+
+With the command loop now reacting to a track end at once, and 40 ms
+render blocks, pausing the output the moment the queue runs dry could
+hold back the final block. Keep it running on silence for 300 ms first.
+
+Also keep ticking while an output stays open when paused (bit-perfect /
+DSD), and start the fast pre-crossfade tick earlier so it still lands in
+time at 2x playback speed.
+---
+ rust/src/audio/engine.rs | 79 +++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 73 insertions(+), 6 deletions(-)
+
+diff --git a/rust/src/audio/engine.rs b/rust/src/audio/engine.rs
+index 87d1461d..8cd76039 100644
+--- a/rust/src/audio/engine.rs
++++ b/rust/src/audio/engine.rs
+@@ -301,6 +301,10 @@ pub struct AudioCallbackData {
+     /// Lock-free mirror of the configured crossfade length (f32 bits), so
+     /// the command loop can tell how close the fade trigger is.
+     crossfade_trigger_secs_bits: AtomicU32,
++    /// After a track ends with nothing queued, the managed output keeps
++    /// running (on silence) until this instant so the tail already handed to
++    /// the platform buffers is heard instead of being paused mid-buffer.
++    output_tail_until: Mutex<Option<std::time::Instant>>,
+     /// Repeat One guard. While set, the command loop clears any queued
+     /// successor, refuses to install a new one, and auto-crossfade stays
+     /// disabled. Replaying the current track must not preserve a successor
+@@ -456,6 +460,7 @@ impl AudioCallbackData {
+             crossfade_active: AtomicBool::new(false),
+             crossfade_configured: AtomicBool::new(false),
+             crossfade_trigger_secs_bits: AtomicU32::new(0.0f32.to_bits()),
++            output_tail_until: Mutex::new(None),
+             repeat_one: AtomicBool::new(false),
+             next_ready_reported: AtomicBool::new(true),
+             stream_needs_restart: AtomicBool::new(false),
+@@ -2049,6 +2054,12 @@ impl ManagedOutputStream for AndroidManagedStream {
+ /// the callback. Native output is controlled only from this command thread.
+ trait ManagedOutputSupervisor {
+     fn update(&mut self, playback_active: bool, shutdown: &AtomicBool);
++
++    /// True when the output runs even while paused (bit-perfect / DSD), so
++    /// the loop must keep ticking to supervise it.
++    fn keeps_output_alive(&self) -> bool {
++        false
++    }
+ }
+ 
+ fn update_managed_output(
+@@ -2057,8 +2068,9 @@ fn update_managed_output(
+     shutdown: &AtomicBool,
+ ) {
+     if let Some(supervisor) = supervisor.as_mut() {
+-        let playback_active =
+-            !callback_data.is_paused() && callback_data.sources.lock().current().is_some();
++        let playback_active = !callback_data.is_paused()
++            && (callback_data.sources.lock().current().is_some()
++                || callback_data.output_tail_pending());
+         supervisor.update(playback_active, shutdown);
+     }
+ }
+@@ -2184,6 +2196,10 @@ impl ManagedOutputSupervisor for ManagedStreamSupervisor {
+     fn update(&mut self, playback_active: bool, shutdown: &AtomicBool) {
+         self.reconcile(playback_active, shutdown);
+     }
++
++    fn keeps_output_alive(&self) -> bool {
++        self.output.should_run(false)
++    }
+ }
+ 
+ #[cfg(target_os = "android")]
+@@ -4307,7 +4323,33 @@ pub(crate) struct FinishedTrack {
+     next_playback_id: Option<u64>,
+ }
+ 
++/// How long the output keeps running after the last track ends, to play out
++/// the final callback block and the platform's own buffer.
++const OUTPUT_TAIL_DRAIN: std::time::Duration = std::time::Duration::from_millis(300);
++
+ impl AudioCallbackData {
++    fn start_output_tail(&self) {
++        *self.output_tail_until.lock() = Some(std::time::Instant::now() + OUTPUT_TAIL_DRAIN);
++    }
++
++    fn clear_output_tail(&self) {
++        *self.output_tail_until.lock() = None;
++    }
++
++    /// Time left until the output may be paused after the last track ended.
++    fn output_tail_remaining(&self) -> Option<std::time::Duration> {
++        let mut until = self.output_tail_until.lock();
++        let left = until.and_then(|t| t.checked_duration_since(std::time::Instant::now()));
++        if left.is_none() {
++            *until = None;
++        }
++        left
++    }
++
++    fn output_tail_pending(&self) -> bool {
++        self.output_tail_remaining().is_some()
++    }
++
+     /// Capture the handoff under the sources lock. By the time Dart polls the
+     /// event, a short successor may have finished or another play may be live.
+     fn report_track_finished(&self, source: AudioSource, next: Option<&AudioSource>) {
+@@ -4688,13 +4730,17 @@ fn command_processing_loop(
+                 if sources.current().is_none() {
+                     drop(sources);
+                     state.store(PlaybackState::Stopped as u8, Ordering::Relaxed);
++                    callback_data.start_output_tail();
+                     update_managed_output(&mut supervisor, &callback_data, &shutdown);
+                     let _ = event_tx.try_send(AudioEvent::StateChanged(PlaybackState::Stopped));
+                 }
+             }
+         }
+ 
+-        let poll = command_poll_interval(&callback_data);
++        let mut poll = command_poll_interval(&callback_data);
++        if supervisor.as_ref().is_some_and(|s| s.keeps_output_alive()) {
++            poll = Some(poll.map_or(COMMAND_POLL_PLAYING, |p| p.min(COMMAND_POLL_PLAYING)));
++        }
+         match wait_for_command(&command_rx, &finished_rx, poll) {
+             Ok(command) => {
+                 match command {
+@@ -4782,6 +4828,7 @@ fn command_processing_loop(
+                         callback_data.crossfader.lock().reset();
+                         callback_data.pitch_shifter.lock().reset();
+                         callback_data.crossfade_active.store(false, Ordering::Relaxed);
++                        callback_data.clear_output_tail();
+                         state.store(PlaybackState::Stopped as u8, Ordering::Relaxed);
+                         update_managed_output(&mut supervisor, &callback_data, &shutdown);
+                         let _ = event_tx.try_send(AudioEvent::StateChanged(PlaybackState::Stopped));
+@@ -5063,7 +5110,11 @@ fn command_poll_interval(callback_data: &AudioCallbackData) -> Option<std::time:
+     }
+     let sources = callback_data.sources.lock();
+     let Some(current) = sources.current() else {
+-        return idle;
++        // Wake once the end-of-queue tail has played out, to pause the output.
++        return match callback_data.output_tail_remaining() {
++            Some(left) => Some(left + std::time::Duration::from_millis(5)),
++            None => idle,
++        };
+     };
+     if callback_data.crossfade_configured.load(Ordering::Relaxed)
+         && !callback_data.crossfade_active.load(Ordering::Relaxed)
+@@ -5072,9 +5123,10 @@ fn command_poll_interval(callback_data: &AudioCallbackData) -> Option<std::time:
+         let trigger =
+             f32::from_bits(callback_data.crossfade_trigger_secs_bits.load(Ordering::Relaxed));
+         // The fade starts at `remaining <= trigger` (or less for short
+-        // tracks); switch to the fast tick well before that.
++        // tracks); switch to the fast tick well before that. Track time runs
++        // up to 2x wall time at the maximum playback speed.
+         let lead = current.remaining_secs() - trigger as f64;
+-        if trigger <= 0.0 || lead <= COMMAND_POLL_PLAYING.as_secs_f64() * 2.0 {
++        if trigger <= 0.0 || lead <= COMMAND_POLL_PLAYING.as_secs_f64() * 4.0 {
+             return Some(COMMAND_POLL_FAST);
+         }
+     }
+@@ -6023,6 +6075,21 @@ mod tests {
+         assert_eq!(command_poll_interval(&data), Some(COMMAND_POLL_PLAYING));
+     }
+ 
++    #[test]
++    fn output_keeps_running_briefly_after_the_last_track_ends() {
++        let data = build_callback_data(48_000, 2);
++        assert!(!data.output_tail_pending());
++
++        data.start_output_tail();
++        assert!(data.output_tail_pending());
++        let poll = command_poll_interval(&data).expect("must wake to pause the output");
++        assert!(poll <= OUTPUT_TAIL_DRAIN + std::time::Duration::from_millis(5));
++
++        data.clear_output_tail();
++        assert!(!data.output_tail_pending());
++        assert_eq!(command_poll_interval(&data), None);
++    }
++
+     #[test]
+     fn command_loop_ticks_fast_only_when_timing_matters() {
+         let data = build_callback_data(48_000, 2);
+-- 
+2.43.0
+
