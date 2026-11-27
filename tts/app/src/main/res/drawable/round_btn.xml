@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icon buttons: round amber ripple, nothing drawn at rest -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33F0841E" />

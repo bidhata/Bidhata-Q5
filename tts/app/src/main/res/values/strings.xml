@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bidhata Voice</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <!-- settings -->
+    <string name="sec_languages">Languages</string>
+    <string name="lang_ben">বাংলা · Bengali</string>
+    <string name="lang_hin">हिन्दी · Hindi</string>
+    <string name="lang_eng">English</string>
+    <string name="not_installed">No voice installed</string>
+    <string name="speaker">Bengali speaker</string>
+    <string name="speaker_n">Speaker %1$d</string>
+    <string name="play_sample">Play sample</string>
+    <string name="first_sample_slow">Loading the voice. The first sample takes about 15 seconds.</string>
+    <string name="fallback_lang">Language for text without letters</string>
+    <string name="fallback_lang_hint">Numbers or symbols only: which voice reads them</string>
+    <string name="lang_auto">As the reading app asks</string>
+    <string name="sec_speed">Speed</string>
+    <string name="speed_value">%1$d%%</string>
+    <string name="speed_hint">On top of the speed the reading app sets</string>
+    <string name="split_title">Start speaking sooner</string>
+    <string name="split_on">On: long sentences are read in parts, with short pauses inside them. Tap to turn off.</string>
+    <string name="split_off">Off: whole sentences, with longer pauses between them. Tap to turn on.</string>
+    <string name="sec_packs">Voice packs</string>
+    <string name="pack_detail">%1$s · %2$s</string>
+    <string name="pack_licence">Licence: %1$s</string>
+    <string name="pack_folder">Folder: %1$s</string>
+    <string name="pack_rate">%1$d Hz, %2$d speakers</string>
+    <string name="pack_delete_q">Delete %1$s? It takes a computer to put it back.</string>
+    <string name="add_voices">How to add voices</string>
+    <string name="add_voices_hint">Voice folders go in Bidhata/Voices on the player</string>
+    <string name="sec_audiobook">Listen without gaps</string>
+    <string name="make_audiobook">Make audiobook</string>
+    <string name="make_audiobook_hint">Render a book to audio files while charging</string>
+    <string name="sec_test">Try it</string>
+    <string name="test_hint">Type something in Bengali, Hindi or English</string>
+    <string name="speak">Speak</string>
+    <string name="stop">Stop</string>
+    <string name="test_default">আমি বিধাতা ভয়েস। मैं हिन्दी भी बोलती हूँ। And English too.</string>
+    <string name="tts_unavailable">The speech service did not start</string>
+    <string name="about_rtf">Voices run on the player itself, nothing goes online. They need two to three seconds of work per second of speech, so readers pause between sentences. For gap-free listening, make an audiobook.</string>
+
+    <!-- install help -->
+    <string name="install_title">Adding voices</string>
+    <string name="install_body">Each voice is a folder inside Bidhata/Voices on the player\'s storage (/sdcard/Bidhata/Voices). The folder holds model.onnx, tokens.txt, the espeak-ng-data folder and voice.json.\n\nCopy the folders from a computer over USB, then come back here. Voices are 60–80 MB each and stay on storage; only the voice in use is loaded into memory.\n\nThe Bidhata-Q5 source has tools/make-voices.sh, which builds the Bengali, Hindi and English folders.</string>
+    <string name="installed_now">Installed now</string>
+    <string name="rescan">Look again</string>
+    <string name="none_installed">No voices found in %1$s</string>
+
+    <!-- audiobook -->
+    <string name="ab_title">Make audiobook</string>
+    <string name="ab_intro">The book is rendered chapter by chapter to Audiobooks/&lt;title&gt; as .m4a files, only while the player is charging. Rendering takes about three times as long as the audio: roughly 3 hours of speech per 8 hours on the charger. Stopping is safe; finished chapters are kept and skipped next time.</string>
+    <string name="ab_book">Book</string>
+    <string name="ab_book_none">Choose a .txt or .epub file</string>
+    <string name="ab_voice">Voice</string>
+    <string name="ab_voice_auto">By the book\'s script</string>
+    <string name="ab_start">Start</string>
+    <string name="ab_cancel">Cancel rendering</string>
+    <string name="ab_idle">Nothing is being rendered</string>
+    <string name="ab_need_book">Choose a book first</string>
+    <string name="ab_pick_title">Choose a book</string>
+    <string name="ab_up">Up one folder</string>
+    <string name="ab_empty">No folders, .txt or .epub files here</string>
+
+    <!-- audiobook notification / status -->
+    <string name="ab_channel">Audiobook</string>
+    <string name="ab_preparing">Preparing %1$s</string>
+    <string name="ab_chapter">%1$s: chapter %2$d of %3$d</string>
+    <string name="ab_wait_charger">Paused until the charger is connected</string>
+    <string name="ab_wait_hot">Paused: the battery is warm</string>
+    <string name="ab_wait_reader">Paused while a reader is speaking</string>
+    <string name="ab_wait_voice">Loading the voice</string>
+    <string name="ab_done">Finished: %1$s</string>
+    <string name="ab_done_text">%1$d chapters in Audiobooks</string>
+    <string name="ab_failed">Could not render: %1$s</string>
+    <string name="ab_no_voice">No voice installed for this book\'s language</string>
+</resources>
