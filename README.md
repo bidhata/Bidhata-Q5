@@ -269,6 +269,17 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   `apps/BidhataLauncher/ICONS.md`).
 - **Mozilla**, for the root certificate list that lets a 2015 Android talk to today's web.
 
+**Bidhata Player** (the music app built into the ROM)
+- **Flick** by Moss Apps (MIT), whose Rust audio engine plays every note: decoding, gapless,
+  EQ, crossfeed, crossfade, ReplayGain, the visualizer and the tag tools.
+- **Symphonia**, **lofty**, **rubato**, **SoundTouch**, **WavPack**, **Opus**, **oboe/cpal** and the
+  other crates and libraries Flick builds on, each under its own licence.
+- **libmdbx** and **Isar Community**, from the Flick port work.
+- **Material Design icons** (Google, Apache 2.0) for the player's controls.
+- **LRCLib** for synced lyrics; **MusicBrainz** with the **Cover Art Archive**, the **iTunes Search
+  API** and **Deezer** for album covers; **Last.fm** and **ListenBrainz** for scrobbling. All of
+  these are optional and only used when you switch them on.
+
 **The apps that make it a complete player**
 - **HiBy Music** (HiBy), **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
   **HeliBoard** (Helium314 and contributors), **Material Files** (Hai Zhang),
