@@ -72,3 +72,19 @@ int GraphicBufferMapper_lock_int(void *self, const void *handle, int usage, cons
         real = (gbm_lock_fn)dlsym(RTLD_DEFAULT, "_ZN7android19GraphicBufferMapper4lockEPK13native_handlejRKNS_4RectEPPv");
     return real ? real(self, handle, (unsigned)usage, rect, vaddr) : -1;
 }
+
+/* Android 7 added "checked" variants of some libc calls; apps built for newer NDKs (sherpa-onnx,
+ * the offline speech engine) reference __write_chk even when they claim to run on Android 5+.
+ * Same contract as bionic's: refuse a write longer than the buffer it claims to come from. */
+#include <unistd.h>
+#include <stdlib.h>
+#include <android/log.h>
+EXPORT ssize_t __write_chk(int fd, const void *buf, size_t count, size_t buf_size);
+ssize_t __write_chk(int fd, const void *buf, size_t count, size_t buf_size)
+{
+    if (count > buf_size) {
+        __android_log_print(ANDROID_LOG_FATAL, "q5_shim", "write: count %zu > buffer %zu", count, buf_size);
+        abort();
+    }
+    return write(fd, buf, count);
+}
