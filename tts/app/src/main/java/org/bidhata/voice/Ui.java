@@ -198,6 +198,15 @@ final class Ui {
         return d;
     }
 
+    /** A dialog that picks something: a Cancel button, and closes when tapped outside. */
+    static AlertDialog showCancel(AlertDialog.Builder b) {
+        b.setNegativeButton(R.string.cancel, null);
+        AlertDialog d = b.create();
+        d.setCanceledOnTouchOutside(true);
+        d.show();
+        return d;
+    }
+
     /** Single choice from a list; closes on pick. */
     static AlertDialog choose(Context c, CharSequence title, CharSequence[] items, int checked,
                               final DialogInterface.OnClickListener pick) {

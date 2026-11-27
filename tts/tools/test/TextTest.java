@@ -72,6 +72,13 @@ public class TextTest {
         List<Script.Run> runs = Script.runs("আমি বই পড়ি। The end is near. ঠিক আছে", 3);
         eq("runs", runs, "[ben:আমি বই পড়ি। , eng:The end is near. , ben:ঠিক আছে]");
         eq("short run folds", Script.runs("আমি a বই", 3).size(), 1);
+        // runs for the online voices
+        eq("online: Latin name stays Bengali", Script.voiceRuns("আমি Rabindranath Tagore পড়ি।", Script.BEN, 40), "[ben:আমি Rabindranath Tagore পড়ি।]");
+        eq("online: Bengali word in English", Script.voiceRuns("The word আমি means I.", Script.ENG, 40),
+                "[eng:The word , ben:আমি , eng:means I.]");
+        eq("online: long English stays English", Script.voiceRuns("আমি বলি। This sentence is long enough to be read in English.", Script.BEN, 40).size(), 2);
+        eq("online: Hindi inside Bengali", Script.voiceRuns("আমি বলি नमस्ते আবার", Script.BEN, 40), "[ben:আমি বলি , hin:नमस्ते , ben:আবার]");
+        eq("online: no letters", Script.voiceRuns("১২৩", Script.HIN, 40), "[hin:১২৩]");
         eq("danda neutral", Script.of('।'), null);
 
         // sentences and chunks

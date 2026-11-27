@@ -7,7 +7,7 @@ import android.speech.tts.TextToSpeech;
 
 import java.util.ArrayList;
 
-/** Answers Android's CHECK_TTS_DATA: which languages have a voice installed. No UI. */
+/** Answers Android's CHECK_TTS_DATA: which languages can be spoken (installed or online). No UI. */
 public class CheckVoiceDataActivity extends Activity {
     private static final String[] ALL = {"ben-IND", "hin-IND", "eng-USA"};
 
@@ -15,7 +15,7 @@ public class CheckVoiceDataActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         VoiceStore.scan();
-        ArrayList<String> have = BidhataTtsService.installedLocales();
+        ArrayList<String> have = BidhataTtsService.installedLocales(this);
         ArrayList<String> missing = new ArrayList<String>();
         for (String l : ALL) {
             boolean found = false;

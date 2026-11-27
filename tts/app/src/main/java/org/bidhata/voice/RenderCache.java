@@ -11,14 +11,19 @@ import java.util.Map;
 final class RenderCache {
     private RenderCache() { }
 
-    /** About 3 minutes of 22 kHz speech. */
+    /** About 3 minutes of 22–24 kHz speech. */
     private static final long BUDGET_BYTES = 8L << 20;
 
     private static final LinkedHashMap<String, short[]> MAP = new LinkedHashMap<String, short[]>(32, 0.75f, true);
     private static long sBytes;
 
     static String key(Voice v, int sid, float speed, String text) {
-        return v.id + '|' + sid + '|' + Math.round(speed * 100) + '|' + text;
+        return key(v.id, sid, speed, text);
+    }
+
+    /** voiceId: a pack id, or "edge:" + an online voice name. */
+    static String key(String voiceId, int sid, float speed, String text) {
+        return voiceId + '|' + sid + '|' + Math.round(speed * 100) + '|' + text;
     }
 
     static synchronized short[] get(String key) { return MAP.get(key); }

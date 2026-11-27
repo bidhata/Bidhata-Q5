@@ -48,7 +48,7 @@ Bidhata Voice (one APK, preinstalled)
 | Bengali: Mimic3 bn-multi_low, Indian speaker | only ready Bengali voice with Indian speakers; speaker picked by ear. |
 | Hindi: Piper rohan-medium | documented IITM data; permissive among the Hindi options. |
 | English: Piper low (lessac or kathleen) | fastest measured. |
-| No cloud fallback | requirement; nothing leaves the player. |
+| No cloud fallback | requirement at the time; nothing leaves the player. Changed later: the on-device voices proved weak for Bengali, so Microsoft Edge's neural voices are used while connected (switchable off), with these voices as the fallback (`tts/NOTICE.md`). |
 | Compatibility shim stays in the ROM | `__write_chk`, `__fwrite_chk` for modern NDK libraries. |
 
 ## Memory

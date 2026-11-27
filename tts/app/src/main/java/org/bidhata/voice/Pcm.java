@@ -38,4 +38,21 @@ final class Pcm {
             out[2 * i + 1] = (byte) (v >> 8);
         }
     }
+
+    /** Joins chunks into one array. */
+    static final class Builder {
+        private final java.util.ArrayList<short[]> parts = new java.util.ArrayList<short[]>();
+        private int n;
+
+        void add(short[] s) { parts.add(s); n += s.length; }
+
+        int length() { return n; }
+
+        short[] build() {
+            short[] out = new short[n];
+            int p = 0;
+            for (short[] s : parts) { System.arraycopy(s, 0, out, p, s.length); p += s.length; }
+            return out;
+        }
+    }
 }

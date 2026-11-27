@@ -37,6 +37,17 @@ public final class Prefs {
     public static boolean splitClauses(Context c) { return get(c).getBoolean("split", true); }
     public static void setSplitClauses(Context c, boolean on) { get(c).edit().putBoolean("split", on).apply(); }
 
+    /** Online voices while connected (the text is sent to Microsoft). On unless switched off. */
+    public static boolean online(Context c) { return get(c).getBoolean("online", true); }
+    public static void setOnline(Context c, boolean on) { get(c).edit().putBoolean("online", on).apply(); }
+
+    /** The online voice for "ben", "hin" or "eng". */
+    public static String onlineVoice(Context c, String lang) {
+        String v = get(c).getString("online." + lang, null);
+        return lang.equals(CloudVoices.langOf(v)) ? v : CloudVoices.of(lang)[0];
+    }
+    public static void setOnlineVoice(Context c, String lang, String name) { get(c).edit().putString("online." + lang, name).apply(); }
+
     public static String lastVoice(Context c) { return get(c).getString("last_voice", null); }
     public static void setLastVoice(Context c, String id) { get(c).edit().putString("last_voice", id).apply(); }
 }
