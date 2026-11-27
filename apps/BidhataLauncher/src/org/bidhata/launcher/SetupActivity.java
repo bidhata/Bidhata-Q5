@@ -281,8 +281,10 @@ public class SetupActivity extends Activity {
 
     private void zone() {
         header(getString(R.string.dt_zone));
-        LinearLayout col = new LinearLayout(this);
+        final LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        // keeps the search field from taking focus (and the keyboard) when the page opens
+        col.setFocusableInTouchMode(true);
         body.addView(col);
 
         final Switch auto = Rows.toggle(this, getString(R.string.dt_auto));
@@ -294,7 +296,7 @@ public class SetupActivity extends Activity {
         });
         ((LinearLayout.LayoutParams) auto.getLayoutParams()).topMargin = 0;
         col.addView(auto);
-        Switch h24 = Rows.toggle(this, getString(R.string.dt_24h));
+        final Switch h24 = Rows.toggle(this, getString(R.string.dt_24h));
         h24.setChecked(DateFormat.is24HourFormat(this));
         h24.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton v, boolean on) {
@@ -308,6 +310,13 @@ public class SetupActivity extends Activity {
         find.setSingleLine(true);
         find.setTextSize(15);
         col.addView(find);
+        // 533 dp minus the keyboard leaves no room for the list under the two switches
+        find.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override public void onFocusChange(View v, boolean has) {
+                auto.setVisibility(has ? View.GONE : View.VISIBLE);
+                h24.setVisibility(has ? View.GONE : View.VISIBLE);
+            }
+        });
 
         final List<TimeZone> all = DateTimeActivity.zones();
         final List<TimeZone> shown = new ArrayList<>(all);
@@ -342,6 +351,8 @@ public class SetupActivity extends Activity {
                 // the process default follows on the TIMEZONE_CHANGED broadcast; don't wait for it
                 TimeZone.setDefault(TimeZone.getTimeZone(zid));
                 lv.setItemChecked(pos, true);
+                hideKeyboard();
+                col.requestFocus();
             }
         });
     }
