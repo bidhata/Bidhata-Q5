@@ -49,6 +49,8 @@ public class AudiobookService extends Service {
     static final String EXTRA_VOICE = "voice";
 
     private static final int NOTE_ID = 41;
+    /** A piece takes well under a minute; the timeout only guards against a stuck render. */
+    private static final long WAKE_MS = 10 * 60 * 1000L;
     private static final float HOT_C = 45f, COOL_C = 40f;
     /** Pause after each sentence; the voices leave little silence of their own. */
     private static final int SENTENCE_GAP_MS = 250;
@@ -329,7 +331,7 @@ public class AudiobookService extends Service {
             else if (hot) { why = getString(R.string.ab_wait_hot); wait = 60 * 1000L; }
             else if (engine.liveWithin(20000)) { why = getString(R.string.ab_wait_reader); wait = 3000; }
             if (why == null) {
-                wakeLock.acquire();
+                wakeLock.acquire(WAKE_MS);   // renewed before every piece
                 return;
             }
             wakeLock.release();

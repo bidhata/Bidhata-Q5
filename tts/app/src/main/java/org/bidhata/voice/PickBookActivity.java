@@ -39,7 +39,7 @@ public class PickBookActivity extends Activity {
         List<File> list = new ArrayList<File>();
         if (kids != null) {
             for (File f : kids) {
-                String n = f.getName().toLowerCase();
+                String n = f.getName().toLowerCase(java.util.Locale.ROOT);
                 if (n.startsWith(".")) continue;
                 if (f.isDirectory() || n.endsWith(".txt") || n.endsWith(".epub")) list.add(f);
             }

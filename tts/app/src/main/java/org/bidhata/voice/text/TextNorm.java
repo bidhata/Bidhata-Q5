@@ -30,7 +30,7 @@ public final class TextNorm {
             char c = s.charAt(i);
             if (c == '\r') continue;
             if (c < 0x20 && c != '\n' && c != '\t') continue;
-            if (c == '­' || c == '﻿') continue;      // soft hyphen, BOM
+            if (c == '\u00AD' || c == '\uFEFF') continue;      // soft hyphen, BOM
             sb.append(c);
         }
         return SPACES.matcher(sb).replaceAll(" ").trim();

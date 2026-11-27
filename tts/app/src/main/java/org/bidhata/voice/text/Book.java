@@ -42,7 +42,7 @@ public final class Book {
     static final int TXT_PART = 25000;
 
     public static Book open(File f) throws IOException {
-        String name = f.getName().toLowerCase();
+        String name = f.getName().toLowerCase(java.util.Locale.ROOT);
         if (name.endsWith(".epub")) return epub(f);
         return txt(f);
     }
