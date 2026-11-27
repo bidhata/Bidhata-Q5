@@ -14,7 +14,8 @@ import android.view.View;
  */
 final class PageView extends View {
 
-    static final float ZOOM = 2f;
+    /** How far double-tap enlarges (the reader's Zoom setting). */
+    float zoom = 2f;
 
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -73,8 +74,8 @@ final class PageView extends View {
         if (page == null) return;
         float left = baseLeft(), top = baseTop();
         zoomed = true;
-        zx = x - (x - left) * ZOOM;
-        zy = y - (y - top) * ZOOM;
+        zx = x - (x - left) * zoom;
+        zy = y - (y - top) * zoom;
         clampZoom();
         invalidate();
     }
@@ -128,7 +129,7 @@ final class PageView extends View {
     }
 
     private void clampZoom() {
-        float cw = page.getWidth() * ZOOM, ch = page.getHeight() * ZOOM;
+        float cw = page.getWidth() * zoom, ch = page.getHeight() * zoom;
         zx = cw <= getWidth() ? (getWidth() - cw) / 2f : Math.max(getWidth() - cw, Math.min(0, zx));
         zy = ch <= getHeight() ? (getHeight() - ch) / 2f : Math.max(getHeight() - ch, Math.min(0, zy));
     }
@@ -141,7 +142,7 @@ final class PageView extends View {
             return;
         }
         if (zoomed) {
-            dst.set(zx, zy, zx + page.getWidth() * ZOOM, zy + page.getHeight() * ZOOM);
+            dst.set(zx, zy, zx + page.getWidth() * zoom, zy + page.getHeight() * zoom);
             // until the sharp 2x render arrives, the screen-sized page is stretched
             c.drawBitmap(zoomPage != null ? zoomPage : page, null, dst, paint);
         } else {

@@ -67,6 +67,11 @@ final class PdfDoc {
 
     // the reference page size in points (first page shown); decides the curl page shape
     private volatile int refW, refH;
+    // the text area shared by the whole book, as fractions of the page (0..1); full page when off
+    private volatile float cropL, cropT, cropR = 1f, cropB = 1f;
+    private volatile float autoL, autoT, autoR = 1f, autoB = 1f;
+    private volatile boolean cropOn = true;
+    private volatile float zoomLevel = 2f;
     private volatile int count;
 
     private final Object lock = new Object();
@@ -114,9 +119,94 @@ final class PdfDoc {
         }
     }
 
+    /** Crop the blank margins (on by default) — the same area on every page, so text size stays put. */
+    void setCrop(boolean on) {
+        synchronized (lock) {
+            if (on == cropOn) return;
+            cropOn = on;
+            applyCropLocked();
+            gen++;
+            cache.clear();
+            queuePumpLocked();
+        }
+    }
+
+    private void applyCropLocked() {
+        if (cropOn) { cropL = autoL; cropT = autoT; cropR = autoR; cropB = autoB; }
+        else { cropL = 0f; cropT = 0f; cropR = 1f; cropB = 1f; }
+    }
+
+    void setZoomLevel(float z) {
+        zoomLevel = z;
+    }
+
+    /**
+     * Finds the area the text uses: a few pages spread through the book (past the front matter)
+     * rendered tiny, the box around their dark pixels joined, plus a little air. Worker thread.
+     */
+    private void detectCrop(int n) {
+        float l = 1f, t = 1f, r = 0f, b = 0f;
+        int found = 0;
+        float[] spots = n > 8 ? new float[] {0.15f, 0.35f, 0.5f, 0.65f, 0.85f} : new float[] {0f, 0.5f, 1f};
+        for (float f : spots) {
+            int i = Math.min(n - 1, Math.round((n - 1) * f));
+            PdfRenderer.Page p = null;
+            try {
+                p = renderer.openPage(i);
+                int pw = Math.max(1, p.getWidth()), ph = Math.max(1, p.getHeight());
+                int bw = 160, bh = Math.max(1, Math.round(160f * ph / pw));
+                Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+                bm.eraseColor(Color.WHITE);
+                Matrix mx = new Matrix();
+                mx.setScale(bw / (float) pw, bh / (float) ph);
+                p.render(bm, null, mx, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                int[] px = new int[bw * bh];
+                bm.getPixels(px, 0, bw, 0, 0, bw, bh);
+                bm.recycle();
+                int x0 = bw, y0 = bh, x1 = -1, y1 = -1;
+                for (int y = 0; y < bh; y++) {
+                    for (int x = 0; x < bw; x++) {
+                        int c = px[y * bw + x];
+                        int lum = (Color.red(c) * 3 + Color.green(c) * 6 + Color.blue(c)) / 10;
+                        if (lum < 160) {
+                            if (x < x0) x0 = x;
+                            if (x > x1) x1 = x;
+                            if (y < y0) y0 = y;
+                            if (y > y1) y1 = y;
+                        }
+                    }
+                }
+                if (x1 < 0) continue;  // a blank page says nothing
+                found++;
+                l = Math.min(l, x0 / (float) bw);
+                t = Math.min(t, y0 / (float) bh);
+                r = Math.max(r, (x1 + 1) / (float) bw);
+                b = Math.max(b, (y1 + 1) / (float) bh);
+            } catch (RuntimeException e) {
+                // a page that won't render just doesn't vote
+            } finally {
+                if (p != null) {
+                    try { p.close(); } catch (RuntimeException ignored) { }
+                }
+            }
+        }
+        float pad = 0.02f;
+        l = Math.max(0f, l - pad); t = Math.max(0f, t - pad);
+        r = Math.min(1f, r + pad); b = Math.min(1f, b + pad);
+        // nothing found, or barely any margin: leave the page as it is
+        if (found == 0 || r <= l || b <= t || (r - l) * (b - t) > 0.92f) {
+            l = 0f; t = 0f; r = 1f; b = 1f;
+        }
+        synchronized (lock) {
+            autoL = l; autoT = t; autoR = r; autoB = b;
+            applyCropLocked();
+        }
+        Log.d(TAG, "text area " + l + "," + t + " - " + r + "," + b + " from " + found + " pages");
+    }
+
     /** Size of a fit-page bitmap in the current box: every page is rendered into this. */
     int[] fitPageSize(int w, int h) {
-        int pw = refW, ph = refH;
+        int pw = Math.round(refW * (cropR - cropL)), ph = Math.round(refH * (cropB - cropT));
         if (pw <= 0 || ph <= 0) return new int[] {w, h};
         float s = Math.min(w / (float) pw, h / (float) ph);
         return new int[] {Math.max(1, Math.round(pw * s)), Math.max(1, Math.round(ph * s))};
@@ -171,7 +261,7 @@ final class PdfDoc {
                 synchronized (lock) {
                     if (token != zoomToken || g != gen) return;
                 }
-                final Bitmap b = render(index, m, w, h, 2f);
+                final Bitmap b = render(index, m, w, h, zoomLevel);
                 if (b == null) return;
                 ui.post(new Runnable() {
                     @Override public void run() {
@@ -265,7 +355,10 @@ final class PdfDoc {
         long t0 = System.currentTimeMillis();
         try {
             page = renderer.openPage(index);
-            int pw = Math.max(1, page.getWidth()), ph = Math.max(1, page.getHeight());
+            int fullW = Math.max(1, page.getWidth()), fullH = Math.max(1, page.getHeight());
+            float cl = cropL, ct = cropT, cr = cropR, cb = cropB;
+            // the cropped area is "the page" from here on
+            int pw = Math.max(1, Math.round(fullW * (cr - cl))), ph = Math.max(1, Math.round(fullH * (cb - ct)));
             int bw, bh;
             float s;
             if (m == FIT_PAGE) {
@@ -290,7 +383,8 @@ final class PdfDoc {
             b.eraseColor(Color.WHITE);
             Matrix mx = new Matrix();
             mx.setScale(s, s);
-            mx.postTranslate((bw - pw * s) / 2f, m == FIT_PAGE ? (bh - ph * s) / 2f : 0f);
+            mx.postTranslate(-cl * fullW * s + (bw - pw * s) / 2f,
+                    -ct * fullH * s + (m == FIT_PAGE ? (bh - ph * s) / 2f : 0f));
             page.render(b, null, mx, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
             Log.d(TAG, "page " + (index + 1) + " " + bw + "x" + bh + " in "
                     + (System.currentTimeMillis() - t0) + " ms");
@@ -420,6 +514,7 @@ final class PdfDoc {
         } finally {
             if (p != null) p.close();
         }
+        detectCrop(n);
         count = n;
         final int fn = n, fs = start;
         final String ft = title, fk = key;

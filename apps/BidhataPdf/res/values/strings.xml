@@ -34,4 +34,7 @@
     <string name="err_too_big">This file is too large to open from here. Copy it to the player first and open it from the library.</string>
     <string name="err_storage">Bidhata PDF needs storage access to open this file.</string>
     <string name="err_no_file">No file to open.</string>
+    <string name="margins_crop">Crop margins</string>
+    <string name="margins_keep">Keep margins</string>
+    <string name="zoom_level">Zoom %1$d%%</string>
 </resources>

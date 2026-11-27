@@ -20,6 +20,8 @@ final class Store {
     static final String CURL = "curl";
     static final String NIGHT = "night";
     static final String FIT_WIDTH = "fit_width";
+    static final String CROP = "crop";
+    static final String ZOOM = "zoom_pct";
 
     private Store() { }
 
@@ -38,6 +40,14 @@ final class Store {
 
     static void setFlag(Context c, String name, boolean on) {
         prefs(c).edit().putBoolean(name, on).apply();
+    }
+
+    static int number(Context c, String name, int def) {
+        return prefs(c).getInt(name, def);
+    }
+
+    static void setNumber(Context c, String name, int v) {
+        prefs(c).edit().putInt(name, v).apply();
     }
 
     /** Zero-based page last shown for this document, 0 if never opened. */

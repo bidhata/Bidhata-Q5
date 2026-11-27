@@ -61,6 +61,10 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
     private boolean opened;
 
     private volatile boolean night;
+    private boolean crop;
+    private int zoomPct;
+    private static final int[] ZOOMS = {125, 150, 175, 200};
+    private TextView cropBtn, zoomBtn;
     private boolean curlOn, fitWidth, zoomed;
     private int pendingTurn;
     private volatile boolean blankServed;
@@ -81,6 +85,8 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
         night = Store.flag(this, Store.NIGHT, false);
         curlOn = Store.flag(this, Store.CURL, true);
         fitWidth = Store.flag(this, Store.FIT_WIDTH, false);
+        crop = Store.flag(this, Store.CROP, true);
+        zoomPct = Store.number(this, Store.ZOOM, 150);
         buildUi();
 
         uri = getIntent().getData();
@@ -106,6 +112,8 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
     private void openDoc() {
         pageView.setMessage(getString(R.string.loading));
         doc = new PdfDoc(this, this);
+        doc.setCrop(crop);
+        doc.setZoomLevel(zoomPct / 100f);
         doc.resume();
         doc.open(uri);
     }
@@ -221,6 +229,8 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
         nightBtn.setText(night ? R.string.day : R.string.night);
         fitBtn.setText(fitWidth ? R.string.fit_page : R.string.fit_width);
         curlBtn.setText(curlOn ? R.string.curl_off : R.string.curl_on);
+        if (cropBtn != null) cropBtn.setText(crop ? R.string.margins_keep : R.string.margins_crop);
+        if (zoomBtn != null) zoomBtn.setText(getString(R.string.zoom_level, zoomPct));
     }
 
     private final CurlView.PageProvider provider = new CurlView.PageProvider() {
@@ -529,6 +539,7 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
 
         pageView = new PageView(this);
         pageView.setFilter(night ? NIGHT : null);
+        pageView.zoom = zoomPct / 100f;
         root.addView(pageView, new FrameLayout.LayoutParams(match, match));
 
         root.addView(new TouchLayer(), new FrameLayout.LayoutParams(match, match));
@@ -599,6 +610,20 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
         });
         row.addView(curlBtn);
         bottom.addView(row, new LinearLayout.LayoutParams(match, wrap));
+        // scanned books can't change their font: bigger text comes from cutting the margins
+        // and from zooming
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.setPadding(0, dp(6), 0, 0);
+        cropBtn = barButton(R.string.margins_keep, new View.OnClickListener() {
+            @Override public void onClick(View v) { toggleCrop(); }
+        });
+        row2.addView(cropBtn);
+        zoomBtn = barButton(R.string.zoom_level, new View.OnClickListener() {
+            @Override public void onClick(View v) { nextZoom(); }
+        });
+        row2.addView(zoomBtn);
+        bottom.addView(row2, new LinearLayout.LayoutParams(match, wrap));
         bottomBar = bottom;
         root.addView(bottom, new FrameLayout.LayoutParams(match, wrap, Gravity.BOTTOM));
 
@@ -660,6 +685,27 @@ public class ReaderActivity extends Activity implements PdfDoc.Listener {
         pendingTurn = 0;
         pageView.setMessage(getString(R.string.loading));
         applyLayout();
+    }
+
+    private void toggleCrop() {
+        if (zoomed) unzoom();
+        crop = !crop;
+        Store.setFlag(this, Store.CROP, crop);
+        doc.setCrop(crop);
+        updateModeViews();
+        applyLayout();
+    }
+
+    /** Double-tap zoom: 125 → 150 → 175 → 200 → 125 %. */
+    private void nextZoom() {
+        if (zoomed) unzoom();
+        int i = 0;
+        while (i < ZOOMS.length && ZOOMS[i] != zoomPct) i++;
+        zoomPct = ZOOMS[(i + 1) % ZOOMS.length];
+        Store.setNumber(this, Store.ZOOM, zoomPct);
+        doc.setZoomLevel(zoomPct / 100f);
+        pageView.zoom = zoomPct / 100f;
+        updateModeViews();
     }
 
     private void toggleCurl() {
