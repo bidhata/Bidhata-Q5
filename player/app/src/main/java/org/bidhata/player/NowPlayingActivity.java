@@ -148,8 +148,17 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
         adapter.playingId = cur != null ? cur.id : -1;
         list.setAdapter(adapter);
         list.setSelection(Math.max(0, s.index() - 2));
+        // a fixed height and a Close button: the Q5 may have no Back key, so the way out must be
+        // on screen (and tapping above/below the box closes it too)
+        list.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                (int) (getResources().getDisplayMetrics().heightPixels * 0.55f)));
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.addView(list);
         final AlertDialog d = new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
-                .setTitle(R.string.up_next).setView(list).create();
+                .setTitle(R.string.up_next).setView(box)
+                .setNegativeButton(R.string.close, null).create();
+        d.setCanceledOnTouchOutside(true);
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 s.jumpTo(pos);

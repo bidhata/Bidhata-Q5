@@ -24,6 +24,11 @@ Title 26sp serif · row title 15sp · row subtitle 12–13sp dim · now-playing 
 - Touch targets ≥ 48dp; transport play button 64dp.
 - Motion subtle: 150–300 ms; no looping animations (battery, Mali-400).
 
+## Navigation (the Q5 may have no Back key)
+- Every screen except the Library has an on-screen back arrow (`Pages.header`, 48dp, top-left).
+- Every dialog has an explicit Close/Cancel button and leaves room around it, so a tap outside
+  closes it too (`setCanceledOnTouchOutside(true)`). Nothing full-screen without a way out.
+
 ## Icons
 Filled 16-unit vectors, one colour, same family as the launcher (`ic_play`, `ic_next`…).
 Every icon-only control has a contentDescription.

@@ -19,9 +19,7 @@ public class MoreActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         sv.addView(col);
-        TextView title = (TextView) LayoutInflater.from(this).inflate(R.layout.page_title, col, false);
-        title.setText(R.string.more);
-        col.addView(title);
+        col.addView(Pages.header(this, getString(R.string.more)));
         for (Object[] e : Features.ENTRIES) {
             final Class<?> target = (Class<?>) e[1];
             View row = LayoutInflater.from(this).inflate(R.layout.row_item, col, false);

@@ -24,5 +24,7 @@ Each area owns its files; other areas only call them.
 - Settings: `Prefs.get(c)` with keys prefixed by area (`sound.`, `library.`, `queue.`, `np.`, `tools.`).
 - New screens add one line to `Features.ENTRIES` (the More screen); strings go in
   `res/values/strings_<area>.xml`, layouts are prefixed with the area name.
+- Navigation: every screen has an on-screen back arrow (`Pages.header`), every dialog a Close
+  button and room outside it — the Q5 may have no Back key.
 - Battery: no timers while paused; screens update only while visible; heavy work (scans,
   analysis) in the background and only when asked.
