@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="np_lyrics">Lyrics</string>
+    <string name="np_lyrics_hide">Show cover</string>
+    <string name="np_visualizer">Visualizer</string>
+    <string name="np_visualizer_on">Visualizer on</string>
+    <string name="np_options">Now playing settings</string>
+    <string name="np_lyrics_looking">Looking for lyrics…</string>
+    <string name="np_lyrics_none">No lyrics for this song.\n\nPut a .lrc file with the same name next to it.</string>
+    <string name="np_lyrics_wifi">No lyrics on the player.\n\nConnect to Wi-Fi to look them up online.</string>
+    <string name="np_from_file">Lyrics from the .lrc file</string>
+    <string name="np_from_tags">Lyrics from the song\'s tags</string>
+    <string name="np_from_online">Lyrics from LRCLib</string>
+    <string name="np_set_lyrics">Download missing lyrics</string>
+    <string name="np_set_lyrics_sub">From LRCLib, on Wi-Fi only</string>
+    <string name="np_set_visualizer">Visualizer style</string>
+    <string name="np_style_bars">Bars</string>
+    <string name="np_style_mirror">Mirrored</string>
+    <string name="np_style_wave">Wave</string>
+    <string name="np_set_waveform">Waveform seek bar</string>
+    <string name="np_set_waveform_sub">Reads each song once in the background</string>
+    <string name="np_set_colours">Album colours</string>
+    <string name="np_set_colours_sub">Tint controls with the cover\'s colour</string>
+    <string name="np_set_awake">Keep screen on</string>
+    <string name="np_set_awake_sub">While Now playing is open</string>
+    <string name="np_done">Done</string>
+    <string name="np_no_cover">Record</string>
+</resources>
