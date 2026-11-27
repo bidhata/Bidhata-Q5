@@ -1,32 +1,57 @@
 package org.bidhata.player;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.ContentObserver;
 import android.os.Bundle;
+import android.os.Handler;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.GridView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.util.List;
 
 /** Home of the player: Songs, Albums, Artists and Folders, with the mini player at the bottom. */
-public class LibraryActivity extends Activity implements PlaybackService.Listener {
+public class LibraryActivity extends Activity implements PlaybackService.Listener, Library.Listener {
 
     private static final int[] TABS = {R.string.tab_songs, R.string.tab_albums, R.string.tab_artists, R.string.tab_folders};
+    private static final int[] SORTS = {R.array.lib_sort_songs, R.array.lib_sort_albums, R.array.lib_sort_groups, R.array.lib_sort_groups};
     private static final String PREF_TAB = "tab";
 
     private ListView list;
     private GridView grid;
     private TextView empty;
     private LinearLayout tabs;
+    private ProgressBar scanLine;
     private MiniPlayer mini;
     private Rows.Songs songsAdapter;
     private int tab;
-    private boolean loaded;
+    /** which tab and order the lists show now, to keep the scroll place when only the data changed */
+    private int shownTab = -1, shownSort = -1;
+    private final Handler handler = new Handler();
+
+    // Android's media database changed while we are on screen (files copied, card inserted)
+    private final ContentObserver mediaObserver = new ContentObserver(handler) {
+        @Override public void onChange(boolean selfChange) {
+            // the scanner reports file by file: wait for it to settle
+            handler.removeCallbacks(refresh);
+            handler.postDelayed(refresh, 3000);
+        }
+    };
+
+    private final Runnable refresh = new Runnable() {
+        @Override public void run() { Library.refresh(LibraryActivity.this, false); }
+    };
 
     @Override
     protected void onCreate(Bundle b) {
@@ -37,13 +62,49 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
         grid = (GridView) findViewById(R.id.grid);
         empty = (TextView) findViewById(R.id.empty);
         tabs = (LinearLayout) findViewById(R.id.tabs);
+        scanLine = (ProgressBar) findViewById(R.id.scan_progress);
         mini = new MiniPlayer(this);
         findViewById(R.id.open_more).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(LibraryActivity.this, MoreActivity.class)); }
         });
+        LinearLayout actions = (LinearLayout) findViewById(R.id.header_actions);
+        headerButton(actions, R.drawable.lib_search, R.string.lib_search, new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(LibraryActivity.this, SearchActivity.class)); }
+        });
+        headerButton(actions, R.drawable.lib_sort, R.string.lib_sort, new View.OnClickListener() {
+            @Override public void onClick(View v) { chooseSort(); }
+        });
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) {
+                if (songsAdapter == null || list.getAdapter() != songsAdapter) return false;
+                SongMenu.show(LibraryActivity.this, songsAdapter.getItem(pos), new Runnable() {
+                    @Override public void run() { songsAdapter.notifyDataSetChanged(); }
+                });
+                return true;
+            }
+        });
         tab = getPreferences(MODE_PRIVATE).getInt(PREF_TAB, 0);
         buildTabs();
-        load();
+        if (Library.isLoaded()) {
+            show();
+        } else {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    Library.load(getApplicationContext());
+                    runOnUiThread(new Runnable() { @Override public void run() { show(); } });
+                }
+            }, "library").start();
+        }
+    }
+
+    private void headerButton(LinearLayout parent, int icon, int label, View.OnClickListener click) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(icon);
+        b.setBackgroundResource(R.drawable.round_btn);
+        b.setContentDescription(getString(label));
+        b.setOnClickListener(click);
+        int px = Math.round(48 * getResources().getDisplayMetrics().density);
+        parent.addView(b, new LinearLayout.LayoutParams(px, px));
     }
 
     private void buildTabs() {
@@ -89,59 +150,85 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
         show();
     }
 
-    /** Reads the media database off the main thread, then shows the chosen tab. */
-    private void load() {
-        new Thread(new Runnable() {
-            @Override public void run() {
-                Library.load(getApplicationContext());
-                runOnUiThread(new Runnable() {
-                    @Override public void run() { loaded = true; show(); }
-                });
-            }
-        }, "library").start();
+    private int sort() { return Prefs.get(this).getInt("library.sort." + tab, 0); }
+
+    private void chooseSort() {
+        new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
+                .setTitle(R.string.lib_sort_by)
+                .setSingleChoiceItems(SORTS[tab], sort(), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        Prefs.get(LibraryActivity.this).edit().putInt("library.sort." + tab, which).apply();
+                        d.dismiss();
+                        show();
+                    }
+                })
+                .setNegativeButton(R.string.lib_cancel, null)
+                .show()
+                .setCanceledOnTouchOutside(true);
     }
 
     private void show() {
-        if (!loaded) return;
-        List<Track> songs = Library.songs();
-        if (songs.isEmpty()) {
+        if (!Library.isLoaded()) return;
+        List<Track> all = Library.songs();
+        if (all.isEmpty()) {
             empty.setText(R.string.empty);
             empty.setVisibility(View.VISIBLE);
             list.setVisibility(View.GONE);
             grid.setVisibility(View.GONE);
+            shownTab = -1;
             return;
         }
         empty.setVisibility(View.GONE);
         boolean albums = tab == 1;
+        AbsListView view = albums ? grid : list;
         grid.setVisibility(albums ? View.VISIBLE : View.GONE);
         list.setVisibility(albums ? View.GONE : View.VISIBLE);
+        int sort = sort();
+        // same tab and order, new data (tags arrived): stay where the user was
+        boolean same = shownTab == tab && shownSort == sort;
+        int first = same ? view.getFirstVisiblePosition() : 0;
+        View top = same ? view.getChildAt(0) : null;
+        int offset = top != null ? top.getTop() - view.getPaddingTop() : 0;
+        shownTab = tab;
+        shownSort = sort;
+
         songsAdapter = null;
         if (tab == 0) {
+            final List<Track> songs = Library.sortedSongs(sort);
             songsAdapter = new Rows.Songs(this, songs);
+            songsAdapter.sections(sort == Library.SONG_TITLE ? Rows.BY_TITLE : sort == Library.SONG_ARTIST
+                    ? Rows.BY_ARTIST : sort == Library.SONG_ALBUM ? Rows.BY_ALBUM : Rows.BY_NONE);
             markPlaying();
             list.setAdapter(songsAdapter);
             list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
                 @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                     PlaybackService s = PlaybackService.get();
-                    if (s != null) s.play(Library.songs(), pos);
+                    if (s != null) s.play(songs, pos);
                 }
             });
         } else if (albums) {
-            final List<Library.Group> g = Library.albums();
-            grid.setAdapter(new Rows.Groups(this, g, R.layout.cell_album, 0));
+            List<Library.Group> g = Library.albums(this, sort);
+            Rows.Groups a = new Rows.Groups(this, g, R.layout.cell_album, 0);
+            a.sections(sort == Library.ALBUM_NAME ? Rows.BY_TITLE : sort == Library.ALBUM_ARTIST ? Rows.BY_ARTIST : Rows.BY_NONE);
+            grid.setAdapter(a);
             grid.setOnItemClickListener(open(g));
         } else {
-            final List<Library.Group> g = tab == 2 ? Library.artists() : Library.folders();
-            list.setAdapter(new Rows.Groups(this, g, R.layout.row_item, tab == 3 ? R.drawable.a_files : 0));
+            List<Library.Group> g = tab == 2 ? Library.artists(this, sort) : Library.folders(this, sort);
+            Rows.Groups a = new Rows.Groups(this, g, R.layout.row_item, tab == 3 ? R.drawable.a_files : 0);
+            a.sections(sort == Library.GROUP_NAME ? Rows.BY_TITLE : Rows.BY_NONE);
+            list.setAdapter(a);
             list.setOnItemClickListener(open(g));
+        }
+        if (first > 0 || offset != 0) {
+            if (albums) grid.setSelection(first);
+            else list.setSelectionFromTop(first, offset);
         }
     }
 
     private AdapterView.OnItemClickListener open(final List<Library.Group> groups) {
         return new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
-                GroupActivity.shown = groups.get(pos);
-                startActivity(new Intent(LibraryActivity.this, GroupActivity.class));
+                GroupActivity.open(LibraryActivity.this, groups.get(pos));
             }
         };
     }
@@ -161,11 +248,44 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
     public void onPlayerChanged() { markPlaying(); }
 
     @Override
+    public void onLibraryChanged() { show(); }
+
+    @Override
+    public void onScanProgress(int done, int total) {
+        scanLine.setVisibility(total > 0 ? View.VISIBLE : View.GONE);
+        if (total > 0) {
+            scanLine.setMax(total);
+            scanLine.setProgress(done);
+            scanLine.setContentDescription(getString(R.string.lib_reading_tags, done, total));
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Library.addListener(this);
+        getContentResolver().registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, mediaObserver);
+        onScanProgress(Library.scanDone(), Library.scanTotal());
+        // back on screen: catch up with whatever changed meanwhile (cheap if nothing did)
+        Library.refresh(this, false);
+    }
+
+    @Override
+    protected void onStop() {
+        getContentResolver().unregisterContentObserver(mediaObserver);
+        handler.removeCallbacks(refresh);
+        Library.removeListener(this);
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         mini.resume();
         PlaybackService.addListener(this);
         markPlaying();
+        // hearts may have changed on another screen
+        if (songsAdapter != null) songsAdapter.notifyDataSetChanged();
     }
 
     @Override

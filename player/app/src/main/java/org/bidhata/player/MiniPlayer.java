@@ -63,7 +63,7 @@ final class MiniPlayer implements PlaybackService.Listener {
             shownTrack = t.id;
             title.setText(t.title);
             sub.setText(t.subtitle());
-            Art.into(a, cover, t.albumId, 128, R.drawable.a_music);
+            Art.into(a, cover, t, 128, R.drawable.a_music);
         }
         toggle.setImageResource(s.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
         toggle.setContentDescription(a.getString(s.isPlaying() ? R.string.pause : R.string.play));

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- top of secondary screens: back arrow (the Q5 may have no Back key) and the serif title -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingLeft="4dp"
+    android:paddingRight="16dp"
+    android:paddingTop="4dp">
+    <ImageButton
+        android:id="@+id/back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/round_btn"
+        android:src="@drawable/ic_back"
+        android:contentDescription="@string/lib_back" />
+    <TextView
+        android:id="@+id/bar_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginLeft="4dp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/text"
+        android:textSize="24sp"
+        android:fontFamily="serif" />
+</LinearLayout>

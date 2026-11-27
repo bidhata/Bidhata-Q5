@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_singles">Singles</string>
+    <string name="lib_singles_sub">Songs without an album</string>
+    <string name="lib_unknown_artist">Unknown artist</string>
+    <string name="lib_various_artists">Various artists</string>
+    <string name="lib_sd_card">SD card</string>
+    <string name="lib_internal">Internal storage</string>
+
+    <string name="lib_back">Back</string>
+    <string name="lib_search">Search</string>
+    <string name="lib_search_hint">Songs, albums, artists</string>
+    <string name="lib_search_clear">Clear search</string>
+    <string name="lib_search_nothing">Nothing matches “%1$s”.</string>
+    <string name="lib_search_start">Type part of a title, an album or an artist.\nBengali and Hindi work too.</string>
+    <string name="lib_songs">Songs</string>
+    <string name="lib_albums">Albums</string>
+    <string name="lib_artists">Artists</string>
+
+    <string name="lib_sort">Sort</string>
+    <string name="lib_sort_by">Sort by</string>
+    <string-array name="lib_sort_songs">
+        <item>Title</item>
+        <item>Artist</item>
+        <item>Album</item>
+        <item>Date added (newest first)</item>
+        <item>Length (shortest first)</item>
+    </string-array>
+    <string-array name="lib_sort_albums">
+        <item>Name</item>
+        <item>Artist</item>
+        <item>Year (newest first)</item>
+    </string-array>
+    <string-array name="lib_sort_groups">
+        <item>Name</item>
+        <item>Number of songs</item>
+    </string-array>
+    <string name="lib_reading_tags">Reading tags %1$d of %2$d</string>
+
+    <string name="lib_favourite">Favourite</string>
+    <string name="lib_unfavourite">Remove from favourites</string>
+    <string name="lib_rate">%1$d of 5 stars</string>
+    <string name="lib_open_album">Open album</string>
+    <string name="lib_open_artist">Open artist</string>
+    <string name="lib_open_folder">Open folder</string>
+    <string name="lib_details_plays">Played %1$d times</string>
+    <string name="lib_details_played_once">Played once</string>
+
+    <string name="lib_collections">Collections</string>
+    <string name="lib_favourites">Favourites</string>
+    <string name="lib_recently_played">Recently played</string>
+    <string name="lib_most_played">Most played</string>
+    <string name="lib_recently_added">Recently added</string>
+    <string name="lib_collection_empty">Nothing here yet</string>
+    <string name="lib_favourites_empty">Long-press a song and tap the heart to keep it here.</string>
+
+    <string name="lib_duplicates">Duplicate songs</string>
+    <string name="lib_dupes_none">No duplicates found.</string>
+    <string name="lib_dupes_working">Looking for duplicates…</string>
+    <string name="lib_dupes_group">%1$d copies</string>
+    <string name="lib_dupes_intro">Same title and artist, or the same file name and length. Nothing is deleted unless you ask.</string>
+    <string name="lib_delete_file">Delete file…</string>
+    <string name="lib_delete_confirm_title">Delete this file?</string>
+    <string name="lib_delete_confirm">%1$s\n\nThe file is removed from the player for good.</string>
+    <string name="lib_delete">Delete</string>
+    <string name="lib_deleted">Deleted</string>
+    <string name="lib_delete_failed">Could not delete the file (the SD card may be read-only).</string>
+    <string name="lib_cancel">Cancel</string>
+
+    <string name="lib_scan_title">Music library</string>
+    <string name="lib_scan_summary">%1$d songs · %2$d albums · %3$d artists</string>
+    <string name="lib_scan_idle">All tags read.</string>
+    <string name="lib_rescan">Rescan</string>
+    <string name="lib_rescan_note">Checks for new, changed and removed music now. The library also does this by itself when Android notices new files.</string>
+    <string name="lib_deep_scan">Deep scan a folder…</string>
+    <string name="lib_deep_scan_note">Opens every file under a folder to find music Android missed. Slow; use it once for a folder that seems incomplete.</string>
+    <string name="lib_deep_scan_here">Scan this folder</string>
+    <string name="lib_deep_scan_up">Up one level</string>
+    <string name="lib_deep_scanning">Scanning %1$s… this can take a few minutes.</string>
+    <string name="lib_deep_found">Found %1$d new songs.</string>
+    <string name="lib_deep_failed">The scan did not finish.</string>
+    <string name="lib_storage">Storage</string>
+</resources>
