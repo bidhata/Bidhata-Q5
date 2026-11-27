@@ -64,7 +64,9 @@ public class GroupActivity extends Activity implements PlaybackService.Listener 
         list.setAdapter(adapter);
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
-                play(group.tracks, pos - 1); // the header is row 0
+                // the header is row 0; a song tap follows the "tapping a song plays" setting
+                PlaybackService s = PlaybackService.get();
+                if (s != null) s.playTapped(group.tracks, pos - 1);
             }
         });
         list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {

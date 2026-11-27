@@ -76,10 +76,25 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
         });
         list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) {
-                if (songsAdapter == null || list.getAdapter() != songsAdapter) return false;
+                if (songsAdapter == null || list.getAdapter() != songsAdapter) {
+                    // artists and folders: the queue menu for the whole group
+                    Object o = list.getAdapter() != null ? list.getAdapter().getItem(pos) : null;
+                    if (!(o instanceof Library.Group)) return false;
+                    Library.Group g = (Library.Group) o;
+                    QueueMenu.show(LibraryActivity.this, g.tracks, g.name);
+                    return true;
+                }
                 SongMenu.show(LibraryActivity.this, songsAdapter.getItem(pos), new Runnable() {
                     @Override public void run() { songsAdapter.notifyDataSetChanged(); }
                 });
+                return true;
+            }
+        });
+        grid.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) {
+                Object o = grid.getAdapter() != null ? grid.getAdapter().getItem(pos) : null;
+                if (!(o instanceof Library.Group)) return false;
+                QueueMenu.show(LibraryActivity.this, ((Library.Group) o).tracks, ((Library.Group) o).name);
                 return true;
             }
         });
@@ -203,7 +218,7 @@ public class LibraryActivity extends Activity implements PlaybackService.Listene
             list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
                 @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                     PlaybackService s = PlaybackService.get();
-                    if (s != null) s.play(songs, pos);
+                    if (s != null) s.playTapped(songs, pos);
                 }
             });
         } else if (albums) {

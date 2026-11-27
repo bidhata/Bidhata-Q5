@@ -73,6 +73,17 @@ final class SongMenu {
         });
 
         LinearLayout actions = (LinearLayout) v.findViewById(R.id.actions);
+        // queue actions first: they are what a long-press is most often for
+        final java.util.List<Track> one = java.util.Collections.singletonList(t);
+        run(a, actions, a.getString(R.string.queue_play_next), d, new Runnable() {
+            @Override public void run() { PlaybackService s = PlaybackService.get(); if (s != null) s.playNext(one); }
+        });
+        run(a, actions, a.getString(R.string.queue_add_to_queue), d, new Runnable() {
+            @Override public void run() { PlaybackService s = PlaybackService.get(); if (s != null) s.addToQueue(one); }
+        });
+        run(a, actions, a.getString(R.string.queue_add_to_playlist), d, new Runnable() {
+            @Override public void run() { QueueMenu.addToPlaylist(a, one); }
+        });
         if (t.albumId > 0) {
             Library.Group g = new Library.Group(t.album, t.albumArtist.isEmpty() ? t.artist : t.albumArtist);
             g.tracks.addAll(Library.coverTracks(t.albumId));
@@ -99,6 +110,15 @@ final class SongMenu {
                 d.dismiss();
                 GroupActivity.open(a, g);
             }
+        });
+        parent.addView(row);
+    }
+
+    private static void run(final Activity a, LinearLayout parent, String label, final AlertDialog d, final Runnable r) {
+        TextView row = (TextView) LayoutInflater.from(a).inflate(R.layout.library_action_row, parent, false);
+        row.setText(label);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); r.run(); }
         });
         parent.addView(row);
     }

@@ -92,7 +92,9 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
         click(R.id.prev, new Runnable() { @Override public void run() { svc().previous(); } });
         click(R.id.shuffle, new Runnable() { @Override public void run() { svc().toggleShuffle(); } });
         click(R.id.repeat, new Runnable() { @Override public void run() { svc().cycleRepeat(); } });
-        click(R.id.queue, new Runnable() { @Override public void run() { showQueue(); } });
+        click(R.id.queue, new Runnable() {
+            @Override public void run() { startActivity(new android.content.Intent(NowPlayingActivity.this, QueueActivity.class)); }
+        });
         click(R.id.lyrics_btn, new Runnable() { @Override public void run() { showLyrics(!lyricsShown); } });
         click(R.id.art_frame, new Runnable() { @Override public void run() { showLyrics(true); } });
         click(R.id.viz_btn, new Runnable() { @Override public void run() { toggleVisualizer(); } });
@@ -527,35 +529,6 @@ public class NowPlayingActivity extends Activity implements PlaybackService.List
             if (s.isPlaying() && resumed) tick.postDelayed(this, follow ? 250 : 500);
         }
     };
-
-    private void showQueue() {
-        final PlaybackService s = svc();
-        ListView list = new ListView(this);
-        list.setDivider(null);
-        Rows.Songs adapter = new Rows.Songs(this, s.queue());
-        Track cur = s.current();
-        adapter.playingId = cur != null ? cur.id : -1;
-        list.setAdapter(adapter);
-        list.setSelection(Math.max(0, s.index() - 2));
-        // a fixed height and a Close button: the Q5 may have no Back key, so the way out must be
-        // on screen (and tapping above/below the box closes it too)
-        list.setLayoutParams(new android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                (int) (getResources().getDisplayMetrics().heightPixels * 0.55f)));
-        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-        box.addView(list);
-        final AlertDialog d = new AlertDialog.Builder(this, R.style.Theme_Player_Dialog)
-                .setTitle(R.string.up_next).setView(box)
-                .setNegativeButton(R.string.close, null).create();
-        d.setCanceledOnTouchOutside(true);
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
-                s.jumpTo(pos);
-                d.dismiss();
-            }
-        });
-        d.show();
-    }
 
     static String time(long ms) {
         long sec = Math.max(0, ms / 1000);

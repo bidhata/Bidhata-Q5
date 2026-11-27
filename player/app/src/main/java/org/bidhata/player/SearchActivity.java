@@ -78,7 +78,7 @@ public class SearchActivity extends Activity implements PlaybackService.Listener
                 if (o instanceof Track) {
                     PlaybackService s = PlaybackService.get();
                     List<Track> songs = adapter.songs;
-                    if (s != null) s.play(songs, songs.indexOf(o));
+                    if (s != null) s.playTapped(songs, songs.indexOf(o));
                 } else if (o instanceof Library.Group) {
                     GroupActivity.open(SearchActivity.this, (Library.Group) o);
                 }
