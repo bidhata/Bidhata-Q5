@@ -52,7 +52,7 @@ public class ReplayGainScanService extends Service {
     /** EXTRA_KIND value for the whole library; otherwise a ToolsPickActivity kind */
     static final int ALL = 0;
     private static final double REFERENCE_LUFS = -18;
-    private static final int NOTE_ID = 0x5267;
+    private static final int NOTE_ID = 0x5267, DONE_ID = 0x5268;
     private static final int MIN_BATTERY = 20;
 
     /** One line of the summary. */
@@ -116,7 +116,7 @@ public class ReplayGainScanService extends Service {
             currentName = "";
             results.clear();
             nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            nm.cancel(NOTE_ID);
+            nm.cancel(DONE_ID);
             startForeground(NOTE_ID, note(getString(R.string.tools_rg_preparing), 0, 0, true));
             final int kind = i.getIntExtra(EXTRA_KIND, ALL);
             final String key = i.getStringExtra(EXTRA_KEY);
@@ -202,6 +202,15 @@ public class ReplayGainScanService extends Service {
     private void scanAlbum(List<Track> album, boolean rescan, List<Object[]> deferred) {
         Track first = album.get(0);
         boolean realAlbum = !first.album.isEmpty() && !first.album.equals(new File(first.folder()).getName());
+        if (!realAlbum && album.size() > 1) {
+            // untagged songs of a folder are no album: each is measured and written on its own,
+            // so a cancel keeps what is done and a new file doesn't re-scan its neighbours
+            for (Track t : album) {
+                if (stopping()) return;
+                scanAlbum(Collections.singletonList(t), rescan, deferred);
+            }
+            return;
+        }
 
         if (!rescan) {
             boolean tagged = true;
@@ -310,7 +319,8 @@ public class ReplayGainScanService extends Service {
         for (Result r : results()) { if (r.state == 0) ok++; else if (r.state == 1) skipped++; else failed++; }
         String text = getString(R.string.tools_rg_summary, ok, skipped, failed);
         if (stopReason != null) text = stopReason + " · " + text;
-        nm.notify(NOTE_ID, note(text, 0, 0, false));
+        // its own id: stopForeground's removal of the progress one may land after this
+        nm.notify(DONE_ID, note(text, 0, 0, false));
     }
 
     private Notification note(String text, int value, int max, boolean ongoing) {

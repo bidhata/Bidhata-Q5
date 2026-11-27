@@ -32,12 +32,28 @@ final class Tools {
         if (tracks == null || tracks.isEmpty()) return;
         String[] paths = new String[tracks.size()];
         for (int i = 0; i < paths.length; i++) paths[i] = tracks.get(i).path;
-        a.startActivity(new Intent(a, TagEditorActivity.class).putExtra(TagEditorActivity.EXTRA_PATHS, paths));
+        Intent i = new Intent(a, TagEditorActivity.class);
+        if (paths.length <= 300) {
+            i.putExtra(TagEditorActivity.EXTRA_PATHS, paths);
+        } else {
+            // a big folder would overflow the intent: hand the list over in a file
+            java.io.File f = new java.io.File(a.getCacheDir(), "tag_paths.txt");
+            try {
+                java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(f), "UTF-8");
+                try { w.write(android.text.TextUtils.join("\n", paths)); } finally { w.close(); }
+            } catch (java.io.IOException e) {
+                return;
+            }
+            i.putExtra(TagEditorActivity.EXTRA_PATHS_FILE, f.getPath());
+        }
+        a.startActivity(i);
     }
 
     /** Opens the cover screen for the song's album (pick an image file or search online). */
     static void coverArt(Activity a, Track t) {
-        a.startActivity(new Intent(a, CoverSearchActivity.class).putExtra(CoverSearchActivity.EXTRA_PATH, t.path));
+        a.startActivity(new Intent(a, CoverSearchActivity.class).putExtra(CoverSearchActivity.EXTRA_PATH, t.path)
+                .putExtra(CoverSearchActivity.EXTRA_TRACK, new String[] { t.title, t.artist, t.album })
+                .putExtra(CoverSearchActivity.EXTRA_ALBUM_ID, t.albumId));
     }
 
     /** Opens the ReplayGain scanner screen. */

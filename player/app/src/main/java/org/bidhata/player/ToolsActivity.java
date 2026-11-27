@@ -23,9 +23,12 @@ public class ToolsActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(0, 0, 0, Math.round(16 * getResources().getDisplayMetrics().density));
         sv.addView(col);
-        View head = LayoutInflater.from(this).inflate(R.layout.tools_header, col, false);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        View head = LayoutInflater.from(this).inflate(R.layout.tools_header, root, false);
         ((TextView) head.findViewById(R.id.page_title)).setText(R.string.tools);
-        col.addView(head);
+        root.addView(head);
+        root.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         Tools.back(this, head);
 
         row(col, R.drawable.tools_ic_tag, R.string.tools_tag_editor, R.string.tools_tag_editor_sub,
@@ -38,7 +41,7 @@ public class ToolsActivity extends Activity {
                 new Intent(this, ReplayGainScanActivity.class));
         scrobbleSub = row(col, R.drawable.tools_ic_scrobble, R.string.tools_scrobbling, R.string.tools_scrobbling_sub,
                 new Intent(this, ScrobbleSettingsActivity.class));
-        setContentView(sv);
+        setContentView(root);
     }
 
     @Override

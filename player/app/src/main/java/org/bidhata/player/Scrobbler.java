@@ -44,6 +44,7 @@ final class Scrobbler {
     // ---- called by PlayEvents (main thread) ----
 
     static void onTrackStarted(Context c, Track t) {
+        if (t == null) return;
         startedPath = t.path;
         startedAt = System.currentTimeMillis();
         final Context app = c.getApplicationContext();
@@ -61,6 +62,7 @@ final class Scrobbler {
     }
 
     static void onTrackFinished(Context c, Track t, long playedMs) {
+        if (t == null) return;
         final Context app = c.getApplicationContext();
         final boolean lfm = lastFm(app), lb = listenBrainz(app);
         if (!lfm && !lb) return;

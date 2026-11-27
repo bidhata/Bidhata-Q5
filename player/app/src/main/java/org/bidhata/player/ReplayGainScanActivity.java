@@ -45,10 +45,16 @@ public class ReplayGainScanActivity extends Activity implements ReplayGainScanSe
         View head = LayoutInflater.from(this).inflate(R.layout.tools_rg, list, false);
         list.addHeaderView(head, null, false);
         list.setAdapter(adapter);
-        setContentView(list);
-        Tools.back(this, head);
+        android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        View top = LayoutInflater.from(this).inflate(R.layout.tools_header, root, false);
+        root.addView(top);
+        root.addView(list, new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
+        Tools.back(this, top);
 
-        ((TextView) head.findViewById(R.id.page_title)).setText(R.string.tools_rg_scan);
+        ((TextView) top.findViewById(R.id.page_title)).setText(R.string.tools_rg_scan);
         rescan = (CheckBox) head.findViewById(R.id.rescan);
         start = (TextView) head.findViewById(R.id.start);
         cancel = (TextView) head.findViewById(R.id.cancel);

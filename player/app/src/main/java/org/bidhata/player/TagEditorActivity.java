@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class TagEditorActivity extends Activity {
 
-    static final String EXTRA_PATHS = "paths";
+    static final String EXTRA_PATHS = "paths", EXTRA_PATHS_FILE = "paths_file";
 
     /** the editable keys, exactly as Engine.readTags names them */
     private static final String[] KEYS = { "title", "artist", "album", "album_artist", "genre", "year", "track_number", "disc_number" };
@@ -60,6 +60,13 @@ public class TagEditorActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         paths = getIntent().getStringArrayExtra(EXTRA_PATHS);
+        String list = getIntent().getStringExtra(EXTRA_PATHS_FILE);
+        if (paths == null && list != null) {
+            try {
+                String all = new String(ToolsHttp.readAll(new java.io.FileInputStream(list), 16 * 1024 * 1024), "UTF-8");
+                paths = all.isEmpty() ? null : all.split("\n");
+            } catch (java.io.IOException ignored) { }
+        }
         if (paths == null || paths.length == 0) { finish(); return; }
         multi = paths.length > 1;
         setContentView(R.layout.tools_tag_editor);
@@ -274,6 +281,7 @@ public class TagEditorActivity extends Activity {
             @Override public void run() {
                 final List<String> failed = new ArrayList<>();
                 final List<String> done = new ArrayList<>();
+                final List<String> tried = new ArrayList<>();
                 for (String path : p) {
                     JSONObject f;
                     try {
@@ -287,6 +295,7 @@ public class TagEditorActivity extends Activity {
                     } catch (JSONException e) {
                         continue;
                     }
+                    tried.add(path);
                     String err = write(path, f);
                     if (err == null) {
                         done.add(path);
@@ -295,7 +304,7 @@ public class TagEditorActivity extends Activity {
                         failed.add(new File(path).getName() + ": " + err);
                     }
                 }
-                rescan(app, done);
+                rescan(app, tried);
                 main.post(new Runnable() {
                     @Override public void run() { if (!isFinishing()) saved(done.size(), failed); }
                 });

@@ -37,7 +37,7 @@ import java.io.OutputStream;
  */
 public class CoverSearchActivity extends Activity {
 
-    static final String EXTRA_PATH = "path";
+    static final String EXTRA_PATH = "path", EXTRA_TRACK = "track", EXTRA_ALBUM_ID = "album_id";
     static final String PREF_ONLINE = "tools.cover.online", PREF_WIFI = "tools.cover.wifi_only";
     private static final int PICK_IMAGE = 1;
 
@@ -58,8 +58,12 @@ public class CoverSearchActivity extends Activity {
         super.onCreate(b);
         String path = getIntent().getStringExtra(EXTRA_PATH);
         if (path == null) { finish(); return; }
+        // the song as the caller knew it: the library may be empty if Android restarted us
+        String[] tag = getIntent().getStringArrayExtra(EXTRA_TRACK);
         track = Tools.track(path);
-        if (track == null) track = new Track(-1, path, null, "", "", -1, 0);
+        if (track == null) track = tag != null && tag.length == 3
+                ? new Track(-1, path, tag[0], tag[1], tag[2], getIntent().getLongExtra(EXTRA_ALBUM_ID, -1), 0)
+                : new Track(-1, path, null, "", "", -1, 0);
         dest = CoverStore.downloaded(this, CoverStore.albumKey(track));
         setContentView(R.layout.tools_cover);
         Tools.back(this);
