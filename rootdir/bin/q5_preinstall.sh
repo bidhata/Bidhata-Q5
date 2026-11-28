@@ -83,6 +83,24 @@ if pm path $FD >/dev/null 2>&1 && [ -d /data/data/$FD ] && ! grep -qxF "fdroid:v
     echo "fdroid:v1" >> "$MARK"
 fi
 
+# VLC, once: videos in landscape. Its default is "Automatic (sensor)", and the Q5 has no
+# accelerometer, so videos would stay portrait. screen_orientation 101 = "Landscape"
+# (VLC values: 99 sensor, 102 portrait, 101 landscape, 103 landscape reverse, 98 last locked).
+VL=org.videolan.vlc
+VPD=/data/data/$VL/shared_prefs
+VPF=$VPD/${VL}_preferences.xml
+if pm path $VL >/dev/null 2>&1 && [ -d /data/data/$VL ] && ! grep -qxF "vlc:v1" "$MARK"; then
+    am force-stop $VL
+    own=$(stat -c %u:%g /data/data/$VL)
+    mkdir -p $VPD
+    [ -f $VPF ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > $VPF
+    sed -i '/name="screen_orientation"/d' $VPF
+    sed -i 's#</map>#    <string name="screen_orientation">101</string>\
+</map>#' $VPF
+    chown -R $own $VPD; chmod 771 $VPD; chmod 660 $VPF
+    echo "vlc:v1" >> "$MARK"
+fi
+
 # Services with nothing to do on a Wi-Fi music player, once: telephony debug dumps and the
 # local backup transport (backup is off). Both stay bound in the background otherwise.
 if ! grep -qxF "svc:v1" "$MARK"; then
