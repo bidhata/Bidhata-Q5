@@ -1,7 +1,7 @@
 # Apps installed on first boot (copied to /system/preinstall, installed by q5_preinstall.sh).
 # One line per app: file name, sha256, download URL(s). tools/fetch-apps.sh checks every hash.
 # To add or update an app: drop the APK in, run `sha256sum`, add a line, done.
-helium314.keyboard_4201.apk              69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86  fdroid
+rkr.simplekeyboard.inputmethod_137.apk   4379adc009c34a7fafac92ece1c3a3b42e54c05fa2d146f20f4d869f72b076ab  fdroid
 me.zhanghai.android.files_40.apk         2fe900bf43d725b655008d438f5ca46d0da0f301e3784403b5b96c3fc2df6e8a  fdroid
 net.gsantner.markor_164.apk              c29412e02d03e4f0511746a1bcef48c6b73fc1f70c1024fbf04903b0b3f4c485  fdroid
 org.coolreader_32582.apk                 2ad12ae295ffd5d6fe2d34e46fce226f671fed3dc10bc65fa5a0df337ac9305f  https://github.com/buggins/coolreader/releases/download/cr3.2.58/cr3.2.58-armeabi-v7a-release.apk

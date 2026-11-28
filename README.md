@@ -63,7 +63,7 @@ throwaway gadget into a DAP I actually reach for.
 **Everything a player needs, nothing it doesn't**
 
 - **Apps**: Cool Reader (page-curl animation, Bengali and other Indic scripts rendered
-  properly), VLC, Material Files, Markor, F-Droid, Calculator++, alarm clock, HeliBoard keyboard.
+  properly), VLC, Material Files, Markor, F-Droid, Calculator++, alarm clock, Simple Keyboard (light and small, dark with key borders).
 - **microSD and USB drives** show up in apps and on your PC, and **file transfer is on as
   soon as you plug in**: no "USB for charging" tap first.
 - **Wi-Fi Share**: browse and copy music to and from the player from any browser on your network.
@@ -302,7 +302,7 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
 **The apps that make it a complete player**
 - **VLC** (VideoLAN), **Cool Reader** (Vadim Lopatin and contributors),
   **KOReader** (the KOReader community, for PDFs),
-  **HeliBoard** (Helium314 and contributors), **Material Files** (Hai Zhang),
+  **Simple Keyboard** (rkkr and contributors), **Material Files** (Hai Zhang),
   **Markor** (Gregor Santner), **F-Droid**, and **Calculator++** (Sergey Solovyev).
 
 And the people who tear these cheap players apart and write it up. You know who you are.
