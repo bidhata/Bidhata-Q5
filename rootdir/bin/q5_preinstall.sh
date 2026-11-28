@@ -42,31 +42,48 @@ for apk in /system/preinstall/*.apk; do
     fi
 done
 
-# HeliBoard as the keyboard (once): dark rounded theme, hide-keyboard key first in its toolbar,
-# swipe down on the toolbar to hide. The stock keyboard stays installed as a fallback.
+# HeliBoard as the keyboard. Android learns about a freshly installed keyboard a moment after
+# "pm install" returns: wait for it before enabling, or the system refuses ("Unknown id").
 KB=helium314.keyboard
 if pm path $KB >/dev/null 2>&1 && ! grep -qxF "ime:$KB" "$MARK"; then
-    ime enable $KB/.latin.LatinIME >/dev/null && ime set $KB/.latin.LatinIME >/dev/null
-    ime disable com.android.inputmethod.latin/.LatinIME >/dev/null
-    PD=/data/data/$KB/shared_prefs
-    if [ -d /data/data/$KB ] && [ ! -f $PD/${KB}_preferences.xml ]; then
-        own=$(stat -c %u:%g /data/data/$KB)
-        mkdir -p $PD
-        cat > $PD/${KB}_preferences.xml <<'X'
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <boolean name="theme_auto_day_night" value="false" />
-    <string name="theme_colors">dark</string>
-    <string name="theme_colors_night">dark</string>
-    <string name="theme_style">Rounded</string>
-    <boolean name="theme_key_borders" value="true" />
-    <boolean name="toolbar_swipe_down_to_hide" value="true" />
-    <string name="toolbar_keys">HIDE_KEYBOARD;true,CLIPBOARD;true,UNDO;true,SELECT_ALL;true,NUMPAD;true,ONE_HANDED;true,SETTINGS;true</string>
-</map>
-X
-        chown -R $own $PD; chmod 771 $PD; chmod 660 $PD/${KB}_preferences.xml
-    fi
-    echo "ime:$KB" >> "$MARK"
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+        ime list -a -s 2>/dev/null | grep -q "^$KB/" && break
+        sleep 2
+    done
+    ime enable $KB/.latin.LatinIME >/dev/null && ime set $KB/.latin.LatinIME >/dev/null &&
+        echo "ime:$KB" >> "$MARK"
+fi
+
+# HeliBoard's look for a 2.8" screen, once: dark rounded keys, 88 % height and no bottom padding
+# (more page stays visible), hide-keyboard key first in the toolbar, swipe down on the toolbar to
+# hide (and the hide key pinned to the suggestion bar: one tap), no key clicks. Merged into its settings file, which it may already have made itself
+# (it does the moment it becomes the keyboard); our keys are replaced, the rest is left alone.
+# Toolbar lists are "KEY:true|KEY:false" (HeliBoard 4201; an unknown KEY crashes it).
+PD=/data/data/$KB/shared_prefs
+PF=$PD/${KB}_preferences.xml
+if pm path $KB >/dev/null 2>&1 && [ -d /data/data/$KB ] && ! grep -qxF "kb:v5" "$MARK"; then
+    am force-stop $KB
+    own=$(stat -c %u:%g /data/data/$KB)
+    mkdir -p $PD
+    [ -f $PF ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > $PF
+    for k in theme_auto_day_night theme_colors theme_colors_night theme_style theme_key_borders \
+             toolbar_swipe_down_to_hide toolbar_keys pinned_toolbar_keys keyboard_height_scale bottom_padding_scale sound_on; do
+        sed -i "/name=\"$k\"/d" $PF
+    done
+    sed -i 's#</map>#    <boolean name="theme_auto_day_night" value="false" />\
+    <string name="theme_colors">dark</string>\
+    <string name="theme_colors_night">dark</string>\
+    <string name="theme_style">Rounded</string>\
+    <boolean name="theme_key_borders" value="true" />\
+    <boolean name="toolbar_swipe_down_to_hide" value="true" />\
+    <string name="toolbar_keys">HIDE_KEYBOARD:true|UNDO:true|REDO:true|SELECT_ALL:true|COPY:true|PASTE:true|LEFT:true|RIGHT:true|SETTINGS:true</string>\
+    <string name="pinned_toolbar_keys">HIDE_KEYBOARD:true</string>\
+    <float name="keyboard_height_scale" value="0.88" />\
+    <float name="bottom_padding_scale" value="0.0" />\
+    <boolean name="sound_on" value="false" />\
+</map>#' $PF
+    chown -R $own $PD; chmod 771 $PD; chmod 660 $PF
+    echo "kb:v5" >> "$MARK"
 fi
 
 # Cool Reader, once: KOReader-like paper look (plain warm page, dark serif ink, roomy margins),
