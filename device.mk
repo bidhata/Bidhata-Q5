@@ -221,6 +221,11 @@ PRODUCT_PACKAGES += \
     BidhataVoice \
     FMRadio
 
+# System-wide EQ: the player's EQ / AutoEQ / bass boost on the output mix, for every app.
+# The launcher attaches it and holds the curve (effects/bidhataeq, configs/audio/audio_effects.conf)
+PRODUCT_PACKAGES += \
+    libbidhataeq
+
 
 # Finer music volume: 60 steps instead of 15, the way DAPs do it (sensitive IEMs need the low
 # end). The hearing-safety warning index scales with it (10 of 15 -> 40 of 60, overlay).

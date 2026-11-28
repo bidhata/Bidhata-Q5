@@ -6,6 +6,12 @@
 
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="23" />
 
+    <!-- Bidhata Player sends its EQ curve for the system-wide equalizer; only apps signed like us -->
+    <permission android:name="org.bidhata.launcher.permission.SYSTEM_EQ"
+        android:protectionLevel="signature" />
+    <!-- an effect on the output mix (session 0) needs this -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
     <!-- needed to see what HiBy (or any player) is playing and to send play/pause/skip -->
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
 
@@ -150,6 +156,13 @@
             android:label="@string/modules_title" />
         <receiver android:name=".PowerSchedule" android:exported="false" />
         <receiver android:name=".SleepTimer" android:exported="false" />
+        <receiver android:name=".SystemEq$Receiver"
+            android:exported="true"
+            android:permission="org.bidhata.launcher.permission.SYSTEM_EQ">
+            <intent-filter>
+                <action android:name="org.bidhata.player.action.EQ_CHANGED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".SoundActivity"
             android:screenOrientation="portrait"

@@ -1,0 +1,26 @@
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+index 58df3bd..9351462 100644
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -2032,13 +2032,20 @@ static const effect_uuid_t SL_IID_VOLUME_ = { 0x09e8ede0, 0xddde, 0x11db, 0xb4f6
+ const effect_uuid_t * const SL_IID_VOLUME = &SL_IID_VOLUME_;
+ #endif //OPENSL_ES_H_
+ 
++// Bidhata EQ (device/timmkoo/q5/effects/bidhataeq), type 59c87e39-04f4-4e26-9a84-9f6f2ff5f378:
++// the system-wide EQ the listener set for every app. An app enabling an effect of its own (an
++// equalizer, a visualizer) must not switch it off for everything, as AOSP does with global effects.
++static const effect_uuid_t kBidhataEqType =
++        { 0x59c87e39, 0x04f4, 0x4e26, 0x9a84, { 0x9f, 0x6f, 0x2f, 0xf5, 0xf3, 0x78 } };
++
+ bool AudioFlinger::EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
+ {
+     // auxiliary effects and visualizer are never suspended on output mix
+     if ((mSessionId == AUDIO_SESSION_OUTPUT_MIX) &&
+         (((desc.flags & EFFECT_FLAG_TYPE_MASK) == EFFECT_FLAG_TYPE_AUXILIARY) ||
+          (memcmp(&desc.type, SL_IID_VISUALIZATION, sizeof(effect_uuid_t)) == 0) ||
+-         (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0))) {
++         (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0) ||
++         (memcmp(&desc.type, &kBidhataEqType, sizeof(effect_uuid_t)) == 0))) {
+         return false;
+     }
+     return true;

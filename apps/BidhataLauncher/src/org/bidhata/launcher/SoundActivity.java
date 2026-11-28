@@ -28,8 +28,8 @@ import java.util.List;
 
 /**
  * Sound: the system side of audio — maximum volume per output, headphone profiles, sleep timer,
- * Bluetooth codec. The equalizer, AutoEQ and bass boost live in Bidhata Player (its own engine
- * plays the music), one tap away from here.
+ * Bluetooth codec. The equalizer, AutoEQ and bass boost are set in Bidhata Player, one tap away
+ * from here, and apply to every app (SystemEq).
  */
 public class SoundActivity extends Activity {
 
