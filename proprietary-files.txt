@@ -80,3 +80,22 @@ etc/throttle.sh
 sprout:lib/libbt-vendor.so
 sprout:lib/libbluetooth_mtk.so
 sprout:lib/libbluetooth_mtk_pure.so
+
+# Hardware video decoding (MediaTek OMX: H.264 up to 1080p, MPEG-4, H.263). libvcodecdrv dlopens the
+# *_sa.ca7 codec parts; libMtkOmxVdec pulls in the JPEG/thumbnail helpers.
+lib/libMtkOmxCore.so
+lib/libMtkOmxVdec.so
+lib/libstagefrighthw.so
+lib/libvcodecdrv.so
+lib/libvcodec_utility.so
+lib/libvcodec_oal.so
+lib/libmhalImageCodec.so
+lib/libmmprofile.so
+lib/libJpgDecPipe.so
+lib/libGdmaScalerPipe.so
+lib/libSwJpgCodec.so
+lib/libmtkjpeg.so
+lib/libmp4enc_sa.ca7.so
+lib/libvc1dec_sa.ca7.so
+lib/libvp8dec_sa.ca7.so
+etc/mtk_omx_core.cfg

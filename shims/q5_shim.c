@@ -102,3 +102,22 @@ size_t __fwrite_chk(const void *buf, size_t size, size_t count, FILE *stream, si
     }
     return fwrite(buf, size, count, stream);
 }
+
+/* MediaTek's 5.0 video decoder (libMtkOmxVdec) asks AwesomePlayer for the playback clock for
+ * its A/V-sync tweaks. AwesomePlayer is gone in 6.0 (NuPlayer); report "not available" without
+ * touching the arguments, which works whether the call is static or a member call. */
+EXPORT int AwesomePlayer_mtk_omx_get_current_time(void *a, void *b)
+    __asm__("_ZN7android13AwesomePlayer24mtk_omx_get_current_timeEPx");
+int AwesomePlayer_mtk_omx_get_current_time(void *a, void *b) { (void)a; (void)b; return -1; }
+
+/* Same int -> uint32_t usage change as lock() above, for lockYCbCr() (libmtk_mmutils). */
+typedef int (*gbm_lock_ycbcr_fn)(void *self, const void *handle, unsigned usage, const void *rect, void *ycbcr);
+EXPORT int GraphicBufferMapper_lockYCbCr_int(void *self, const void *handle, int usage, const void *rect, void *ycbcr)
+    __asm__("_ZN7android19GraphicBufferMapper9lockYCbCrEPK13native_handleiRKNS_4RectEP13android_ycbcr");
+int GraphicBufferMapper_lockYCbCr_int(void *self, const void *handle, int usage, const void *rect, void *ycbcr)
+{
+    static gbm_lock_ycbcr_fn real;
+    if (!real)
+        real = (gbm_lock_ycbcr_fn)dlsym(RTLD_DEFAULT, "_ZN7android19GraphicBufferMapper9lockYCbCrEPK13native_handlejRKNS_4RectEP13android_ycbcr");
+    return real ? real(self, handle, (unsigned)usage, rect, ycbcr) : -1;
+}

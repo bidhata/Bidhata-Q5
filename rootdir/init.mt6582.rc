@@ -5,6 +5,9 @@ import /init.mt6582.usb.rc
 on early-init
     mount debugfs /sys/kernel/debug /sys/kernel/debug
     setprop ro.mtk.hardware mt6582
+    # no locked-memory limit (inherited by every service): the video decoder and gralloc pin
+    # their buffers with mlock for the M4U; at the default 64 KB hardware decoding fails
+    setrlimit 8 -1 -1
 
 on init
     mkdir /protect_f 0771 system system
@@ -345,7 +348,9 @@ on post-fs-data
     # device apc settings
 
     # device info /proc interface
-    chmod 0440 /dev/devmap
+    # 0444: the video decoder (mediaserver) reads the chip's eFuse here; without it it limits
+    # itself to 720p
+    chmod 0444 /dev/devmap
     chown root system /dev/devmap
 
     # BT relayer mode used VCOM
