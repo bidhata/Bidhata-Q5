@@ -237,3 +237,7 @@ PRODUCT_PACKAGES += \
 # Finer music volume: 60 steps instead of 15, the way DAPs do it (sensitive IEMs need the low
 # end). The hearing-safety warning index scales with it (10 of 15 -> 40 of 60, overlay).
 PRODUCT_PROPERTY_OVERRIDES += ro.config.media_vol_steps=60
+
+# FM radio: MediaTek HAL "indirect" mode. FMRadio records the FM tuner input and plays it back,
+# so FM works on the speaker and the recorder captures it (direct mode = headphones only).
+PRODUCT_PROPERTY_OVERRIDES += af.fm.force_direct_mode_type=2

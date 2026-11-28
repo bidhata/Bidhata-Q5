@@ -1,19 +1,67 @@
-# MediaTek HAL: FM plays through the HAL direct connection (AudioSetFmDigitalEnable); the
-# software path (AudioRecord RADIO_TUNER -> AudioTrack) only gave silence on the Q5.
+# MediaTek HAL: enable the FM I2S input (AudioSetFmDigitalEnable) before the software path, and
+# open "FM Recording" in the file manager instead of Google Play Music.
+diff --git a/src/com/android/fmradio/FmMainActivity.java b/src/com/android/fmradio/FmMainActivity.java
+index 82db51b..8aa17d3 100644
+--- a/src/com/android/fmradio/FmMainActivity.java
++++ b/src/com/android/fmradio/FmMainActivity.java
+@@ -816,29 +816,20 @@ public class FmMainActivity extends Activity implements FmFavoriteEditDialog.Edi
+                 break;
+ 
+             case R.id.fm_record_list:
+-                Intent playMusicIntent = new Intent(Intent.ACTION_VIEW);
+-                int playlistId = FmRecorder.getPlaylistId(mContext);
+-                Bundle extras = new Bundle();
+-                extras.putInt("playlist", playlistId);
++                // Open the "FM Recording" folder in the file manager (the original asked Google
++                // Play Music for its playlist, which this ROM does not have).
++                java.io.File dir = new java.io.File(FmUtils.getDefaultStoragePath(),
++                        FmRecorder.FM_RECORD_FOLDER);
++                Intent folderIntent = new Intent(Intent.ACTION_VIEW);
++                folderIntent.setDataAndType(Uri.fromFile(dir), "inode/directory");
++                folderIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                 try {
+-                    playMusicIntent.putExtras(extras);
+-                    playMusicIntent.setClassName("com.google.android.music",
+-                            "com.google.android.music.ui.TrackContainerActivity");
+-                    playMusicIntent.setType("vnd.android.cursor.dir/playlist");
+-                    startActivity(playMusicIntent);
+-                } catch (IllegalArgumentException | ActivityNotFoundException e1) {
+-                    try {
+-                        playMusicIntent = new Intent(Intent.ACTION_VIEW);
+-                        playMusicIntent.putExtras(extras);
+-                        playMusicIntent.setType("vnd.android.cursor.dir/playlist");
+-                        startActivity(playMusicIntent);
+-                    } catch (ActivityNotFoundException e2) {
+-                        // No activity respond
+-                        Log.d(TAG,
+-                                "onOptionsItemSelected, No activity respond playlist view intent");
+-                    }
++                    startActivity(folderIntent);
++                } catch (ActivityNotFoundException e) {
++                    Toast.makeText(mContext, dir.getPath(), Toast.LENGTH_LONG).show();
+                 }
+                 break;
++
+             default:
+                 Log.e(TAG, "onOptionsItemSelected, invalid options menu item.");
+                 break;
 diff --git a/src/com/android/fmradio/FmService.java b/src/com/android/fmradio/FmService.java
-index f6e98c3..aa33bb0 100644
+index f6e98c3..cfeb771 100644
 --- a/src/com/android/fmradio/FmService.java
 +++ b/src/com/android/fmradio/FmService.java
-@@ -1687,14 +1687,20 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
+@@ -1687,14 +1687,25 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
                  return;
              }
  
--            startAudioTrack();
--            startPatchOrRender();
-+            // MediaTek HAL: the FM chip's I2S goes straight to the output (direct connection).
-+            // Recording it into an AudioTrack (software rendering) only gave silence here.
++            // MediaTek HAL: switch the FM chip's I2S input on first. Without it the FM tuner
++            // input (AudioRecord RADIO_TUNER) only delivers silence. With
++            // af.fm.force_direct_mode_type=2 the HAL never patches FM straight to the
++            // headphones, so the software path below plays it on headphones and speaker alike
++            // and the recorder hears it too.
 +            mAudioManager.setParameters("AudioSetFmDigitalEnable=1");
 +            mAudioManager.setParameters("SetFmVolume=" + FM_DIRECT_VOLUME);
+             startAudioTrack();
+             startPatchOrRender();
          } else {
 +            mAudioManager.setParameters("AudioSetFmDigitalEnable=0");
              releaseAudioPatch();
@@ -21,7 +69,7 @@ index f6e98c3..aa33bb0 100644
          }
      }
  
-+    // Level of the FM path inside the HAL; the volume keys still scale the output on top.
++    // Level of the FM path inside the HAL (only used in its direct mode).
 +    private static final String FM_DIRECT_VOLUME = "0.3";
 +
      private void startPatchOrRender() {

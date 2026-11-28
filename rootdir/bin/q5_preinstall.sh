@@ -105,6 +105,15 @@ if pm path $VL >/dev/null 2>&1 && [ -d /data/data/$VL ] && ! grep -qxF "vlc:v1" 
     echo "vlc:v1" >> "$MARK"
 fi
 
+# Material Files, once: storage access, so folders opened from other apps (FM Radio's saved
+# recordings) list straight away instead of showing a permission error first.
+MF=me.zhanghai.android.files
+if pm path $MF >/dev/null 2>&1 && ! grep -qxF "files:v1" "$MARK"; then
+    pm grant $MF android.permission.READ_EXTERNAL_STORAGE 2>/dev/null
+    pm grant $MF android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null &&
+        echo "files:v1" >> "$MARK"
+fi
+
 # Services with nothing to do on a Wi-Fi music player, once: telephony debug dumps and the
 # local backup transport (backup is off). Both stay bound in the background otherwise.
 if ! grep -qxF "svc:v1" "$MARK"; then
