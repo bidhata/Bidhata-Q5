@@ -409,9 +409,21 @@ final class Library {
         });
     }
 
+    /** Folders on internal storage that hold the player's own recordings, not music. */
+    private static final String[] RECORDING_DIRS = {"Recordings", "FM Recording"};
+
     private static Cursor queryMediaStore(Context c, String[] cols) {
+        // Android files recorder and FM recordings as music too: keep them out of the library
+        // (they stay playable from the Files app and the Recorder)
+        String base = android.os.Environment.getExternalStorageDirectory().getPath() + "/";
+        StringBuilder sel = new StringBuilder(MediaStore.Audio.Media.IS_MUSIC + " != 0");
+        String[] args = new String[RECORDING_DIRS.length];
+        for (int i = 0; i < RECORDING_DIRS.length; i++) {
+            sel.append(" AND ").append(MediaStore.Audio.Media.DATA).append(" NOT LIKE ?");
+            args[i] = base + RECORDING_DIRS[i] + "/%";
+        }
         return c.getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols,
-                MediaStore.Audio.Media.IS_MUSIC + " != 0", null, null);
+                sel.toString(), args, null);
     }
 
     /** A cheap fingerprint of Android's song list: changes when a song is added, removed or rewritten. */

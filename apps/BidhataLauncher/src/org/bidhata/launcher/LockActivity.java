@@ -171,9 +171,31 @@ public class LockActivity extends Activity {
             case MotionEvent.ACTION_DOWN:
                 downY = e.getRawY();
                 dragging = false;
+                shadeOpened = false;
                 break;
             case MotionEvent.ACTION_MOVE: {
                 float dy = downY - e.getRawY();
+                // swipe down from the top part: the notifications (the status bar is hidden here,
+                // so the usual pull from the edge only reveals it, and the panel would open
+                // underneath this window)
+                if (!dragging && !shadeOpened && downY < content.getHeight() / 3f
+                        && -dy > 48 * getResources().getDisplayMetrics().density) {
+                    shadeOpened = true;
+                    MotionEvent cancel = MotionEvent.obtain(e);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                    // the panel opens below this window, so step aside first: the lock goes, the
+                    // notifications come down over whatever was open (a PIN still applies)
+                    locked = false;
+                    finish();
+                    overridePendingTransition(0, android.R.anim.fade_out);
+                    getWindow().getDecorView().postDelayed(new Runnable() {
+                        @Override public void run() { openNotifications(); }
+                    }, 150);
+                    return true;
+                }
+                if (shadeOpened) return true;
                 if (!dragging && dy > 24 * getResources().getDisplayMetrics().density) {
                     dragging = true;
                     // the buttons under the finger should not fire once this is a swipe
@@ -192,6 +214,7 @@ public class LockActivity extends Activity {
             }
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (shadeOpened) return true;
                 if (dragging) {
                     dragging = false;
                     float dy = downY - e.getRawY();
@@ -203,6 +226,17 @@ public class LockActivity extends Activity {
                 break;
         }
         return super.dispatchTouchEvent(e);
+    }
+
+    private boolean shadeOpened;
+
+    private void openNotifications() {
+        try {
+            Object sb = getSystemService("statusbar");
+            Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(sb);
+        } catch (Exception ex) {
+            android.util.Log.w("BidhataLock", "could not open notifications", ex);
+        }
     }
 
     /** Two small hops of the unlock arrow after waking; then it stays still (no idle animation). */

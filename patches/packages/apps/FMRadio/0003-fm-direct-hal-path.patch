@@ -1,5 +1,5 @@
-# MediaTek HAL: enable the FM I2S input (AudioSetFmDigitalEnable) before the software path, and
-# open "FM Recording" in the file manager instead of Google Play Music.
+# MediaTek HAL: enable the FM I2S input (AudioSetFmDigitalEnable) before the software path, open
+# "FM Recording" in the file manager instead of Google Play Music, record screen falls back to the tuned station.
 diff --git a/src/com/android/fmradio/FmMainActivity.java b/src/com/android/fmradio/FmMainActivity.java
 index 82db51b..8aa17d3 100644
 --- a/src/com/android/fmradio/FmMainActivity.java
@@ -45,6 +45,21 @@ index 82db51b..8aa17d3 100644
              default:
                  Log.e(TAG, "onOptionsItemSelected, invalid options menu item.");
                  break;
+diff --git a/src/com/android/fmradio/FmRecordActivity.java b/src/com/android/fmradio/FmRecordActivity.java
+index 7461724..3e1b9d6 100644
+--- a/src/com/android/fmradio/FmRecordActivity.java
++++ b/src/com/android/fmradio/FmRecordActivity.java
+@@ -113,8 +113,9 @@ public class FmRecordActivity extends Activity implements
+             mRecordingStarted = savedInstanceState.getBoolean("recording_started", false);
+         } else {
+             Intent intent = getIntent();
++            // started without the station (e.g. from a notification): the tuned one, not 100.0
+             mCurrentStation = intent.getIntExtra(FmStation.CURRENT_STATION,
+-                    FmUtils.DEFAULT_STATION);
++                    FmStation.getCurrentStation(this));
+             mRecordState = intent.getIntExtra("last_record_state", FmRecorder.STATE_INVALID);
+             mRecordingStarted = intent.getBooleanExtra("recording_started", false);
+         }
 diff --git a/src/com/android/fmradio/FmService.java b/src/com/android/fmradio/FmService.java
 index f6e98c3..cfeb771 100644
 --- a/src/com/android/fmradio/FmService.java
