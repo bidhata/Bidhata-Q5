@@ -4,6 +4,12 @@
 PRODUCT_COPY_FILES += \
     device/timmkoo/q5/configs/audio/audio_effects.conf:system/etc/audio_effects.conf
 
+# The vendor audio_policy.conf (from the 5.0 base) names the FM input AUDIO_DEVICE_IN_FM, which
+# Android 6 does not know: no FM tuner input, so FM Radio could not record or route the radio.
+# Same file with AUDIO_DEVICE_IN_FM_TUNER; listed first so it beats the vendor copy.
+PRODUCT_COPY_FILES += \
+    device/timmkoo/q5/configs/audio/audio_policy.conf:system/etc/audio_policy.conf
+
 # Speaker was 11 dB below the amp's limit with the stock default volume table. Same blob with the
 # normal-mode speaker byte raised 128 -> 160 (3 dB below the limit). Headphones/BT untouched.
 PRODUCT_COPY_FILES += \
