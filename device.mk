@@ -1,11 +1,12 @@
 # Bidhata-Q5 device makefile
 LOCAL_PATH := device/timmkoo/q5
 
-# Dalvik heap: the phone-hdpi-512 profile, but 64m per app instead of 48m (HiBy with large covers)
+# Dalvik heap: 96m per app, as Android's own 1 GB phone profile (phone-xhdpi-1024). 64m was too
+# little for F-Droid importing its full app index (OutOfMemoryError). It is only a ceiling.
 PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.heapstartsize=5m \
-    dalvik.vm.heapgrowthlimit=64m \
-    dalvik.vm.heapsize=128m \
+    dalvik.vm.heapgrowthlimit=96m \
+    dalvik.vm.heapsize=192m \
     dalvik.vm.heaptargetutilization=0.75 \
     dalvik.vm.heapminfree=512k \
     dalvik.vm.heapmaxfree=2m
