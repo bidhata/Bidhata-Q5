@@ -134,7 +134,7 @@ final class SoundSettings {
 
     /** spec: what the EQ screen holds right now (while dragging), else the saved EQ */
     static void applyEq(Context c, SoundEq.Spec spec) {
-        if (spec == null) spec = SoundEq.load(c).spec();
+        if (spec == null) spec = withBass(c, SoundEq.load(c).spec());
         check("eq", Engine.setEqualizer(spec.enabled, spec.preamp, spec.types, spec.freqs, spec.gains, spec.qs));
     }
 
@@ -242,8 +242,42 @@ final class SoundSettings {
     /** The EQ as the screen holds it (main thread). Only the newest one reaches the engine. */
     static void pushEq(Context c, SoundEq eq) {
         if (!engineUp()) return;
-        EQ_SPEC.set(eq.spec());
+        EQ_SPEC.set(withBass(c, eq.spec()));
         push(c, EQ);
+    }
+
+    // ---- bass boost: a low shelf on top of whatever EQ is active ----
+
+    static final String BASS_DB = "sound.bass.db";
+    static final String BASS_FREQ = "sound.bass.freq";   // index into BASS_FREQS
+    static final float[] BASS_FREQS = { 60f, 80f, 100f, 150f };
+    static final float BASS_MAX = 12f;
+
+    /**
+     * Adds the bass shelf to the EQ curve. The preamp drops by exactly what the shelf adds to the
+     * curve's highest point, so heavy bass never clips (turn the volume up instead).
+     */
+    static SoundEq.Spec withBass(Context c, SoundEq.Spec s) {
+        SharedPreferences p = Prefs.get(c);
+        float db = Math.max(0f, Math.min(BASS_MAX, f(p, BASS_DB, 0f)));
+        if (db < 0.25f) return s;
+        int fi = Math.max(0, Math.min(BASS_FREQS.length - 1, p.getInt(BASS_FREQ, 0)));
+        java.util.ArrayList<SoundBand> eq = new java.util.ArrayList<>();
+        if (s.enabled) {
+            for (int i = 0; i < s.types.length; i++) eq.add(new SoundBand(s.types[i], s.freqs[i], s.gains[i], s.qs[i]));
+        }
+        java.util.ArrayList<SoundBand> all = new java.util.ArrayList<>(eq);
+        all.add(new SoundBand(SoundBand.LOW_SHELF, BASS_FREQS[fi], db, 0.707f));
+        float extra = Math.max(0f, SoundEq.peakDb(all) - SoundEq.peakDb(eq));
+        float pre = (s.enabled ? s.preamp : 0f) - extra;
+        int n = all.size();
+        int[] t = new int[n];
+        float[] fr = new float[n], g = new float[n], q = new float[n];
+        for (int i = 0; i < n; i++) {
+            SoundBand b = all.get(i);
+            t[i] = b.type; fr[i] = b.freq; g[i] = b.gain; q[i] = b.q;
+        }
+        return new SoundEq.Spec(true, pre, t, fr, g, q);
     }
 
     /** Everything back to neutral (user presets are kept). Main thread. */

@@ -164,4 +164,13 @@
     <string name="sound_preset_rock">Rock</string>
     <string name="sound_preset_electronic">Electronic</string>
     <string name="sound_preset_speech">Podcast &amp; speech</string>
+    <string name="sound_bass">Bass boost</string>
+    <string name="sound_bass_off">Off</string>
+    <string name="sound_bass_freq">Bass from</string>
+    <string-array name="sound_bass_freqs">
+        <item>60 Hz · deep sub-bass</item>
+        <item>80 Hz · deep and warm</item>
+        <item>100 Hz · full</item>
+        <item>150 Hz · punchy</item>
+    </string-array>
 </resources>

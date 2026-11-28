@@ -59,6 +59,19 @@ public class SoundActivity extends Activity {
         autoEqRow = new SoundUi.Row(card, getString(R.string.sound_autoeq), getString(R.string.sound_autoeq_sub));
         autoEqRow.view.setOnClickListener(v -> startActivity(new Intent(this, SoundAutoEqActivity.class)));
 
+        // bass boost: on top of the EQ (or alone), headroom handled in SoundSettings.withBass
+        final SoundUi.Slider[] bass = new SoundUi.Slider[1];
+        bass[0] = new SoundUi.Slider(card, getString(R.string.sound_bass), SoundUi.Scale.linear(0f, SoundSettings.BASS_MAX, 1f),
+                SoundSettings.f(Prefs.get(this), SoundSettings.BASS_DB, 0f),
+                v -> v < 0.5f ? getString(R.string.sound_bass_off) : SoundUi.db(v), (v, done) -> {
+                    if (done) SoundSettings.commit(this, SoundSettings.BASS_DB, v);
+                    else SoundSettings.setLive(SoundSettings.BASS_DB, v);
+                    SoundSettings.pushEq(this, SoundEq.get(this));
+                });
+        SoundUi.add(card, bass[0].view);
+        SoundUi.choice(card, R.string.sound_bass_freq, R.array.sound_bass_freqs, 0, SoundSettings.BASS_FREQ,
+                w -> SoundSettings.pushEq(this, SoundEq.get(this)));
+
         // crossfeed
         SoundUi.header(col, R.string.sound_sec_space);
         card = SoundUi.card(col);
