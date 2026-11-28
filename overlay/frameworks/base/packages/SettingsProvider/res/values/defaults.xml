@@ -3,9 +3,13 @@
 <resources>
     <!-- no GPS driver on this unit: keep location off -->
     <string name="def_location_providers_allowed" translatable="false"></string>
-    <!-- Wi-Fi stays up with the screen off (no stop/start churn); it just scans rarely -->
-    <integer name="def_wifi_sleep_policy">2</integer>
+    <!-- Wi-Fi sleeps when the screen is off (0 = default policy); saves battery during local playback -->
+    <integer name="def_wifi_sleep_policy">0</integer>
+    <!-- readers and video hold the screen on through the launcher's KeepAwake module -->
+    <integer name="def_screen_off_timeout">30000</integer>
     <integer name="def_screen_brightness">140</integer>
+    <!-- no vibration on touch -->
+    <bool name="def_haptic_feedback">false</bool>
     <!-- no "open networks nearby" notification (it costs extra scans) -->
     <bool name="def_networks_available_notification_on">false</bool>
 </resources>

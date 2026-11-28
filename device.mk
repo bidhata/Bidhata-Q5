@@ -118,6 +118,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/bin/q5_preinstall.sh:system/bin/q5_preinstall.sh \
     $(LOCAL_PATH)/rootdir/bin/q5_autoeq.sh:system/bin/q5_autoeq.sh \
+    $(LOCAL_PATH)/rootdir/bin/q5_sleepcpu.sh:system/bin/q5_sleepcpu.sh \
     $(LOCAL_PATH)/prebuilt/media/bidhata_boot_base.zip:system/media/bidhata_boot_base.zip \
     $(LOCAL_PATH)/prebuilt/preinstall/rkr.simplekeyboard.inputmethod_137.apk:system/preinstall/rkr.simplekeyboard.inputmethod_137.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/me.zhanghai.android.files_40.apk:system/preinstall/me.zhanghai.android.files_40.apk \

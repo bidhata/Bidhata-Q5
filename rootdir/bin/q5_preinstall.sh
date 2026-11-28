@@ -27,6 +27,10 @@ fi
 # units that only got a live update.
 dumpsys deviceidle enable >/dev/null 2>&1
 
+# Screen-off CPU cap (598 MHz, one core while the display is off), see q5_sleepcpu.sh. Started
+# here rather than as its own init service so a /system-only update brings it along.
+setsid /system/bin/sh /system/bin/q5_sleepcpu.sh </dev/null >/dev/null 2>&1 &
+
 MARK=/data/system/q5_preinstall.list
 touch "$MARK"
 
@@ -60,6 +64,31 @@ if pm path $KB >/dev/null 2>&1 && [ -d /data/data/$KB ] && ! grep -qxF "sk:v1" "
 </map>#' $PF
     chown -R $own $PD; chmod 771 $PD; chmod 660 $PF
     echo "sk:v1" >> "$MARK"
+fi
+
+# F-Droid, once: no background repo updates (it only refreshes when opened and pulled down).
+# updateIntervalSeekBarPosition 0 = "never" (its UPDATE_INTERVAL_DISABLED); its default is 3 (daily).
+FD=org.fdroid.fdroid
+FPD=/data/data/$FD/shared_prefs
+FPF=$FPD/${FD}_preferences.xml
+if pm path $FD >/dev/null 2>&1 && [ -d /data/data/$FD ] && ! grep -qxF "fdroid:v1" "$MARK"; then
+    am force-stop $FD
+    own=$(stat -c %u:%g /data/data/$FD)
+    mkdir -p $FPD
+    [ -f $FPF ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > $FPF
+    sed -i '/name="updateIntervalSeekBarPosition"/d' $FPF
+    sed -i 's#</map>#    <int name="updateIntervalSeekBarPosition" value="0" />\
+</map>#' $FPF
+    chown -R $own $FPD; chmod 771 $FPD; chmod 660 $FPF
+    echo "fdroid:v1" >> "$MARK"
+fi
+
+# Services with nothing to do on a Wi-Fi music player, once: telephony debug dumps and the
+# local backup transport (backup is off). Both stay bound in the background otherwise.
+if ! grep -qxF "svc:v1" "$MARK"; then
+    pm disable com.android.phone/.TelephonyDebugService >/dev/null 2>&1
+    pm disable android/com.android.internal.backup.LocalTransportService >/dev/null 2>&1
+    echo "svc:v1" >> "$MARK"
 fi
 
 # Voice packs are speech data, not media: keep the media scanner (and the library) out of them.
