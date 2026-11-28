@@ -1,0 +1,29 @@
+# MediaTek HAL: FM plays through the HAL direct connection (AudioSetFmDigitalEnable); the
+# software path (AudioRecord RADIO_TUNER -> AudioTrack) only gave silence on the Q5.
+diff --git a/src/com/android/fmradio/FmService.java b/src/com/android/fmradio/FmService.java
+index f6e98c3..aa33bb0 100644
+--- a/src/com/android/fmradio/FmService.java
++++ b/src/com/android/fmradio/FmService.java
+@@ -1687,14 +1687,20 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
+                 return;
+             }
+ 
+-            startAudioTrack();
+-            startPatchOrRender();
++            // MediaTek HAL: the FM chip's I2S goes straight to the output (direct connection).
++            // Recording it into an AudioTrack (software rendering) only gave silence here.
++            mAudioManager.setParameters("AudioSetFmDigitalEnable=1");
++            mAudioManager.setParameters("SetFmVolume=" + FM_DIRECT_VOLUME);
+         } else {
++            mAudioManager.setParameters("AudioSetFmDigitalEnable=0");
+             releaseAudioPatch();
+             stopRender();
+         }
+     }
+ 
++    // Level of the FM path inside the HAL; the volume keys still scale the output on top.
++    private static final String FM_DIRECT_VOLUME = "0.3";
++
+     private void startPatchOrRender() {
+         ArrayList<AudioPatch> patches = new ArrayList<AudioPatch>();
+         mAudioManager.listAudioPatches(patches);

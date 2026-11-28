@@ -27,6 +27,10 @@ fi
 # units that only got a live update.
 dumpsys deviceidle enable >/dev/null 2>&1
 
+# FM radio: the audio HAL (mediaserver, group audio) opens /dev/fm to set up the FM I2S path.
+# ueventd in the new boot image does this; kept here for units that only got a /system update.
+chown system:audio /dev/fm 2>/dev/null
+
 # Screen-off CPU cap (598 MHz, one core while the display is off), see q5_sleepcpu.sh. Started
 # here rather than as its own init service so a /system-only update brings it along.
 setsid /system/bin/sh /system/bin/q5_sleepcpu.sh </dev/null >/dev/null 2>&1 &
