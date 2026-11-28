@@ -164,10 +164,12 @@ More → Power & updates → **Background features** has a switch for each of th
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screens/01_home.png" width="200"><br>Home | <img src="docs/screens/02_home_playing.png" width="200"><br>Home, playing | <img src="docs/screens/03_lock_idle.png" width="200"><br>Lockscreen |
-| <img src="docs/screens/04_lock_playing.png" width="200"><br>Lockscreen, playing | <img src="docs/screens/05_hiby.png" width="200"><br>HiBy Music (until 0.4.8) | <img src="docs/screens/06_more.png" width="200"><br>More |
-| <img src="docs/screens/07_sound.png" width="200"><br>Sound | <img src="docs/screens/08_autoeq.png" width="200"><br>AutoEQ search | <img src="docs/screens/09_power.png" width="200"><br>Scheduled power |
-| <img src="docs/screens/10_reader.png" width="200"><br>Cool Reader | <img src="docs/screens/11_recorder.png" width="200"><br>Recorder | <img src="docs/screens/12_fm.png" width="200"><br>FM Radio |
-| <img src="docs/screens/13_settings.png" width="200"><br>Settings | <img src="docs/screens/14_about.png" width="200"><br>About | <img src="docs/screens/bootanimation.gif" width="200"><br>Boot |
+| <img src="docs/screens/04_lock_playing.png" width="200"><br>Lockscreen, playing | <img src="docs/screens/05_now_playing.png" width="200"><br>Bidhata Player | <img src="docs/screens/18_library.png" width="200"><br>Library |
+| <img src="docs/screens/08_player_sound.png" width="200"><br>EQ, AutoEQ, bass boost | <img src="docs/screens/07_sound.png" width="200"><br>Sound | <img src="docs/screens/06_more.png" width="200"><br>More |
+| <img src="docs/screens/12_fm.png" width="200"><br>FM Radio | <img src="docs/screens/17_video.png" width="200"><br>VLC, hardware decoding | <img src="docs/screens/10_reader.png" width="200"><br>Cool Reader (Bengali) |
+| <img src="docs/screens/16_voice.png" width="200"><br>Bidhata Voice (TTS) | <img src="docs/screens/11_recorder.png" width="200"><br>Recorder | <img src="docs/screens/15_battery.png" width="200"><br>Battery and charger |
+| <img src="docs/screens/09_power.png" width="200"><br>Scheduled power | <img src="docs/screens/13_settings.png" width="200"><br>Settings | <img src="docs/screens/14_about.png" width="200"><br>About |
+| <img src="docs/screens/bootanimation.gif" width="200"><br>Boot | | |
 
 ---
 

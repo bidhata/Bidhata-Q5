@@ -195,8 +195,8 @@ public class BatteryActivity extends Activity {
                 : h == BatteryManager.BATTERY_HEALTH_OVERHEAT ? getString(R.string.batt_hot)
                 : h == BatteryManager.BATTERY_HEALTH_COLD ? getString(R.string.batt_cold)
                 : getString(R.string.batt_unknown);
-        // this player's healthd passes no voltage (0): leave it out rather than show "0.00 V"
-        Rows.setSub(health, volt > 0 ? getString(R.string.batt_health_sub, hs, temp, volt)
+        // this player's healthd passes no real voltage (0 or a few mV): leave it out rather than show "0.00 V"
+        Rows.setSub(health, volt > 2.5f ? getString(R.string.batt_health_sub, hs, temp, volt)
                 : getString(R.string.batt_health_sub_nov, hs, temp));
         showSaver();
     }
