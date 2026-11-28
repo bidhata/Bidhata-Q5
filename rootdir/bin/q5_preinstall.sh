@@ -62,6 +62,22 @@ if pm path $KB >/dev/null 2>&1 && [ -d /data/data/$KB ] && ! grep -qxF "sk:v1" "
     echo "sk:v1" >> "$MARK"
 fi
 
+# Voice packs are speech data, not media: keep the media scanner (and the library) out of them.
+V=/data/media/0/Bidhata/Voices
+if [ -d $V ] && [ ! -f $V/.nomedia ]; then
+    touch $V/.nomedia && chown media_rw:media_rw $V/.nomedia
+    am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Bidhata/Voices/.nomedia >/dev/null 2>&1
+fi
+
+# Animations at half length, once (Developer options can change them back): screens feel quicker
+# on this GPU.
+if ! grep -qxF "anim:v1" "$MARK"; then
+    settings put global window_animation_scale 0.5
+    settings put global transition_animation_scale 0.5
+    settings put global animator_duration_scale 0.5
+    echo "anim:v1" >> "$MARK"
+fi
+
 # Simple Keyboard as the keyboard (0.8 MB, ~7 MB in memory; HeliBoard was ~18 MB). Android learns
 # about a freshly installed keyboard a moment after "pm install" returns: wait for it before
 # enabling, or the system refuses ("Unknown id").

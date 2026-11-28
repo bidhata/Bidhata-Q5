@@ -20,6 +20,8 @@ OUT=${2:?usage: make-voices.sh <downloads dir> <output dir>}
 DL=$(cd "$DL" && pwd)
 mkdir -p "$OUT/Voices"
 OUT=$(cd "$OUT" && pwd)/Voices
+# speech data, not media: the player's media scanner and music library stay out of it
+: > "$OUT/.nomedia"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 

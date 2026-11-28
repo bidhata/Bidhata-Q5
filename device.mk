@@ -11,6 +11,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.heapminfree=512k \
     dalvik.vm.heapmaxfree=2m
 
+# A userdebug build makes system apps log every disk access on the main thread to DropBox
+# (/data/system/dropbox): useful while developing, background writes for a player in use
+PRODUCT_PROPERTY_OVERRIDES += \
+    persist.sys.strictmode.disable=true
+
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 PRODUCT_AAPT_CONFIG := normal hdpi
