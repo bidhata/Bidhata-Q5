@@ -322,6 +322,15 @@ public class LockActivity extends Activity {
         @Override public void run() {
             updateProgress();
             route.setText(HomeActivity.outputName(LockActivity.this));
+            int mv = ChargerGuard.warningMv;
+            TextView w = (TextView) findViewById(R.id.lock_charger_warn);
+            if (mv > 0) {
+                w.setText(getString(R.string.charger_warn_title) + "\n"
+                        + getString(R.string.charger_warn_text, mv / 1000f));
+                w.setVisibility(View.VISIBLE);
+            } else {
+                w.setVisibility(View.GONE);
+            }
             handler.postDelayed(this, 1000);
         }
     };

@@ -27,6 +27,9 @@ fi
 # units that only got a live update.
 dumpsys deviceidle enable >/dev/null 2>&1
 
+# Charging current limit (Battery page; default from the build), see q5_chargecap.sh
+/system/bin/sh /system/bin/q5_chargecap.sh
+
 # FM radio: the audio HAL (mediaserver, group audio) opens /dev/fm to set up the FM I2S path.
 # ueventd in the new boot image does this; kept here for units that only got a /system update.
 chown system:audio /dev/fm 2>/dev/null

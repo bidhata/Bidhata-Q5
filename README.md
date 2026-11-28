@@ -193,13 +193,20 @@ More → Power & updates → **Background features** has a switch for each of th
 | Bluetooth LDAC / AAC / SBC XQ / SBC | ✅ |
 | AutoEQ, EQ, bass boost (set in Bidhata Player, for every app) | ✅ |
 | Wi-Fi, Wi-Fi Share | ✅ |
-| FM radio | ✅ opens and tunes with wired earphones plugged in |
+| FM radio (headphones, speaker, recording) | ✅ needs wired earphones as the antenna |
 | Recorder | ✅ |
-| Charging (also when switched off) | ✅ |
+| Charging (also when switched off) | ✅ 1 A limit by default; warns about a bad charger |
+| Hardware video decoding (H.264 up to 1080p, MPEG-4, H.263) | ✅ HEVC/H.265 is software only: the chip has no decoder for it |
 | Scheduled power on/off | ✅ |
 | microSD, USB drives (OTG), file transfer to a PC | ✅ |
 | USB DAC (OTG) | should work, test welcome |
 | SELinux | permissive for now |
+
+**Charging:** use a plain 5 V USB charger (1–2 A) or a PC port. The Q5 cannot use fast
+charging, so a fast charger gives it nothing extra. A proper fast charger stays at 5 V for a
+device that doesn't ask for more, but cheap or faulty ones may not, and a too-high voltage can
+damage the player. Bidhata warns you (screen on, notification) if a charger delivers more than
+5.8 V; unplug it straight away. It cannot block the voltage itself.
 
 Found something that doesn't? Open an issue with what you did and what happened.
 

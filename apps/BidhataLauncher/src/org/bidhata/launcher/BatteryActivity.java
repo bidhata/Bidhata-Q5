@@ -20,7 +20,8 @@ import android.widget.TextView;
 public class BatteryActivity extends Activity {
 
     private TextView big, state;
-    private View left, health;
+    private View left, health, charger, capRow;
+    private final android.os.Handler ui = new android.os.Handler();
     private Switch saver;
     private boolean bound, plugged;
 
@@ -60,6 +61,18 @@ public class BatteryActivity extends Activity {
         col.addView(left);
         health = Rows.row(this, getString(R.string.batt_health), null, null);
         col.addView(health);
+        charger = Rows.row(this, getString(R.string.charger_row), null, null);
+        col.addView(charger);
+        capRow = Rows.row(this, getString(R.string.charger_cap), null, new View.OnClickListener() {
+            @Override public void onClick(View v) { pickCap(); }
+        });
+        col.addView(capRow);
+        TextView capNote = new TextView(this);
+        capNote.setText(R.string.charger_cap_note);
+        capNote.setTextColor(getColor(R.color.text_dim));
+        capNote.setTextSize(12);
+        capNote.setPadding(Rows.dp(this, 4), Rows.dp(this, 6), 0, Rows.dp(this, 8));
+        col.addView(capNote);
 
         saver = Rows.toggle(this, getString(R.string.batt_saver));
         saver.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -104,6 +117,51 @@ public class BatteryActivity extends Activity {
         Intent sticky = registerReceiver(changes, f);
         bound = true;
         if (sticky != null) show(sticky);
+        showCap(ChargerGuard.cap());
+        ui.post(live);
+    }
+
+    /** Charger voltage and current, refreshed while the page is open. */
+    private final Runnable live = new Runnable() {
+        @Override public void run() {
+            if (!plugged) {
+                Rows.setSub(charger, getString(R.string.charger_none));
+            } else {
+                int mv = ChargerGuard.readInt(ChargerGuard.VCHG);
+                int ma = ChargerGuard.readInt(ChargerGuard.ICHG);
+                String v = mv > 0 ? getString(R.string.charger_volt, mv / 1000f) : "?";
+                String sub = ma >= 0 ? getString(R.string.charger_live, v, ma) : v;
+                if (mv >= ChargerGuard.WARN_MV) sub = getString(R.string.charger_too_high, sub);
+                Rows.setSub(charger, sub);
+            }
+            ui.postDelayed(this, 2000);
+        }
+    };
+
+    private void showCap(int ma) {
+        Rows.setSub(capRow, ma > 0 ? getString(R.string.charger_cap_ma, ma) : getString(R.string.charger_cap_off));
+    }
+
+    private void pickCap() {
+        final int[] caps = ChargerGuard.CAPS;
+        String[] names = new String[caps.length];
+        int cur = -1, now = ChargerGuard.cap();
+        for (int i = 0; i < caps.length; i++) {
+            names[i] = caps[i] > 0 ? getString(R.string.charger_cap_ma, caps[i]) : getString(R.string.charger_cap_off);
+            if (caps[i] == now) cur = i;
+        }
+        new android.app.AlertDialog.Builder(this, R.style.Theme_Bidhata_Dialog)
+                .setTitle(R.string.charger_cap)
+                .setSingleChoiceItems(names, cur, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        d.dismiss();
+                        showCap(caps[w]);
+                        // the root helper stores it (persist.bidhata.chargecap) and applies it now
+                        Root.request("chargecap:" + caps[w]);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show().setCanceledOnTouchOutside(true);
     }
 
     @Override
@@ -111,6 +169,7 @@ public class BatteryActivity extends Activity {
         super.onPause();
         if (bound) unregisterReceiver(changes);
         bound = false;
+        ui.removeCallbacks(live);
     }
 
     private void show(Intent i) {

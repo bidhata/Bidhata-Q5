@@ -119,6 +119,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/bin/q5_preinstall.sh:system/bin/q5_preinstall.sh \
     $(LOCAL_PATH)/rootdir/bin/q5_autoeq.sh:system/bin/q5_autoeq.sh \
     $(LOCAL_PATH)/rootdir/bin/q5_sleepcpu.sh:system/bin/q5_sleepcpu.sh \
+    $(LOCAL_PATH)/rootdir/bin/q5_chargecap.sh:system/bin/q5_chargecap.sh \
     $(LOCAL_PATH)/prebuilt/media/bidhata_boot_base.zip:system/media/bidhata_boot_base.zip \
     $(LOCAL_PATH)/prebuilt/preinstall/rkr.simplekeyboard.inputmethod_137.apk:system/preinstall/rkr.simplekeyboard.inputmethod_137.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/me.zhanghai.android.files_40.apk:system/preinstall/me.zhanghai.android.files_40.apk \
@@ -241,3 +242,6 @@ PRODUCT_PROPERTY_OVERRIDES += ro.config.media_vol_steps=60
 # FM radio: MediaTek HAL "indirect" mode. FMRadio records the FM tuner input and plays it back,
 # so FM works on the speaker and the recorder captures it (direct mode = headphones only).
 PRODUCT_PROPERTY_OVERRIDES += af.fm.force_direct_mode_type=2
+
+# Charging current limit (Battery page): 1 A by default, kinder to the battery and charging chip
+PRODUCT_PROPERTY_OVERRIDES += persist.bidhata.chargecap=1000

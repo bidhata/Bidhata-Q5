@@ -146,6 +146,13 @@ needing your backup (your player's own calibration is not restored that way, whi
 
 ---
 
+## Charging
+
+Use a plain 5 V USB charger (1–2 A) or a PC's USB port. The Q5 can't fast-charge; a cheap or
+faulty fast charger that puts out more than 5 V can damage it. If Bidhata shows **Unplug this
+charger**, do that right away. Battery page: live charger voltage and current, and the charging
+current limit (1 A by default).
+
 ## Troubleshooting
 
 **Pressing reset does nothing, or the script never finishes**

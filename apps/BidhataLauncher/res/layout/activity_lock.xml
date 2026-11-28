@@ -108,6 +108,21 @@
                 android:shadowColor="#80000000" android:shadowRadius="6" />
         </LinearLayout>
 
+        <!-- charger voltage warning (ChargerGuard), hidden normally -->
+        <TextView
+            android:id="@+id/lock_charger_warn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:background="#E6B3261E"
+            android:padding="14dp"
+            android:gravity="center"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <View
             android:id="@+id/lock_spacer"
             android:layout_width="1dp"

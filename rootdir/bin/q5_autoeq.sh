@@ -47,6 +47,16 @@ case "$TARGET" in
         fi
         setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
         exit 0 ;;
+    chargecap:*)
+        # Battery page: charging current limit in mA (0 = none), applied now and at every boot
+        ma=${TARGET#chargecap:}
+        case "$ma" in 0|500|1000|1500)
+                setprop persist.bidhata.chargecap "$ma"; /system/bin/sh /system/bin/q5_chargecap.sh
+                log -t q5_autoeq "charging current limit $ma mA" ;;
+            *) log -t q5_autoeq "refused chargecap $ma" ;;
+        esac
+        setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+        exit 0 ;;
     usbfiles:on|usbfiles:off)
         # Storage page: offer the player's files to a PC on plug-in (on) or charge only (off);
         # the framework reads this on every plug-in (patch 0002)
