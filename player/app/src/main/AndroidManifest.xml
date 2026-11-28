@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Bluetooth headphones connecting / disconnecting (pause and resume rules) -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- hand the EQ curve to the launcher's system-wide equalizer (signature permission) -->
+    <uses-permission android:name="org.bidhata.launcher.permission.SYSTEM_EQ" />
 
     <application
         android:allowBackup="false"

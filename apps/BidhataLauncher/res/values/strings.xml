@@ -217,8 +217,9 @@
     <string name="back">Back</string>
     <string name="wifi_change_password">Change password</string>
     <string name="wifi_forget_failed">Couldn\'t forget this network</string>
-    <string name="player_sound">Equalizer, AutoEQ &amp; bass boost</string>
-    <string name="player_sound_sub">In Bidhata Player: its own engine plays the music</string>
+    <string name="player_sound">Equalizer, AutoEQ &amp; bass boost — for every app</string>
+    <string name="player_sound_sub">Set in Bidhata Player\'s Sound screen</string>
+    <string name="hub_sound_sub">Equalizer, AutoEQ &amp; bass boost — for every app</string>
     <string name="player_sound_missing">Bidhata Player isn\'t installed</string>
     <string name="vol_output">Maximum volume and profiles for:</string>
     <string name="profile_applied_limit">%1$s: maximum volume %2$s</string>

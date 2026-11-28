@@ -132,10 +132,24 @@ final class SoundSettings {
 
     // ---- one setting group each; they read the saved values when they run ----
 
-    /** spec: what the EQ screen holds right now (while dragging), else the saved EQ */
+    /**
+     * spec: what the EQ screen holds right now (while dragging), else the saved EQ. With the
+     * system-wide EQ (SoundSystemEq) the engine's own EQ stays off, so music is equalised once.
+     */
     static void applyEq(Context c, SoundEq.Spec spec) {
-        if (spec == null) spec = withBass(c, SoundEq.load(c).spec());
+        if (spec == null) {
+            spec = withBass(c, SoundEq.load(c).spec());
+            SoundSystemEq.sendSavedOnce(c, spec);
+        }
+        if (SoundSystemEq.active(c)) spec = SoundEq.OFF;
         check("eq", Engine.setEqualizer(spec.enabled, spec.preamp, spec.types, spec.freqs, spec.gains, spec.qs));
+    }
+
+    /** The system EQ came or went: the engine EQ takes over (or lets go of) this curve. */
+    static void reapplyEngineEq(Context c, SoundEq.Spec spec) {
+        if (!engineUp()) return;
+        EQ_SPEC.compareAndSet(null, spec); // a newer curve already queued wins
+        push(c, EQ);
     }
 
     static void applyCrossfeed(Context c) {
@@ -239,10 +253,15 @@ final class SoundSettings {
         });
     }
 
-    /** The EQ as the screen holds it (main thread). Only the newest one reaches the engine. */
+    /**
+     * The EQ as the screen holds it (main thread). Only the newest one reaches the engine; the
+     * system-wide EQ gets it too, also while the player isn't playing (other apps hear it).
+     */
     static void pushEq(Context c, SoundEq eq) {
+        SoundEq.Spec spec = withBass(c, eq.spec());
+        SoundSystemEq.send(c, spec);
         if (!engineUp()) return;
-        EQ_SPEC.set(withBass(c, eq.spec()));
+        EQ_SPEC.set(spec);
         push(c, EQ);
     }
 

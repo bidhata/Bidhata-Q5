@@ -37,9 +37,11 @@ throwaway gadget into a DAP I actually reach for.
 - **LDAC** (990 / 660 / 330 kbps, or adaptive), **AAC** and **SBC XQ** over Bluetooth,
   added to the stock Bluetooth stack from source. Pick the codec and LDAC quality right on
   the Sound page.
-- **AutoEQ and bass boost built in.** Bidhata Player corrects 466 popular headphones from the
-  AutoEQ database, has a 10-band and a parametric EQ, and a bass boost (up to +12 dB, never
-  clipping). How to use it is below.
+- **AutoEQ and bass boost for every app.** Bidhata Player corrects 466 popular headphones from
+  the AutoEQ database, has a 10-band and a parametric EQ, and a bass boost (up to +12 dB, never
+  clipping). Set it once in the player and the same curve applies system-wide: Spotify,
+  YouTube, podcasts, anything that plays through Android, on wired headphones, Bluetooth or
+  the speaker. How to use it is below.
 - **Better resampling** (Android's high-quality resampler) for anything that isn't 44.1 kHz.
 - **Louder speaker.** The stock volume table held the amp 11 dB below its limit. Now it's 3 dB.
 - **USB DACs** work through an OTG adapter (the kernel has USB audio support).
@@ -95,6 +97,13 @@ Everything here is done on the player itself; no PC, no root, no app to install.
    list is built in and works offline.
 3. **Bass boost**: drag it up (to +12 dB) and pick where the bass starts (60 to 150 Hz). It sits
    on top of the AutoEQ correction, and the level is lowered just enough that it never clips.
+
+The curve applies to every app, not only the player. It keeps working after you close Bidhata
+Player and comes back after a restart. Under the hood, Bidhata EQ is a small audio effect on
+Android's output mix (`effects/bidhataeq`), and the launcher keeps it attached. The player's
+own engine then leaves its EQ off, so your music is equalised exactly once. Switch the EQ and
+bass boost off and the sound passes through bit for bit. (FM radio on wired headphones goes
+straight from the tuner to the headphone amp, so it isn't equalised.)
 
 Home → **Sound** keeps the system side: maximum volume per output (wired, Bluetooth,
 speaker), headphone profiles, the sleep timer and the Bluetooth codec.
@@ -182,7 +191,7 @@ More → Power & updates → **Background features** has a switch for each of th
 |---|---|
 | Wired audio, speaker | ✅ |
 | Bluetooth LDAC / AAC / SBC XQ / SBC | ✅ |
-| AutoEQ, EQ, bass boost (Bidhata Player) | ✅ |
+| AutoEQ, EQ, bass boost (set in Bidhata Player, for every app) | ✅ |
 | Wi-Fi, Wi-Fi Share | ✅ |
 | FM radio | ✅ opens and tunes with wired earphones plugged in |
 | Recorder | ✅ |

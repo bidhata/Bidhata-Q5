@@ -23,7 +23,7 @@ public class SettingsHubActivity extends Activity {
         wifi = add(col, R.string.hub_wifi, WifiActivity.class);
         bt = add(col, R.string.hub_bt, BluetoothActivity.class);
         display = add(col, R.string.hub_display, DisplayActivity.class);
-        add(col, R.string.sound, SoundActivity.class);
+        Rows.setSub(add(col, R.string.sound, SoundActivity.class), getString(R.string.hub_sound_sub));
         battery = add(col, R.string.hub_battery, BatteryActivity.class);
         storage = add(col, R.string.hub_storage, StorageActivity.class);
         add(col, R.string.power_title, PowerActivity.class);

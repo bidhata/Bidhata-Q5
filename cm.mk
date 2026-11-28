@@ -1,4 +1,9 @@
 # Bidhata-Q5 product (lunch cm_q5-userdebug)
+# Our audio_effects.conf (adds Bidhata EQ) must be listed before the inherited AOSP one,
+# because the first PRODUCT_COPY_FILES entry for a destination wins.
+PRODUCT_COPY_FILES += \
+    device/timmkoo/q5/configs/audio/audio_effects.conf:system/etc/audio_effects.conf
+
 # Speaker was 11 dB below the amp's limit with the stock default volume table. Same blob with the
 # normal-mode speaker byte raised 128 -> 160 (3 dB below the limit). Headphones/BT untouched.
 PRODUCT_COPY_FILES += \

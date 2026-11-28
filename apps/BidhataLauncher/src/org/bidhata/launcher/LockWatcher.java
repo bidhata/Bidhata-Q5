@@ -26,6 +26,8 @@ public class LockWatcher extends Application {
         LockActivity.show(this);
         AppList.preload(this);
         Modules.startAll(this);
+        // the system-wide EQ (always on, not a switchable module: the player's Sound screen is its switch)
+        SystemEq.start(this);
         // have the home tiles and small settings files in memory before any screen asks for them
         new Thread("bidhata-warm") {
             @Override public void run() {
