@@ -20,12 +20,34 @@
         android:layout_marginTop="10dp"
         android:background="@drawable/tile_bg"
         android:padding="12dp">
-        <TextView
-            android:id="@+id/ae_current"
+        <LinearLayout
+            android:id="@+id/player_sound"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/accent"
-            android:textSize="14sp" />
+            android:orientation="vertical"
+            android:background="@drawable/tile_bg"
+            android:padding="10dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/player_sound"
+                android:textColor="@color/accent"
+                android:textSize="15sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/player_sound_sub"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/vol_output"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp" />
         <RadioGroup
             android:id="@+id/ae_output"
             android:layout_width="match_parent"
@@ -42,33 +64,9 @@
                 android:layout_height="wrap_content" android:text="@string/ae_speaker"
                 android:textColor="@color/text" android:textSize="13sp" />
         </RadioGroup>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/ae_off"
-                android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="40dp"
-                android:gravity="center"
-                android:text="@string/ae_off"
-                android:textColor="@color/text"
-                android:textSize="13sp"
-                android:background="@drawable/tile_bg" />
-            <TextView
-                android:id="@+id/ae_advanced"
-                android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="40dp"
-                android:layout_marginLeft="8dp"
-                android:gravity="center"
-                android:text="@string/ae_advanced"
-                android:textColor="@color/text"
-                android:textSize="13sp"
-                android:background="@drawable/tile_bg" />
-        </LinearLayout>
     </LinearLayout>
 
-    <!-- headphone profiles: AutoEQ + max volume for one output, switched together -->
+    <!-- headphone profiles: max volume for one output, switched together -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
@@ -151,18 +149,6 @@
         android:textColor="@color/text"
         android:textSize="14sp" />
 
-    <EditText
-        android:id="@+id/ae_query"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:hint="@string/ae_hint"
-        android:singleLine="true"
-        android:imeOptions="actionSearch"
-        android:textColor="@color/text"
-        android:textColorHint="@color/text_dim"
-        android:textSize="15sp" />
-
     <TextView
         android:id="@+id/ae_status"
         android:layout_width="match_parent"
@@ -170,12 +156,4 @@
         android:textColor="@color/text_dim"
         android:textSize="12sp" />
 
-    <ListView
-        android:id="@+id/ae_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="6dp"
-        android:divider="#14FFFFFF"
-        android:dividerHeight="1dp" />
 </LinearLayout>

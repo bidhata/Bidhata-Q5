@@ -31,7 +31,13 @@
         <activity android:name=".CollectionsActivity" android:screenOrientation="portrait" />
         <activity android:name=".DuplicatesActivity" android:screenOrientation="portrait" />
         <activity android:name=".LibraryScanActivity" android:screenOrientation="portrait" />
-        <activity android:name=".SoundActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SoundActivity" android:screenOrientation="portrait">
+            <!-- the launcher's Settings > Sound links here -->
+            <intent-filter>
+                <action android:name="org.bidhata.player.action.SOUND_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name=".SoundEqActivity" android:screenOrientation="portrait" />
         <activity android:name=".SoundAutoEqActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".NowPlayingActivity" android:screenOrientation="portrait" android:launchMode="singleTop" />

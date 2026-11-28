@@ -122,8 +122,3 @@ if [ -f $CRDB ] && ! pidof org.coolreader >/dev/null; then
     done
 fi
 
-# JamesDSP, once: it keeps a permanent "running" notification. The audio engine doesn't need it,
-# so mute the app's notifications (the same switch as Settings > Apps > JamesDSP > Block).
-if pm path james.dsp >/dev/null 2>&1 && ! grep -qxF "jdsp:v1" "$MARK"; then
-    appops set james.dsp POST_NOTIFICATION ignore && echo "jdsp:v1" >> "$MARK"
-fi

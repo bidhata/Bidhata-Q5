@@ -37,9 +37,9 @@ throwaway gadget into a DAP I actually reach for.
 - **LDAC** (990 / 660 / 330 kbps, or adaptive), **AAC** and **SBC XQ** over Bluetooth,
   added to the stock Bluetooth stack from source. Pick the codec and LDAC quality right on
   the Sound page.
-- **AutoEQ built in.** Around 8,800 measured headphones from the AutoEQ database, applied
-  system-wide through JamesDSP, with a separate profile for wired, Bluetooth and the speaker.
-  How to use it is below.
+- **AutoEQ and bass boost built in.** Bidhata Player corrects 466 popular headphones from the
+  AutoEQ database, has a 10-band and a parametric EQ, and a bass boost (up to +12 dB, never
+  clipping). How to use it is below.
 - **Better resampling** (Android's high-quality resampler) for anything that isn't 44.1 kHz.
 - **Louder speaker.** The stock volume table held the amp 11 dB below its limit. Now it's 3 dB.
 - **USB DACs** work through an OTG adapter (the kernel has USB audio support).
@@ -88,19 +88,16 @@ throwaway gadget into a DAP I actually reach for.
 
 Everything here is done on the player itself; no PC, no root, no app to install.
 
-### AutoEQ for your headphones
+### AutoEQ and bass boost for your headphones
 
-1. Home → **Sound**.
-2. Choose where it applies: **Wired**, **Bluetooth** or **Speaker**. Each keeps its own profile,
-   so your IEMs and your Bluetooth headphones can both be corrected.
-3. Type at least two letters of your headphone model (for example `hd 650` or `moondrop`) and
-   tap it in the list.
-4. Done. The correction is downloaded once and applied through JamesDSP straight away.
+1. Bidhata Player → **Sound** (or Home → **Sound** → **Equalizer, AutoEQ & bass boost**).
+2. **AutoEQ**: search your headphone model (for example `hd 650` or `moondrop`) and tap it. The
+   list is built in and works offline.
+3. **Bass boost**: drag it up (to +12 dB) and pick where the bass starts (60 to 150 Hz). It sits
+   on top of the AutoEQ correction, and the level is lowered just enough that it never clips.
 
-The first search downloads the AutoEQ list (a few seconds on Wi-Fi). After that, the list and
-every profile you picked are kept on the player and work offline. **AutoEQ off** switches the
-correction off for the selected output; **JamesDSP…** opens the full equaliser for manual
-tweaking.
+Home → **Sound** keeps the system side: maximum volume per output (wired, Bluetooth,
+speaker), headphone profiles, the sleep timer and the Bluetooth codec.
 
 ### Bluetooth codec and quality
 
@@ -185,7 +182,7 @@ More → Power & updates → **Background features** has a switch for each of th
 |---|---|
 | Wired audio, speaker | ✅ |
 | Bluetooth LDAC / AAC / SBC XQ / SBC | ✅ |
-| AutoEQ, JamesDSP | ✅ |
+| AutoEQ, EQ, bass boost (Bidhata Player) | ✅ |
 | Wi-Fi, Wi-Fi Share | ✅ |
 | FM radio | ✅ opens and tunes with wired earphones plugged in |
 | Recorder | ✅ |
@@ -261,7 +258,6 @@ Bidhata-Q5 stands on a lot of other people's work. Thank you to:
   official firmware ([guide](https://innioasis.app/guide.html#platform)).
 
 **The sound**
-- **JamesDSP** by James Fung, the system-wide audio engine.
 - **AutoEQ** by Jaakko Pasanen, for the headphone measurements and corrections.
 - **libldac** (Sony, Apache 2.0) for LDAC, and the **Fraunhofer FDK AAC** encoder in Android.
 
@@ -305,8 +301,7 @@ And the people who tear these cheap players apart and write it up. You know who 
 ## Licence
 
 My own code in this tree is Apache 2.0 (see [LICENSE](LICENSE)). Everything else keeps its own
-licence. JamesDSP (`prebuilt/jamesdsp`) is GPL-3.0; its source is at
-<https://github.com/james34602/JamesDSPManager>. Bidhata Voice includes sherpa-onnx (Apache 2.0),
+licence. Bidhata Voice includes sherpa-onnx (Apache 2.0),
 ONNX Runtime (MIT) and espeak-ng (GPL-3.0), and can use Microsoft's online voices; details in `tts/NOTICE.md`. Bidhata Player's engine includes Flick (MIT),
 Symphonia (MPL-2.0) and SoundTouch (LGPL-2.1, statically linked; everything needed to rebuild and
 relink it is in this repo): see [player/NOTICE.md](player/NOTICE.md). Proprietary

@@ -1,12 +1,7 @@
 #!/system/bin/sh
-# Apply an AutoEQ profile to JamesDSP (or switch it off).
+# Root actions the Bidhata launcher may not do itself.
 #
-# The Bidhata "Sound" page saves the chosen GraphicEQ line to
-# /sdcard/Bidhata/AutoEQ/current.txt and sets bidhata.autoeq.target to
-# headset | bluetooth | speaker (or "<output>:off"), then bumps bidhata.autoeq.req.
-# JamesDSP keeps one settings file per output; only it and root may write them.
-
-# Also handles the personal boot screen (More -> Boot screen name):
+# Handles the personal boot screen (More -> Boot screen name):
 #   bootanim:apply  /sdcard/Bidhata/bootanimation.zip -> /data/system/theme/bootanimation.zip
 #   bootanim:reset  remove it, back to the stock animation
 # and usbfiles:on/off (Settings -> Storage), see the case below
@@ -91,34 +86,5 @@ case "$TARGET" in
         exit 0 ;;
 esac
 
-PKG=james.dsp
-PREFS=/data/data/$PKG/shared_prefs
-SRC=/data/media/0/Bidhata/AutoEQ/current.txt
-TARGET=$(getprop bidhata.autoeq.target)
-OUT=${TARGET%%:*}
-case "$OUT" in headset|bluetooth|speaker) ;; *) log -t q5_autoeq "bad target '$TARGET'"; exit 1 ;; esac
-FILE=$PREFS/$PKG.$OUT.xml
-
-OWNER=$(stat -c %u:%g $PREFS 2>/dev/null)
-[ -n "$OWNER" ] || { log -t q5_autoeq "JamesDSP has never run"; exit 1; }
-[ -f "$FILE" ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > "$FILE"
-
-# drop our three keys, then add them back with the new values
-sed -i -e '/name="dsp.streq.stringp"/d' -e '/name="dsp.streq.enable"/d' \
-       -e '/name="dsp.masterswitch.enable"/d' "$FILE"
-if [ "${TARGET#*:}" = "off" ]; then
-    sed -i 's#</map>#    <boolean name="dsp.streq.enable" value="false" />\n</map>#' "$FILE"
-    log -t q5_autoeq "AutoEQ off for $OUT"
-else
-    EQ=$(head -n 1 "$SRC" | tr -d '\r&<>"#\\')
-    case "$EQ" in GraphicEQ:*) ;; *) log -t q5_autoeq "no GraphicEQ in $SRC"; exit 1 ;; esac
-    sed -i "s#</map>#    <boolean name=\"dsp.masterswitch.enable\" value=\"true\" />\n    <boolean name=\"dsp.streq.enable\" value=\"true\" />\n    <string name=\"dsp.streq.stringp\">$EQ</string>\n</map>#" "$FILE"
-    log -t q5_autoeq "AutoEQ applied to $OUT"
-fi
-chown $OWNER "$FILE"
-chmod 660 "$FILE"
-
-# JamesDSP caches its settings: restart it so the new curve is loaded right away
-am force-stop $PKG
-am startservice -n $PKG/.service.HeadsetService >/dev/null 2>&1
-setprop bidhata.autoeq.done "$(getprop bidhata.autoeq.req)"
+log -t q5_autoeq "refused unknown target '$(getprop bidhata.autoeq.target)'"
+exit 1

@@ -27,18 +27,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sound: find your headphones in the AutoEQ database and apply the correction to JamesDSP for
- * wired, Bluetooth or the speaker. The actual write into JamesDSP is done by the q5_autoeq
- * service (root), see rootdir/bin/q5_autoeq.sh.
+ * Sound: the system side of audio — maximum volume per output, headphone profiles, sleep timer,
+ * Bluetooth codec. The equalizer, AutoEQ and bass boost live in Bidhata Player (its own engine
+ * plays the music), one tap away from here.
  */
 public class SoundActivity extends Activity {
 
-    private EditText query;
-    private ListView list;
-    private TextView status, current;
+    private TextView status;
     private RadioGroup output;
-    private List<AutoEq.Entry> all;
-    private final List<AutoEq.Entry> shown = new ArrayList<>();
     private SharedPreferences prefs;
 
     @Override
@@ -47,36 +43,24 @@ public class SoundActivity extends Activity {
         setContentView(R.layout.activity_sound);
         prefs = getSharedPreferences("autoeq", MODE_PRIVATE);
 
-        query = (EditText) findViewById(R.id.ae_query);
-        list = (ListView) findViewById(R.id.ae_list);
         status = (TextView) findViewById(R.id.ae_status);
-        current = (TextView) findViewById(R.id.ae_current);
+        findViewById(R.id.player_sound).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(new Intent("org.bidhata.player.action.SOUND_SETTINGS"));
+                } catch (RuntimeException e) {
+                    // not installed, or an older player that doesn't offer the page
+                    status.setText(R.string.player_sound_missing);
+                }
+            }
+        });
         output = (RadioGroup) findViewById(R.id.ae_output);
 
         // start on whatever the sound is going to right now
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         output.check(am.isBluetoothA2dpOn() ? R.id.ae_bt : am.isWiredHeadsetOn() ? R.id.ae_wired : R.id.ae_wired);
         output.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override public void onCheckedChanged(RadioGroup g, int id) { showCurrent(); showLimit(); }
-        });
-
-        list.setAdapter(adapter);
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) { apply(shown.get(pos)); }
-        });
-        query.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(Editable s) { filter(); }
-        });
-        findViewById(R.id.ae_off).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { turnOff(); }
-        });
-        findViewById(R.id.ae_advanced).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                Intent i = getPackageManager().getLaunchIntentForPackage("james.dsp");
-                if (i != null) startActivity(i);
-            }
+            @Override public void onCheckedChanged(RadioGroup g, int id) { showLimit(); }
         });
 
         setupLimit();
@@ -96,8 +80,6 @@ public class SoundActivity extends Activity {
         setupCodec(R.id.ldac_quality, R.array.ldac_quality_names, "persist.bt.ldac.quality",
                 new String[] { "abr", "hq", "sq", "mq" });
 
-        showCurrent();
-        loadIndex(false);
     }
 
     @Override
@@ -195,7 +177,6 @@ public class SoundActivity extends Activity {
                             org.json.JSONObject p = new org.json.JSONObject();
                             p.put("name", n);
                             p.put("out", outputKey());
-                            p.put("eq", prefs.getString("active." + outputKey(), ""));
                             String lim = sysprop("persist.bidhata.vlim." + limitOutput());
                             p.put("limit", lim.isEmpty() ? 100 : Integer.parseInt(lim));
                             org.json.JSONArray all = loadProfiles();
@@ -228,45 +209,14 @@ public class SoundActivity extends Activity {
     /** Switches the profile's output to it: AutoEQ from the saved copy (works offline) and max volume. */
     private void applyProfile(final org.json.JSONObject p) {
         if (p == null) return;
-        final String out = p.optString("out", "headset");
-        final String eq = p.optString("eq", "");
-        final int limitPct = p.optInt("limit", 100);
+        String out = p.optString("out", "headset");
+        int limitPct = p.optInt("limit", 100);
         output.check("bluetooth".equals(out) ? R.id.ae_bt : "speaker".equals(out) ? R.id.ae_speaker : R.id.ae_wired);
-        new AsyncTask<Void, Void, Boolean>() {
-            @Override protected Boolean doInBackground(Void... v) {
-                if (eq.isEmpty()) return true;
-                try {
-                    File dir = new File(Environment.getExternalStorageDirectory(), "Bidhata/AutoEQ");
-                    File saved = new File(dir, eq.replace('/', '-') + ".txt");
-                    if (!saved.isFile()) return false;
-                    byte[] b = new byte[(int) saved.length()];
-                    java.io.FileInputStream in = new java.io.FileInputStream(saved);
-                    try { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
-                    finally { in.close(); }
-                    write(new File(dir, "current.txt"), new String(b, "UTF-8").trim());
-                    return true;
-                } catch (Exception e) {
-                    return false;
-                }
-            }
-            @Override protected void onPostExecute(Boolean ok) {
-                if (!ok) { status.setText(getString(R.string.profile_missing, eq)); return; }
-                if (eq.isEmpty()) {
-                    request(out + ":off");
-                    prefs.edit().remove("active." + out).apply();
-                } else {
-                    request(out);
-                    prefs.edit().putString("active." + out, eq).apply();
-                }
-                String limOut = "bluetooth".equals(out) ? "bt" : "speaker".equals(out) ? "speaker" : "wired";
-                Root.request("vollimit:" + limOut + ":" + limitPct);
-                showCurrent();
-                showLimit();
-                status.setText(getString(R.string.profile_applied, p.optString("name"),
-                        eq.isEmpty() ? getString(R.string.ae_off) : eq,
-                        limitPct >= 100 ? getString(R.string.vol_nolimit) : limitPct + "%"));
-            }
-        }.execute();
+        String limOut = "bluetooth".equals(out) ? "bt" : "speaker".equals(out) ? "speaker" : "wired";
+        Root.request("vollimit:" + limOut + ":" + limitPct);
+        showLimit();
+        status.setText(getString(R.string.profile_applied_limit, p.optString("name"),
+                limitPct >= 100 ? getString(R.string.vol_nolimit) : limitPct + "%"));
     }
 
     private static final int[] SLEEP_MIN = { 0, 15, 30, 45, 60, 90 };
@@ -346,100 +296,4 @@ public class SoundActivity extends Activity {
         int id = output.getCheckedRadioButtonId();
         return id == R.id.ae_bt ? "bluetooth" : id == R.id.ae_speaker ? "speaker" : "headset";
     }
-
-    private void showCurrent() {
-        String name = prefs.getString("active." + outputKey(), null);
-        current.setText(name != null ? getString(R.string.ae_active, name) : getString(R.string.ae_none));
-    }
-
-    private void loadIndex(final boolean force) {
-        loading = true;
-        lastTry = System.currentTimeMillis();
-        status.setText(R.string.ae_loading);
-        new AsyncTask<Void, Void, List<AutoEq.Entry>>() {
-            String error;
-            @Override protected List<AutoEq.Entry> doInBackground(Void... v) {
-                try { return AutoEq.index(getCacheDir(), force); }
-                catch (Exception e) { error = e.getMessage(); return null; }
-            }
-            @Override protected void onPostExecute(List<AutoEq.Entry> r) {
-                loading = false;
-                if (r == null) { status.setText(getString(R.string.ae_offline, error)); return; }
-                all = r;
-                status.setText(getString(R.string.ae_count, r.size()));
-                filter();
-            }
-        }.execute();
-    }
-
-    private boolean loading;
-    private long lastTry;
-
-    private void filter() {
-        // opened before Wi-Fi was up: try again as soon as the user starts typing
-        if (all == null && !loading && System.currentTimeMillis() - lastTry > 5000) loadIndex(false);
-        shown.clear();
-        String q = query.getText().toString();
-        if (all != null && q.trim().length() >= 2) shown.addAll(AutoEq.search(all, q, 60));
-        adapter.notifyDataSetChanged();
-    }
-
-    private void apply(final AutoEq.Entry e) {
-        final String out = outputKey();
-        status.setText(getString(R.string.ae_fetching, e.name));
-        new AsyncTask<Void, Void, String>() {
-            String error;
-            @Override protected String doInBackground(Void... v) {
-                try {
-                    String geq = AutoEq.fetchGraphicEq(e);
-                    File dir = new File(Environment.getExternalStorageDirectory(), "Bidhata/AutoEQ");
-                    dir.mkdirs();
-                    // keep a copy per headphone (works offline later), plus the one to apply
-                    write(new File(dir, e.name.replace('/', '-') + ".txt"), geq);
-                    write(new File(dir, "current.txt"), geq);
-                    return geq;
-                } catch (Exception ex) {
-                    error = ex.getMessage();
-                    return null;
-                }
-            }
-            @Override protected void onPostExecute(String geq) {
-                if (geq == null) { status.setText(getString(R.string.ae_failed, error)); return; }
-                request(out);
-                prefs.edit().putString("active." + out, e.name).apply();
-                showCurrent();
-                status.setText(getString(R.string.ae_applied, e.name));
-            }
-        }.execute();
-    }
-
-    private void turnOff() {
-        String out = outputKey();
-        request(out + ":off");
-        prefs.edit().remove("active." + out).apply();
-        showCurrent();
-        status.setText(R.string.ae_turned_off);
-    }
-
-    private static void request(String target) {
-        Root.request(target);
-    }
-
-    private static void write(File f, String s) throws java.io.IOException {
-        FileOutputStream o = new FileOutputStream(f);
-        try { o.write((s + "\n").getBytes("UTF-8")); } finally { o.close(); }
-    }
-
-    private final BaseAdapter adapter = new BaseAdapter() {
-        @Override public int getCount() { return shown.size(); }
-        @Override public Object getItem(int i) { return shown.get(i); }
-        @Override public long getItemId(int i) { return i; }
-        @Override public View getView(int i, View v, ViewGroup parent) {
-            if (v == null) v = getLayoutInflater().inflate(R.layout.ae_row, parent, false);
-            AutoEq.Entry e = shown.get(i);
-            ((TextView) v.findViewById(R.id.ae_name)).setText(e.name);
-            ((TextView) v.findViewById(R.id.ae_source)).setText(e.source);
-            return v;
-        }
-    };
 }

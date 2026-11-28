@@ -72,7 +72,6 @@ final class AppList {
         GLYPHS.put("org.koreader.launcher.fdroid", R.drawable.c_books);
         GLYPHS.put("org.koreader.launcher", R.drawable.c_books);
         GLYPHS.put("org.coolreader", R.drawable.c_books);
-        GLYPHS.put("james.dsp", R.drawable.c_eq);
         GLYPHS.put("com.android.fmradio", R.drawable.c_radio);
         GLYPHS.put("org.bidhata.recorder", R.drawable.c_recorder);
         GLYPHS.put("com.hiby.music", R.drawable.c_music);
