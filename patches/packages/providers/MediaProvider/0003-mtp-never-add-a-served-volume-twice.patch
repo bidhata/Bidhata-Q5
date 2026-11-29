@@ -1,0 +1,12 @@
+--- a/src/com/android/providers/media/MtpService.java
++++ b/src/com/android/providers/media/MtpService.java
+@@ -224,6 +224,9 @@
+     }
+ 
+     private void volumeMountedLocked(String path) {
++        // vold repeats "mounted" for a volume that is already served (another card mounting);
++        // adding it again sends the PC a second StoreAdded and Windows drops the device
++        if (mStorageMap.containsKey(path)) return;
+         for (int i = 0; i < mVolumes.length; i++) {
+             StorageVolume volume = mVolumes[i];
+             if (volume.getPath().equals(path)) {
