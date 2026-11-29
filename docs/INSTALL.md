@@ -122,6 +122,27 @@ reads everything back afterwards, and refuses to run on a player that still has 
 layout. If it reports an error, read what it says. If it says *Do NOT reboot*, flash the zip
 again first.
 
+From 0.5.0 on there is also a one-tap update: **More → Power & updates → Check for updates**
+downloads the next release over Wi-Fi, checks it, and installs it through TWRP by itself
+(at least 40 % battery or plugged in; the zip is deleted once the new version runs).
+
+---
+
+## Offline voices (optional, 250 MB)
+
+Bidhata Voice reads aloud with online voices whenever there is Wi-Fi. For reading without
+Wi-Fi, add the offline Bengali, Hindi and English voices:
+
+1. Download `Bidhata-Q5-<version>-voices.zip` from **Releases** and unpack it on the PC.
+2. Connect the player over USB, open its internal storage, create a folder `Bidhata` if
+   there isn't one, and copy the `Voices` folder from the zip into it
+   (result: `Bidhata/Voices/bn-mimic3-multi`, `hi-piper-rohan`, `en-piper-lessac`).
+3. Open Bidhata Voice; the three voices are listed.
+
+Wiping internal storage removes them; copy them again afterwards. Updates (Part B) keep them.
+The voice data has its own licences (`Voices/NOTICE.md`): non-commercial terms apply to the
+Hindi and English voices.
+
 ---
 
 ## Part C: Back to stock
