@@ -38,6 +38,22 @@ chown system:audio /dev/fm 2>/dev/null
 # here rather than as its own init service so a /system-only update brings it along.
 setsid /system/bin/sh /system/bin/q5_sleepcpu.sh </dev/null >/dev/null 2>&1 &
 
+# USB file transfer after a reboot with the cable in: the gadget offers MTP 5 s into boot, but
+# Android's MTP server only answers a minute later, and Windows gives up on the device until it
+# is replugged. Once the server holds /dev/mtp_usb, replug in software (gadget off and on) so the
+# PC asks again. Once per boot, in the background.
+G=/sys/class/android_usb/android0
+(
+    for i in $(seq 1 60); do
+        ls -l /proc/$(pidof android.process.media)/fd 2>/dev/null | grep -q mtp_usb && break
+        sleep 1
+    done
+    if grep -q mtp $G/functions && [ "$(cat $G/state)" = CONFIGURED ]; then
+        echo 0 > $G/enable; sleep 1; echo 1 > $G/enable
+        log -t q5_tune "usb: replugged for the PC (MTP ready)"
+    fi
+) </dev/null >/dev/null 2>&1 &
+
 MARK=/data/system/q5_preinstall.list
 touch "$MARK"
 
