@@ -108,6 +108,14 @@ if pm path $VL >/dev/null 2>&1 && [ -d /data/data/$VL ] && ! grep -qxF "vlc:v1" 
     echo "vlc:v1" >> "$MARK"
 fi
 
+# VLC, once: storage access, so the first video opened from Files or the card plays instead of
+# stopping at a permission prompt.
+if pm path $VL >/dev/null 2>&1 && ! grep -qxF "vlcperm:v1" "$MARK"; then
+    pm grant $VL android.permission.READ_EXTERNAL_STORAGE 2>/dev/null
+    pm grant $VL android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null &&
+        echo "vlcperm:v1" >> "$MARK"
+fi
+
 # Material Files, once: storage access, so folders opened from other apps (FM Radio's saved
 # recordings) list straight away instead of showing a permission error first.
 MF=me.zhanghai.android.files
