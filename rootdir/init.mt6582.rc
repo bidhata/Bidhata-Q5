@@ -493,6 +493,11 @@ on boot
      # Tweak background writeout
     write /proc/sys/vm/dirty_writeback_centisecs 300
 
+    # The kernel's read handler for current_cmd sets cmd_discharging=1 (charging off,
+    # status "Cmd discharging") instead of just reporting. Write-only, so no app can read it
+    # (root still can: never cat /proc/mtk_battery_cmd/*; undo with echo "0 0" > current_cmd).
+    chmod 0200 /proc/mtk_battery_cmd/current_cmd
+
     chmod 0660 /sys/power/autosleep
 
     chmod 0664 /sys/class/leds/lcd-backlight/brightness
