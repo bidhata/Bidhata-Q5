@@ -33,6 +33,8 @@ lib/libbwc.so
 lib/libcustom_nvram.so
 lib/libcvsd_mtk.so
 lib/libdpframework.so
+# cm-13.0 dropped STLport; libdpframework still needs it (j5052's own build)
+lib/libstlport.so
 lib/libfile_op.so
 lib/libgralloc_extra.so
 lib/libgui_ext.so

@@ -92,11 +92,6 @@ PRODUCT_PACKAGES += \
     libldacBT_enc \
     libldacBT_abr
 
-# cm-13.0 dropped STLport, but the j5052 Mali/gralloc/hwcomposer/dpframework blobs still need it.
-# This copy was built from the cm-12.1 tree (same bionic ABI).
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/prebuilt/lib/libstlport.so:system/lib/libstlport.so
-
 
 # Per-unit MAC addresses derived from the eMMC CID
 PRODUCT_COPY_FILES += \
