@@ -48,11 +48,17 @@ final class ChargerGuard {
     static volatile int warningMv;
 
     private final Context ctx;
-    private final Handler handler = new Handler();
+    // sysfs reads every 3 s: keep them off the main thread (they show up as StrictMode hits)
+    private final Handler handler;
     private boolean plugged, warned;
     private int highCount;
 
-    private ChargerGuard(Context ctx) { this.ctx = ctx; }
+    private ChargerGuard(Context ctx) {
+        this.ctx = ctx;
+        android.os.HandlerThread t = new android.os.HandlerThread("bidhata-charger");
+        t.start();
+        handler = new Handler(t.getLooper());
+    }
 
     static final Module MODULE = new Module() {
         private ChargerGuard g;
@@ -76,12 +82,19 @@ final class ChargerGuard {
         @Override public void stop(Context app) {
             if (r != null) app.unregisterReceiver(r);
             r = null;
-            if (g != null) g.setPlugged(false);
+            if (g != null) g.stopThread();
             g = null;
         }
     };
 
-    private void setPlugged(boolean on) {
+    // all state lives on the handler thread; broadcasts arrive on the main thread
+    private void setPlugged(final boolean on) {
+        handler.post(new Runnable() {
+            @Override public void run() { applyPlugged(on); }
+        });
+    }
+
+    private void applyPlugged(boolean on) {
         plugged = on;
         handler.removeCallbacks(poll);
         if (on) {
@@ -92,6 +105,11 @@ final class ChargerGuard {
             warned = false;
             warningMv = 0;
         }
+    }
+
+    private void stopThread() {
+        setPlugged(false);
+        handler.getLooper().quitSafely();
     }
 
     private final Runnable poll = new Runnable() {
