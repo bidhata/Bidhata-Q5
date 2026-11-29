@@ -194,11 +194,10 @@ if [ -f $CRDB ] && ! pidof org.coolreader >/dev/null; then
     for card in /storage/*-*; do
         [ -d "$card" ] || continue
         case "$card" in */emulated*|*/self*) continue;; esac
-        for dir in "$card/Books"; do
-            [ -d "$dir" ] || continue
-            n=$(sqlite3 $CRDB "select count(*) from favorite_folders where path='$dir';" 2>/dev/null)
-            [ "$n" = 0 ] && sqlite3 $CRDB "insert into favorite_folders (path, position) values ('$dir', (select ifnull(max(position),0)+1 from favorite_folders));"
-        done
+        dir="$card/Books"
+        [ -d "$dir" ] || continue
+        n=$(sqlite3 $CRDB "select count(*) from favorite_folders where path='$dir';" 2>/dev/null)
+        [ "$n" = 0 ] && sqlite3 $CRDB "insert into favorite_folders (path, position) values ('$dir', (select ifnull(max(position),0)+1 from favorite_folders));"
     done
     # folders of a card that is gone (formatted, swapped) would just be dead links
     for old in $(sqlite3 $CRDB "select path from favorite_folders where path like '/storage/%';" 2>/dev/null); do
