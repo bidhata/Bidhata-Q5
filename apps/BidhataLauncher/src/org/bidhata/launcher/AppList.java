@@ -46,6 +46,11 @@ final class AppList {
         }
 
         Intent launchIntent() {
+            if (SettingsHubActivity.class.getName().equals(component.getClassName())) {
+                // our own page lives in the launcher's task: NEW_TASK|RESET_TASK_IF_NEEDED would
+                // only bring that task to front and never start the hub ("Settings does nothing")
+                return new Intent().setComponent(component);
+            }
             Intent i = new Intent(Intent.ACTION_MAIN);
             i.addCategory(Intent.CATEGORY_LAUNCHER);
             i.setComponent(component);
