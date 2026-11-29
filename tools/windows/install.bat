@@ -9,7 +9,7 @@ for %%F in (ebr1-q5.bin twrp-q5.img boot.img system.img zeros-1m.bin) do (
     if not exist "%HERE%%%F" (echo  Missing file: %%F. Unpack the whole package again. & pause & exit /b 1)
 )
 for %%F in ("%HERE%system.img") do set "SZ=%%~zF"
-if not "%SZ%"=="1415577600" (echo  system.img has the wrong size; download the package again. & pause & exit /b 1)
+if not "%SZ%"=="1000341504" (echo  system.img has the wrong size; download the package again. & pause & exit /b 1)
 if /i not "%~1"=="nobackup" (
     if not exist "%HERE%backup\q5-backup.bin" (
         echo.
@@ -46,7 +46,7 @@ call "%HERE%_common.bat" :connect
 
 rem write, then read every piece back for checking
 echo  Working... this window stays quiet for about 25 minutes. That is normal.
-"%PY%" -u mtk.py multi "wo 0x880000 0x200 %HERE%ebr1-q5.bin;wo 0x3580000 0x1000000 %HERE%twrp-q5.img;wo 0x2580000 0x1000000 %HERE%boot.img;wo 0x5900000 0x54600000 %HERE%system.img;wo 0x59F00000 0x100000 %HERE%zeros-1m.bin;wo 0x61D00000 0x100000 %HERE%zeros-1m.bin;ro 0x880000 0x200 %CHK%\ebr1-q5.bin;ro 0x3580000 %TS% %CHK%\twrp-q5.img;ro 0x2580000 %BS% %CHK%\boot.img;ro 0x5900000 0x54600000 %CHK%\system.img" > "%HERE%install.log" 2>&1
+"%PY%" -u mtk.py multi "wo 0x880000 0x200 %HERE%ebr1-q5.bin;wo 0x3580000 0x1000000 %HERE%twrp-q5.img;wo 0x2580000 0x1000000 %HERE%boot.img;wo 0x5900000 0x3BA00000 %HERE%system.img;wo 0x41300000 0x100000 %HERE%zeros-1m.bin;wo 0x49100000 0x100000 %HERE%zeros-1m.bin;ro 0x880000 0x200 %CHK%\ebr1-q5.bin;ro 0x3580000 %TS% %CHK%\twrp-q5.img;ro 0x2580000 %BS% %CHK%\boot.img;ro 0x5900000 0x3BA00000 %CHK%\system.img" > "%HERE%install.log" 2>&1
 
 set "BAD="
 for %%F in (ebr1-q5.bin twrp-q5.img boot.img system.img) do (

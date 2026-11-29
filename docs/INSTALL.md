@@ -116,7 +116,7 @@ no longer starts. The reset hole always gets the PC in.
 4. In TWRP tap **Install**, find the zip, tap it, and **swipe to confirm**.
 5. Wait for *Done* (5–10 minutes: it checks, writes, then checks again), then tap **Reboot System**.
 
-Your music, apps and settings stay. (The update zip is new with this guide; if anything
+Your music, apps and settings stay. (Updates keep the partition layout you have: the 0.4 GB of extra internal storage that 0.5.0 brings needs a first install from a PC, Part A, which erases internal storage.) (The update zip is new with this guide; if anything
 looks off, report it in the Issues.) The installer checks the zip before it writes anything,
 reads everything back afterwards, and refuses to run on a player that still has the stock
 layout. If it reports an error, read what it says. If it says *Do NOT reboot*, flash the zip

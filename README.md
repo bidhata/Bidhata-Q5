@@ -59,6 +59,7 @@ and the hardware that used to sit idle (FM radio, the video decoder) finally wor
 | **Sound controls** | 60 volume steps, a maximum volume per output, headphone profiles and a sleep timer. |
 | **Books** | Cool Reader for EPUB (Bengali and other Indic scripts shaped properly), KOReader for PDF. |
 | **Lighter** | HiBy Music, JamesDSP, HeliBoard and other unused parts removed; Simple Keyboard instead. |
+| **More room for music** | The system partition shrank from 1.42 GB to 1.0 GB, so internal storage gains 0.4 GB (6.2 GB in total). Comes with a first install from a PC; players updated through TWRP keep their old layout. |
 
 The full list of changes is in the [release notes](https://github.com/bidhata/Bidhata-Q5/releases/latest).
 
