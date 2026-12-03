@@ -205,6 +205,14 @@
     <string name="charger_warn_text">It delivers %1$.1f V; USB power should be 5 V. Too much voltage can damage the player.</string>
     <string name="mod_charger">Charger voltage warning</string>
     <string name="mod_charger_hint">While plugged in, warns loudly if a charger gives more than 5.8 V.</string>
+    <string name="mod_lowbatt">Low battery warning</string>
+    <string name="mod_lowbatt_hint">Warns from the battery voltage, which is more reliable than the percentage, and turns the player off cleanly when the battery is empty.</string>
+    <string name="lowbatt_warn_title">Battery low</string>
+    <string name="lowbatt_warn_text">The battery is at %1$.2f V, about 15%% left, whatever the percentage says. Charge soon.</string>
+    <string name="lowbatt_final_title">Battery almost empty</string>
+    <string name="lowbatt_final_text">The battery is at %1$.2f V. The player will turn off in a few minutes unless you plug it in.</string>
+    <string name="lowbatt_off_title">Battery empty</string>
+    <string name="lowbatt_off_text">Turning off in 15 seconds to protect the battery. Plug in to stop this.</string>
     <string name="batt_usage">Usage by app</string>
     <string name="batt_usage_sub">Since the last full charge</string>
     <string name="about_tagline">A cheap little music player, finally done right.</string>
