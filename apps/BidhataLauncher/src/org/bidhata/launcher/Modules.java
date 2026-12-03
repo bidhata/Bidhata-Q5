@@ -20,7 +20,11 @@ final class Modules {
 
     static final List<Module> ALL = Arrays.asList(
             WiredBluetooth.MODULE, KeepAwake.MODULE, PowerSchedule.MODULE, BatteryEstimate.MODULE,
-            ChargerGuard.MODULE, LowBatteryGuard.MODULE);
+            ChargerGuard.MODULE, LowBatteryGuard.MODULE, IdleSaver.RADIOS, IdleSaver.OFF);
+
+    /** Switches that start off: they change what the player does while nobody is using it. */
+    private static final Set<String> DEFAULT_OFF = new HashSet<>(
+            Arrays.asList(IdleSaver.ID_RADIOS, IdleSaver.ID_OFF));
 
     private static final Set<String> running = new HashSet<>();
 
@@ -48,7 +52,7 @@ final class Modules {
             return c.getSharedPreferences(WiredBluetooth.PREFS, Context.MODE_PRIVATE)
                     .getBoolean(WiredBluetooth.KEY_ENABLED, true);
         }
-        return p.getBoolean(id, true);
+        return p.getBoolean(id, !DEFAULT_OFF.contains(id));
     }
 
     static void setEnabled(Context c, String id, boolean on) {

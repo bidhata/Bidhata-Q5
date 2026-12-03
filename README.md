@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Bidhata-Q5 0.5.1 on the TIMMKOO Q5: home screen, lockscreen and Bidhata Player"></p>
+<p align="center"><img src="docs/banner.png" alt="Bidhata-Q5 0.5.2 on the TIMMKOO Q5: home screen, lockscreen and Bidhata Player"></p>
 
 <h1 align="center">Bidhata-Q5</h1>
 
@@ -13,9 +13,9 @@ Android 6.0.1 for the TIMMKOO Q5, built from source and made for listening.</p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/bidhata/Bidhata-Q5/releases/latest"><b>Download 0.5.1</b></a> ·
+  <a href="https://github.com/bidhata/Bidhata-Q5/releases/latest"><b>Download 0.5.2</b></a> ·
   <a href="docs/INSTALL.md"><b>Install guide</b></a> ·
-  <a href="#whats-new-in-051">What's new</a> ·
+  <a href="#whats-new-in-052">What's new</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#what-works">What works</a> ·
   <a href="#build-it-yourself">Build it</a>
@@ -41,9 +41,25 @@ actually reach for.
 
 ---
 
+## What's new in 0.5.2
+
+Two switches for a player that sits unused. While suspended it still draws about 60 mA (a few
+mA is normal); the cause is not found, so these work around it. Both are off by default: More
+→ Power & updates → Background features.
+
+- **Idle: Bluetooth and Wi-Fi off**: after 10 minutes with the screen off and nothing playing,
+  both are switched off, and they come back when the screen turns on. A connected Bluetooth
+  headphone keeps Bluetooth on.
+- **Idle: turn the player off**: after 30 minutes with the screen off, nothing playing and no
+  charger, the player turns off completely (the battery then lasts weeks). The power button
+  starts it again.
+
+Neither does anything while music plays or a charger is connected. To change the delays, set
+`persist.bidhata.idle.radios_min` or `persist.bidhata.idle.off_min` (minutes, 0 = never) over adb.
+
 ## What's new in 0.5.1
 
-The battery percentage now follows the real charge after a long sleep instead of staying too high, and the launcher warns and shuts the player down cleanly when the battery is nearly empty. The unit still draws more than it should while asleep (about 60 mA); the cause is not found yet.
+The battery percentage now follows the real charge after a long sleep instead of staying too high, and the launcher warns and shuts the player down cleanly when the battery is nearly empty.
 
 ## What's new in 0.5.0
 
@@ -218,7 +234,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 </tr>
 <tr>
 <td align="center"><img src="docs/screens/13_settings.png" width="200" alt="Bidhata Settings hub"><br><sub>Settings</sub></td>
-<td align="center"><img src="docs/screens/14_about.png" width="200" alt="About page: Bidhata-Q5 0.5.1"><br><sub>About</sub></td>
+<td align="center"><img src="docs/screens/14_about.png" width="200" alt="About page: Bidhata-Q5 0.5.2"><br><sub>About</sub></td>
 <td align="center"><img src="docs/screens/bootanimation.gif" width="200" alt="Boot animation: the sun rising over the hills"><br><sub>Boot</sub></td>
 </tr>
 </table>
@@ -273,8 +289,8 @@ double-clicking scripts and waiting.
 
 | You have | Do this | Time |
 |---|---|---|
-| Stock TIMMKOO firmware | Download `Bidhata-Q5-0.5.1-pc-install.zip` from [Releases](https://github.com/bidhata/Bidhata-Q5/releases/latest), then run `setup-mtkclient.bat`, `backup.bat` and `install.bat` on a Windows PC. Every write is read back and checked. TWRP comes with it. | About an hour, once |
-| An earlier Bidhata-Q5 | Copy `Bidhata-Q5-0.5.1-update.zip` to the player, tap **More → Power & updates → Restart into TWRP**, install the zip. Music, apps and settings stay. | 15 minutes, no PC |
+| Stock TIMMKOO firmware | Download `Bidhata-Q5-0.5.2-pc-install.zip` from [Releases](https://github.com/bidhata/Bidhata-Q5/releases/latest), then run `setup-mtkclient.bat`, `backup.bat` and `install.bat` on a Windows PC. Every write is read back and checked. TWRP comes with it. | About an hour, once |
+| An earlier Bidhata-Q5 | Copy `Bidhata-Q5-0.5.2-update.zip` to the player, tap **More → Power & updates → Restart into TWRP**, install the zip. Music, apps and settings stay. | 15 minutes, no PC |
 | Second thoughts | `restore-stock.bat` puts your backup back. No backup? [Innioasis Updater CE](https://innioasis.app/guide.html#platform) reinstalls the official firmware. | |
 
 > The first install **erases the player's internal storage** (the microSD card is safe), so
