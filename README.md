@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Bidhata-Q5 0.5.0 on the TIMMKOO Q5: home screen, lockscreen and Bidhata Player"></p>
+<p align="center"><img src="docs/banner.png" alt="Bidhata-Q5 0.5.1 on the TIMMKOO Q5: home screen, lockscreen and Bidhata Player"></p>
 
 <h1 align="center">Bidhata-Q5</h1>
 
@@ -13,9 +13,9 @@ Android 6.0.1 for the TIMMKOO Q5, built from source and made for listening.</p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/bidhata/Bidhata-Q5/releases/latest"><b>Download 0.5.0</b></a> ·
+  <a href="https://github.com/bidhata/Bidhata-Q5/releases/latest"><b>Download 0.5.1</b></a> ·
   <a href="docs/INSTALL.md"><b>Install guide</b></a> ·
-  <a href="#whats-new-in-050">What's new</a> ·
+  <a href="#whats-new-in-051">What's new</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#what-works">What works</a> ·
   <a href="#build-it-yourself">Build it</a>
@@ -40,6 +40,10 @@ actually reach for.
 </p>
 
 ---
+
+## What's new in 0.5.1
+
+The battery percentage now follows the real charge after a long sleep instead of staying too high, and the launcher warns and shuts the player down cleanly when the battery is nearly empty. The unit still draws more than it should while asleep (about 60 mA); the cause is not found yet.
 
 ## What's new in 0.5.0
 
@@ -214,7 +218,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 </tr>
 <tr>
 <td align="center"><img src="docs/screens/13_settings.png" width="200" alt="Bidhata Settings hub"><br><sub>Settings</sub></td>
-<td align="center"><img src="docs/screens/14_about.png" width="200" alt="About page: Bidhata-Q5 0.5.0"><br><sub>About</sub></td>
+<td align="center"><img src="docs/screens/14_about.png" width="200" alt="About page: Bidhata-Q5 0.5.1"><br><sub>About</sub></td>
 <td align="center"><img src="docs/screens/bootanimation.gif" width="200" alt="Boot animation: the sun rising over the hills"><br><sub>Boot</sub></td>
 </tr>
 </table>
@@ -269,8 +273,8 @@ double-clicking scripts and waiting.
 
 | You have | Do this | Time |
 |---|---|---|
-| Stock TIMMKOO firmware | Download `Bidhata-Q5-0.5.0-pc-install.zip` from [Releases](https://github.com/bidhata/Bidhata-Q5/releases/latest), then run `setup-mtkclient.bat`, `backup.bat` and `install.bat` on a Windows PC. Every write is read back and checked. TWRP comes with it. | About an hour, once |
-| An earlier Bidhata-Q5 | Copy `Bidhata-Q5-0.5.0-update.zip` to the player, tap **More → Power & updates → Restart into TWRP**, install the zip. Music, apps and settings stay. | 15 minutes, no PC |
+| Stock TIMMKOO firmware | Download `Bidhata-Q5-0.5.1-pc-install.zip` from [Releases](https://github.com/bidhata/Bidhata-Q5/releases/latest), then run `setup-mtkclient.bat`, `backup.bat` and `install.bat` on a Windows PC. Every write is read back and checked. TWRP comes with it. | About an hour, once |
+| An earlier Bidhata-Q5 | Copy `Bidhata-Q5-0.5.1-update.zip` to the player, tap **More → Power & updates → Restart into TWRP**, install the zip. Music, apps and settings stay. | 15 minutes, no PC |
 | Second thoughts | `restore-stock.bat` puts your backup back. No backup? [Innioasis Updater CE](https://innioasis.app/guide.html#platform) reinstalls the official firmware. | |
 
 > The first install **erases the player's internal storage** (the microSD card is safe), so

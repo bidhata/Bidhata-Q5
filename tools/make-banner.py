@@ -75,7 +75,7 @@ def main():
         y += 50
     tag = font('Roboto-Regular.ttf', 24)
     d.rounded_rectangle([88, y + 22, 88 + 118, y + 62], 20, outline=AMBER, width=2)
-    d.text((107, y + 27), 'v0.5.0', font=tag, fill=AMBER)
+    d.text((107, y + 27), 'v0.5.1', font=tag, fill=AMBER)
 
     shots = [('02_home_playing.png', 290, 690, 205), ('04_lock_playing.png', 300, 960, 140),
              ('05_now_playing.png', 290, 1240, 205)]
