@@ -214,9 +214,9 @@
     <string name="lowbatt_off_title">Battery empty</string>
     <string name="lowbatt_off_text">Turning off in 15 seconds to protect the battery. Plug in to stop this.</string>
     <string name="mod_idle_radios">Idle: Bluetooth and Wi-Fi off</string>
-    <string name="mod_idle_radios_hint">After 10 minutes with the screen off and nothing playing, switches Bluetooth and Wi-Fi off; they come back when the screen turns on. A connected Bluetooth headphone keeps Bluetooth on.</string>
+    <string name="mod_idle_radios_hint">After 10 minutes with the screen off and nothing playing or recording, switches Bluetooth and Wi-Fi off; they come back when the screen turns on. A connected Bluetooth headphone keeps Bluetooth on.</string>
     <string name="mod_idle_off">Idle: turn the player off</string>
-    <string name="mod_idle_off_hint">After 30 minutes with the screen off, nothing playing and no charger, turns the player off completely so the battery lasts for weeks. The power button starts it again.</string>
+    <string name="mod_idle_off_hint">After 30 minutes with the screen off, nothing playing or recording and no charger, turns the player off completely so the battery lasts for weeks. The power button starts it again.</string>
     <string name="batt_usage">Usage by app</string>
     <string name="batt_usage_sub">Since the last full charge</string>
     <string name="about_tagline">A cheap little music player, finally done right.</string>

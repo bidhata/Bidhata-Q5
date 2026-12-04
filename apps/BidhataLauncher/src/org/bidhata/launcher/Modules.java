@@ -22,9 +22,8 @@ final class Modules {
             WiredBluetooth.MODULE, KeepAwake.MODULE, PowerSchedule.MODULE, BatteryEstimate.MODULE,
             ChargerGuard.MODULE, LowBatteryGuard.MODULE, IdleSaver.RADIOS, IdleSaver.OFF);
 
-    /** Switches that start off: they change what the player does while nobody is using it. */
-    private static final Set<String> DEFAULT_OFF = new HashSet<>(
-            Arrays.asList(IdleSaver.ID_RADIOS, IdleSaver.ID_OFF));
+    /** Switches that start off. Empty: the idle savers default to on since 0.5.3. */
+    private static final Set<String> DEFAULT_OFF = new HashSet<>();
 
     private static final Set<String> running = new HashSet<>();
 

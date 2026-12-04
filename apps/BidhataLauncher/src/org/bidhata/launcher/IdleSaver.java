@@ -28,7 +28,10 @@ import android.util.Log;
  * One timer per switch: an exact alarm set when the screen turns off and cancelled when it
  * turns on, so nothing runs in between. The delays are minutes, read at every screen-off from
  * persist.bidhata.idle.radios_min (default 10) and persist.bidhata.idle.off_min (default 30);
- * 0 disables that step. Playing music (any output) postpones both by five minutes.
+ * 0 disables that step. A busy player postpones both by five minutes: any recording (Recorder,
+ * FM, which records the tuner in indirect mode), FM linked straight to the earphones (an audio
+ * patch from the tuner), or sound on the media or alarm stream in the
+ * last 60 s (music, video, read-aloud with its pauses between sentences).
  *
  * Test hooks (not persistent): debug.bidhata.idle.dry=1 logs "would turn off" instead of shutting
  * down; debug.bidhata.idle.nocharger=1 treats a plugged-in cable as no charger.
@@ -137,13 +140,76 @@ final class IdleSaver extends BroadcastReceiver {
 
     private void fire() {
         if (isInteractive(ctx) || isCharging()) return;
-        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-        if (am.isMusicActive()) {
-            Log.i(TAG, "audio is playing: postponed");
+        String busy = busyReason();
+        if (busy != null) {
+            Log.i(TAG, busy + ": postponed");
             arm(BUSY_RETRY_MS);
             return;
         }
         if (radios) radiosOff(); else powerOff();
+    }
+
+    /** Recording sources: DEFAULT..UNPROCESSED (0-9) and RADIO_TUNER (FM in indirect mode). */
+    private static final int[] SOURCES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1998};
+    /** Streams that mean someone is listening: MUSIC (players, video, TTS on Android 6) and ALARM. */
+    private static final int[] STREAMS = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_ALARM};
+    /**
+     * Sound that stopped this recently still counts. Offline read-aloud pauses about twice the
+     * sentence length between sentences (synthesis runs 2-3x slower than real time), so 60 s.
+     */
+    private static final int RECENT_MS = 60000;
+
+    /** AudioSystem.DEVICE_IN_FM_TUNER (hidden constant). */
+    private static final int DEVICE_IN_FM_TUNER = 0x80000000 | 0x2000;
+
+    /**
+     * FM on earphones does not record or play a stream: FmService links the tuner straight to the
+     * earphones with an audio patch. A patch whose source is the FM tuner = FM is playing.
+     */
+    private static boolean fmPatchActive() {
+        try {
+            return fmPatchActiveOrThrow();
+        } catch (Exception e) {
+            Log.w(TAG, "audio patch check failed", e);
+            return false;
+        }
+    }
+
+    private static boolean fmPatchActiveOrThrow() throws Exception {
+        java.util.ArrayList<Object> patches = new java.util.ArrayList<>();
+        AudioManager.class.getMethod("listAudioPatches", java.util.ArrayList.class).invoke(null, patches);
+        for (Object p : patches) {
+            Object[] srcs = (Object[]) p.getClass().getMethod("sources").invoke(p);
+            if (srcs == null) continue;
+            for (Object cfg : srcs) {
+                Object port = cfg.getClass().getMethod("port").invoke(cfg);
+                if (port == null || !"android.media.AudioDevicePort".equals(port.getClass().getName())) continue;
+                if ((Integer) port.getClass().getMethod("type").invoke(port) == DEVICE_IN_FM_TUNER) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Why the player is in use, or null if it is idle. */
+    private String busyReason() {
+        try {
+            Class<?> as = Class.forName("android.media.AudioSystem");
+            java.lang.reflect.Method src = as.getMethod("isSourceActive", int.class);
+            for (int s : SOURCES) {
+                if ((Boolean) src.invoke(null, s)) return "recording (source " + s + ")";
+            }
+            java.lang.reflect.Method st = as.getMethod("isStreamActive", int.class, int.class);
+            for (int s : STREAMS) {
+                if ((Boolean) st.invoke(null, s, RECENT_MS)) return "audio (stream " + s + ")";
+            }
+            if (fmPatchActive()) return "FM (direct to earphones)";
+            return null;
+        } catch (Exception e) {
+            // hidden API not reachable: fall back to the public check, never treat errors as idle
+            Log.w(TAG, "AudioSystem check failed, using isMusicActive", e);
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            return am.isMusicActive() ? "audio" : null;
+        }
     }
 
     private void radiosOff() {
