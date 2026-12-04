@@ -9,6 +9,7 @@ cid=$(cat /sys/block/mmcblk0/device/cid)
 
 # print 6 raw bytes from a hex string, first octet made locally-administered unicast
 # (toybox printf has a broken %o, so only \xHH escapes are used)
+# dd is always toybox's: toolbox dd (which a clean build links as dd) refuses conv=notrunc
 hexdigit() { echo 0123456789abcdef | cut -c$(( $1 + 1 )); }
 raw6() {
     first=1
@@ -21,10 +22,10 @@ raw6() {
         printf "\\x$x"
     done
 }
-hex6() { dd if=$1 bs=1 skip=$2 count=6 2>/dev/null | od -An -tx1 | tr -d ' \n'; }
+hex6() { toybox dd if=$1 bs=1 skip=$2 count=6 2>/dev/null | od -An -tx1 | tr -d ' \n'; }
 
 if [ -f $F/WIFI ] && [ "$(hex6 $F/WIFI 4)" = "000000000000" ]; then
-    raw6 $(echo -n "$cid" | md5sum | cut -c1-12) | dd of=$F/WIFI bs=1 seek=4 conv=notrunc 2>/dev/null
+    raw6 $(echo -n "$cid" | md5sum | cut -c1-12) | toybox dd of=$F/WIFI bs=1 seek=4 conv=notrunc 2>/dev/null
     log -t q5_mac "wifi mac set from emmc cid"
 fi
 # Bluetooth: MediaTek's BT library only accepts a complete BT_Addr record (address plus voice/
@@ -35,7 +36,7 @@ if [ -f $F/BT_Addr ] && [ -f $T ]; then
     cur=$(hex6 $F/BT_Addr 0)
     if [ "$cur" = "000046658201" ] || [ "$cur" = "000000000000" ]; then
         cat $T > $F/BT_Addr
-        raw6 $(echo -n "${cid}bt" | md5sum | cut -c1-12) | dd of=$F/BT_Addr bs=1 seek=0 conv=notrunc 2>/dev/null
+        raw6 $(echo -n "${cid}bt" | md5sum | cut -c1-12) | toybox dd of=$F/BT_Addr bs=1 seek=0 conv=notrunc 2>/dev/null
         log -t q5_mac "bt address set from emmc cid"
     fi
     # the bluetooth user must be able to reach and update the record
