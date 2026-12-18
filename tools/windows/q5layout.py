@@ -86,7 +86,9 @@ def entries(sec):
 
 def find_table(d):
     """mtkclient address of the MBR, the MBR entries, EBR1 address and EBR1 entries."""
-    for base in (DUMP_START, 0):
+    # the two known places first, then every 128 KiB boundary (MediaTek partitions are aligned
+    # to that) up to the end of the image scan; issue #1's player has it at 0xb80000
+    for base in [DUMP_START, 0] + list(range(d.lo, 0x6800000, 0x20000)):
         mbr = entries(d.read(base, SECTOR))
         if not mbr:
             continue

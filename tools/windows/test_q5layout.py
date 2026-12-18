@@ -81,6 +81,18 @@ def main():
             print('%s  %s: layout %s, bootloader %s' % ('ok  ' if ok else 'FAIL', name, layout, lk))
             fails += not ok
 
+        # issue #1 (Q5-WV8.02): lk, boot, recovery and logo all sit 0x380000 above ours, so the
+        # table is expected at 0xb80000. It must be found and reported, and still not installable.
+        d = os.path.join(tmp, 'shifted')
+        make(d, base=0xB80000)
+        with contextlib.redirect_stdout(io.StringIO()):
+            q5layout.main(d)
+        rep = read(d, 'partitions.txt').decode()
+        ok = ('MBR at 0xb80000, EBR1 at 0xc00000' in rep and read(d, 'ebr1.bin') == sector(EBR1_STOCK)
+              and read(d, 'layout.txt').strip() == b'unknown' and read(d, 'nvram.bin') is None)
+        print('%s  table at 0xb80000: found and reported, layout unknown' % ('ok  ' if ok else 'FAIL'))
+        fails += not ok
+
         # install.bat on an older backup: --check writes the results and changes nothing else
         d = os.path.join(tmp, 'check')
         make(d, base=0, head=False)

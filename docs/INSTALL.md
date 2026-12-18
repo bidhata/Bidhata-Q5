@@ -85,7 +85,9 @@ player (Wi-Fi and Bluetooth calibration). **Don't skip it.**
 If it says *install.bat will stop*, your Q5 is set up differently from the tested ones.
 Nothing was changed. Open an Issue on GitHub and attach `backup\partitions.txt`: it lists
 where things are on the player and holds nothing personal. Don't attach the other files in
-`backup`; some of them are unique to your player.
+`backup`; some of them are unique to your player. If you're asked later to check the backup
+again, put it back in the `backup` folder and run **`layout.bat`**: it rewrites
+`partitions.txt` from the backup in a few seconds, without the player.
 
 Why the reset hole? The player only listens for the PC during the first few seconds after it
 starts. The reset hole restarts it on cue, whether it was on, off, or stuck.
