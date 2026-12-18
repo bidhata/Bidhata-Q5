@@ -13,8 +13,9 @@ Issue on GitHub. Don't improvise; most problems are easy to fix if you stop earl
 | Bidhata-Q5, and you want stock back | **Part C** | Yes, Windows |
 | TIMMKOO's T-ROM 5.0, or anything else | Not supported yet: open an Issue first | |
 
-`backup.bat` checks which bootloader your player has, and `install.bat` stops if it's one
-Bidhata hasn't been tested with. That's on purpose.
+`backup.bat` checks where your player keeps its partition table and which bootloader it has.
+`install.bat` stops if either is different from the players Bidhata has been tested on. That's
+on purpose: some newer Q5s are set up differently inside.
 
 Why a PC the first time? Bidhata needs a bigger system partition than stock has, so the
 first install also rewrites the player's partition table. That can only be done over USB from
@@ -80,6 +81,11 @@ player (Wi-Fi and Bluetooth calibration). **Don't skip it.**
 4. Reading takes 10–15 minutes. Don't touch the cable.
 5. When it says *Backup done*, unplug. The player starts normally (or press reset).
 6. **Copy the `backup` folder somewhere else as well**: a USB stick or a cloud drive.
+
+If it says *install.bat will stop*, your Q5 is set up differently from the tested ones.
+Nothing was changed. Open an Issue on GitHub and attach `backup\partitions.txt`: it lists
+where things are on the player and holds nothing personal. Don't attach the other files in
+`backup`; some of them are unique to your player.
 
 Why the reset hole? The player only listens for the PC during the first few seconds after it
 starts. The reset hole restarts it on cue, whether it was on, off, or stuck.
@@ -195,6 +201,11 @@ Move the whole folder to `C:\Q5` and run the script from there.
 **First start is stuck on the boot animation for more than 15 minutes**
 Hold Power 10 seconds to restart it. If it happens again, run `install.bat` again; it
 clears the old data that sometimes confuses a first start.
+
+**`install.bat` says "This player is set up differently"**
+Your backup shows a partition table or bootloader Bidhata hasn't been tested with, so the
+installer would write to the wrong places. Open an Issue and attach `backup\partitions.txt`.
+Please don't get around it with `install.bat nobackup`.
 
 **TWRP says "this player still has the stock partition layout"**
 The update zip only updates. Do Part A first.

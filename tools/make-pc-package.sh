@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 P=$W/Bidhata-Q5-$VER
 mkdir -p "$P"
-cp "$HERE"/windows/*.bat "$HERE"/windows/q5-usb-driver.cfg "$P/"
+cp "$HERE"/windows/*.bat "$HERE"/windows/q5layout.py "$HERE"/windows/q5-usb-driver.cfg "$P/"
 ln -s "$(realpath "$BOOT")" "$P/boot.img"; ln -s "$(realpath "$SYS")" "$P/system.img"
 ln -s "$(realpath "$TWRP")" "$P/twrp-q5.img"
 # Bidhata's partition table starts from TIMMKOO's own Android 5 one

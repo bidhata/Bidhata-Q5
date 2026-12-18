@@ -3,7 +3,7 @@ rem First install of Bidhata-Q5 from a PC: works from stock firmware or any earl
 rem Writes the Bidhata partition table, TWRP, boot and system, and clears cache and data.
 rem The player's bootloader (preloader, lk) is never touched.
 setlocal
-set "LK=" & set "OK="
+set "LK=unknown" & set "LAYOUT=unknown" & set "OK="
 call "%~dp0_common.bat" || (pause & exit /b 1)
 for %%F in (ebr1-q5.bin twrp-q5.img boot.img system.img zeros-1m.bin) do (
     if not exist "%HERE%%%F" (echo  Missing file: %%F. Unpack the whole package again. & pause & exit /b 1)
@@ -16,14 +16,25 @@ if /i not "%~1"=="nobackup" (
         echo  No backup found. Run backup.bat first: it is your way back to stock.
         pause & exit /b 1
     )
+    rem older backups guessed where things are; check them properly now
+    if not exist "%HERE%backup\partitions.txt" "%PY%" "%HERE%q5layout.py" --check "%HERE%backup" > "%HERE%backup\layout.log" 2>&1
     if exist "%HERE%backup\bootloader.txt" set /p LK=<"%HERE%backup\bootloader.txt"
+    if exist "%HERE%backup\layout.txt" set /p LAYOUT=<"%HERE%backup\layout.txt"
 )
-if /i not "%~1"=="nobackup" if not "%LK%"=="stock" (
-    echo.
-    echo  This player's bootloader is one Bidhata-Q5 hasn't been tested with.
-    echo  Stopping here to keep your player safe. Please open an Issue on GitHub.
-    pause & exit /b 1
-)
+rem The addresses below are only right for the stock or Bidhata partition table at 0x800000.
+rem backup.bat checks that; "unknown" means somewhere else, and writing would hit other data.
+if /i "%~1"=="nobackup" goto checked
+if not "%LK%"=="stock" goto unsupported
+if "%LAYOUT%"=="stock" goto checked
+if "%LAYOUT%"=="bidhata" goto checked
+:unsupported
+echo.
+echo  This player is set up differently from the ones Bidhata-Q5 has been tested
+echo  with ^(bootloader: %LK%, partition layout: %LAYOUT%^).
+echo  Stopping here to keep your player safe. Nothing was changed.
+echo  Please open an Issue on GitHub and attach backup\partitions.txt.
+pause & exit /b 1
+:checked
 echo.
 echo  ==================================================================
 echo   INSTALL BIDHATA-Q5

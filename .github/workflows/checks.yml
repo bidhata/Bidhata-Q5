@@ -21,6 +21,9 @@ jobs:
           shellcheck -S error extract-files.sh patches/apply.sh tools/*.sh rootdir/bin/*.sh
           shellcheck -s sh -S warning tools/update-zip/update-binary
 
+      - name: Backup layout detection
+        run: python3 tools/windows/test_q5layout.py
+
       - name: Bundled app links still answer
         run: |
           while read -r name sum url; do
