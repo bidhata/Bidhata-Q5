@@ -14,8 +14,9 @@ Issue on GitHub. Don't improvise; most problems are easy to fix if you stop earl
 | TIMMKOO's T-ROM 5.0, or anything else | Not supported yet: open an Issue first | |
 
 `backup.bat` checks where your player keeps its partition table and which bootloader it has.
-`install.bat` stops if either is different from the players Bidhata has been tested on. That's
-on purpose: some newer Q5s are set up differently inside.
+Some newer Q5s have a different memory chip and keep everything 3.5 MB further along; the
+scripts find that and write to the matching places. `install.bat` stops if the partition
+table itself is one Bidhata doesn't know. That's on purpose.
 
 Why a PC the first time? Bidhata needs a bigger system partition than stock has, so the
 first install also rewrites the player's partition table. That can only be done over USB from
@@ -81,6 +82,10 @@ player (Wi-Fi and Bluetooth calibration). **Don't skip it.**
 4. Reading takes 10–15 minutes. Don't touch the cable.
 5. When it says *Backup done*, unplug. The player starts normally (or press reset).
 6. **Copy the `backup` folder somewhere else as well**: a USB stick or a cloud drive.
+
+If it says *NOTE: this player's bootloader is a different version*, you can go on, but your
+player is in less-tested territory: Bidhata has not been started with that bootloader yet. If
+the player doesn't start after the install, `restore-stock.bat` puts your backup back.
 
 If it says *install.bat will stop*, your Q5 is set up differently from the tested ones.
 Nothing was changed. Open an Issue on GitHub and attach `backup\partitions.txt`: it lists

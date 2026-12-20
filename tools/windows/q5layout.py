@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 # Works out where things are in a backup made by backup.bat, instead of assuming the layout of
 # the Q5s Bidhata was developed on. Run by backup.bat:  q5layout.py <backup folder>
-# install.bat runs it with --check on older backups (no partitions.txt): that only writes the
-# three .txt results and leaves the backup's files and SHA256SUMS.txt alone.
+# install.bat, restore-stock.bat and layout.bat run it with --check on existing backups: that
+# writes the .txt results (and ebr1.bin if missing or different) and leaves the other files and
+# SHA256SUMS.txt alone.
 #
-# On those players the partition table (MBR) sits at mtkclient address 0x800000 and the first
-# 8 MiB of the eMMC are blank. Other Q5s (newer firmware, another eMMC chip) may have it at 0.
-# install.bat and restore-stock.bat write at fixed addresses that are only right in the first
-# case, so this script finds the MBR, follows it to EBR1, finds the bootloader (lk) by its
-# MediaTek header, and writes:
+# MediaTek puts the partition table (MBR) at linear address 20 MiB. mtkclient addresses the
+# eMMC's user area, which starts after the chip's boot1 + boot2 + RPMB areas, so the MBR sits
+# at 0x1400000 minus their size: 0x800000 on the players Bidhata was made on (4 + 4 + 4 MiB),
+# 0xb80000 on issue #1's (RPMB 512 KiB). Preloader, lk and the kernel all subtract the same
+# amount at run time, so every partition moves by the same shift. This script finds the MBR,
+# follows it to EBR1, finds the bootloader (lk) by its MediaTek header, and writes:
 #   layout.txt      stock | bidhata | unknown   (unknown: the scripts must not write)
-#   bootloader.txt  stock | other | notfound
+#   base.txt        where the MBR is (known layouts only); install/restore add base - 0x800000
+#   bootloader.txt  stock | other | misplaced | notfound   (other: a different lk where the
+#                   table says lk is; misplaced: an lk somewhere else)
 #   ebr1.bin, lk-head.bin           cut from the dump where they were found
 #   nvram.bin, protect_f/_s.bin     the calibration, cut from the dump (known layouts only)
 #   partitions.txt  the map it found; no personal data, safe to attach to a GitHub Issue
@@ -35,7 +39,8 @@ LK_HEAD = 0x40000
 STOCK_PARTS = [('nvram', 0x400000, 0x500000), ('protect_f', 0x900000, 0xA00000),
                ('protect_s', 0x1300000, 0xA00000)]
 UBOOT_OFF = 0x1D20000
-EBR1_ADDR = DUMP_START + 0x80000   # where install.bat writes it and restore-stock.bat checks it
+EBR1_OFF = 0x80000                 # EBR1 right after the MBR, where install.bat writes it
+MBR_LINEAR = 0x1400000             # the MBR can't sit later than this (user-area header >= 0)
 MTK_MAGIC = b'\x88\x16\x88\x58'
 
 
@@ -147,14 +152,25 @@ def main(folder, check_only=False):
 def report(d, folder, check_only):
     rep = ['Bidhata-Q5 backup map (addresses are mtkclient addresses)', '']
 
+    def read_file(name):
+        p = os.path.join(folder, name)
+        if not os.path.exists(p):
+            return None
+        with open(p, 'rb') as f:
+            return f.read()
+
     def save(name, data, result=False):
-        if check_only and not result:
+        # --check leaves the backup's files alone, except ebr1.bin: restore-stock.bat checks its
+        # restore against it, and a backup from an older script may lack it or hold a cut from
+        # the wrong place. It is only a copy of what q5-backup.bin holds where the table is.
+        if check_only and not result and not (name == 'ebr1.bin' and read_file(name) != data):
             return
         with open(os.path.join(folder, name), 'wb') as f:
             f.write(data)
 
     t = find_table(d)
     layout, lk_state = 'unknown', 'notfound'
+    base_ok = False
     if not t:
         rep.append('Partition table: NOT FOUND' + ('' if d.head else
                    ' (old backup without head.bin: run the new backup.bat)'))
@@ -165,8 +181,10 @@ def report(d, folder, check_only):
         save('ebr1.bin', ebr_sec)
         e_hash = sha(ebr_sec)
         known = EBR1_KNOWN.get(e_hash)
-        # the install and restore scripts write and check EBR1 at this one address
-        if known and base == DUMP_START and ebr_addr == EBR1_ADDR:
+        # the install and restore scripts write EBR1 right after the MBR and add the shift
+        # (base - 0x800000) to every address; the backup starts at 0x800000, so base can't be lower
+        base_ok = DUMP_START <= base <= MBR_LINEAR and base % 0x20000 == 0
+        if known and base_ok and ebr_addr == base + EBR1_OFF:
             layout = known
         rep.append('MBR at %#x, EBR1 at %#x (sha256 %s, %s)' % (
             base, ebr_addr, e_hash, known or 'not a known table'))
@@ -180,6 +198,9 @@ def report(d, folder, check_only):
                 continue
             size = 'to the end' if n >= 0x80000000 else '%d MiB' % (n * SECTOR >> 20)
             rep.append('  EBR1 %d: type %02x at %#x, %s' % (i, ty, base + (ebr_lba + st) * SECTOR, size))
+        if layout != 'unknown' and base != DUMP_START:
+            rep.append('  (everything sits %#x further along than on the players Bidhata was'
+                       ' made on)' % (base - DUMP_START))
         # the scatter offsets of the calibration are only known for the tested tables
         if layout != 'unknown':
             for name, off, n in STOCK_PARTS:
@@ -197,10 +218,10 @@ def report(d, folder, check_only):
         save('lk-head.bin', head)
         lk_state = 'stock' if sha(head) == LK_STOCK else 'other'
         where = ''
-        if lk_state == 'stock' and lk_addr != DUMP_START + UBOOT_OFF:
-            lk_state, where = 'other', ', but not where install.bat expects it'
+        if base is None or lk_addr != base + UBOOT_OFF:
+            lk_state, where = 'misplaced', ', not where the partition table puts lk'
         rep.append('Bootloader (lk) at %#x, first 256 KiB sha256 %s (%s%s)' % (
-            lk_addr, sha(head), lk_state, where))
+            lk_addr, sha(head), 'stock' if sha(head) == LK_STOCK else 'other', where))
     else:
         rep.append('Bootloader (lk): NOT FOUND in the backup')
 
@@ -217,6 +238,11 @@ def report(d, folder, check_only):
     rep.append('Result: layout %s, bootloader %s' % (layout, lk_state))
 
     save('layout.txt', (layout + '\r\n').encode(), True)
+    base_txt = os.path.join(folder, 'base.txt')
+    if layout != 'unknown':
+        save('base.txt', ('%#x\r\n' % base).encode(), True)
+    elif os.path.exists(base_txt):
+        os.remove(base_txt)
     save('bootloader.txt', (lk_state + '\r\n').encode(), True)
     save('partitions.txt', ('\r\n'.join(rep) + '\r\n').encode(), True)
     print('\n'.join(rep))

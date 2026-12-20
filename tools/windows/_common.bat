@@ -28,6 +28,27 @@ rem a leftover session file from an earlier run makes mtkclient talk to a dead s
 if exist .state del .state
 exit /b 0
 
+:base
+rem SHIFT = how much further along this player keeps everything than the players Bidhata was
+rem made on (backup\base.txt, written by q5layout.py, minus 0x800000). No base.txt: 0.
+set "BASE=0x800000"
+if exist "%HERE%backup\base.txt" set /p BASE=<"%HERE%backup\base.txt"
+set /a "SHIFT=%BASE%-0x800000" 2>nul || set "SHIFT=-1"
+if %SHIFT% LSS 0 goto badbase
+if %SHIFT% GTR 12582912 goto badbase
+exit /b 0
+:badbase
+echo.
+echo  backup\base.txt doesn't look right ^(%BASE%^). Run layout.bat, then try again.
+exit /b 1
+
+:addr
+rem %2 = address %3 moved by SHIFT, in hex (0x...)
+set /a "_a=%~3+SHIFT"
+cmd /c exit /b %_a%
+set "%2=0x%=ExitCode%"
+exit /b 0
+
 :connect
 echo.
 echo  ------------------------------------------------------------------

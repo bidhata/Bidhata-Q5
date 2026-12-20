@@ -39,7 +39,12 @@ if exist "%OUT%\bootloader.txt" set /p LK=<"%OUT%\bootloader.txt"
 echo.
 echo  Backup done. Partition layout: %LAYOUT%.  Bootloader: %LK%.
 if "%LAYOUT%"=="unknown" goto notsupported
-if not "%LK%"=="stock" goto notsupported
+if "%LK%"=="stock" goto done
+if not "%LK%"=="other" goto notsupported
+echo.
+echo  NOTE: this player's bootloader is a different version from the one Bidhata-Q5
+echo  was tested with. install.bat will still work, but it is not known whether that
+echo  bootloader starts Bidhata. Keep this backup: restore-stock.bat puts it back.
 goto done
 
 :notsupported
