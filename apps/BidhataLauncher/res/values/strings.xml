@@ -165,6 +165,12 @@
     <string name="seconds">%1$d seconds</string>
     <string name="minutes">%1$d min</string>
     <string name="display_sub">Brightness %1$d%% · off after %2$s</string>
+    <string name="touch_offset">Vertical touch adjustment</string>
+    <string name="touch_offset_hint">If taps land above your finger, move them down.</string>
+    <string name="touch_default">No adjustment</string>
+    <string name="touch_down">Down %1$d</string>
+    <string name="touch_up">Up %1$d</string>
+    <string name="touch_failed">Could not change touch alignment. Your current setting was kept.</string>
     <string name="display_note">The screen uses more battery than anything else. A short timeout and lower brightness add hours of playback.</string>
     <string name="hub_battery">Battery</string>
     <string name="storage_free">%1$s free</string>

@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 public class SettingsHubActivity extends Activity {
 
     private View wifi, bt, display, battery, storage;
+    private android.os.AsyncTask<Void, Void, String[]> summaries;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -42,11 +43,24 @@ public class SettingsHubActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        Rows.setSub(wifi, WifiActivity.summary(this));
-        Rows.setSub(bt, BluetoothActivity.summary(this));
-        Rows.setSub(display, DisplayActivity.summary(this));
-        Rows.setSub(battery, BatteryActivity.summary(this));
-        Rows.setSub(storage, StorageActivity.summary(this));
+        // Show the menu immediately. Even statfs and the radio service calls can block on a Q5.
+        final android.content.Context c = getApplicationContext();
+        summaries = new android.os.AsyncTask<Void, Void, String[]>() {
+            @Override protected String[] doInBackground(Void... unused) {
+                return new String[] { WifiActivity.summary(c), BluetoothActivity.summary(c),
+                        DisplayActivity.summary(c), BatteryActivity.summary(c), StorageActivity.summary(c) };
+            }
+            @Override protected void onPostExecute(String[] s) {
+                Rows.setSub(wifi, s[0]); Rows.setSub(bt, s[1]); Rows.setSub(display, s[2]);
+                Rows.setSub(battery, s[3]); Rows.setSub(storage, s[4]);
+            }
+        }.execute();
+    }
+
+    @Override
+    protected void onPause() {
+        summaries.cancel(false);
+        super.onPause();
     }
 
     private View add(LinearLayout col, int label, final Class<?> page) {

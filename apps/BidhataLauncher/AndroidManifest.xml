@@ -37,6 +37,7 @@
     <!-- Android 6 only reports new Bluetooth devices to holders of this; granted by the launcher itself -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <uses-permission android:name="android.permission.SET_INPUT_CALIBRATION" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- the setup wizard marks LineageOS's own "setup done" flag; signature|privileged -->

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bidhata-Q5 first-boot defaults chosen for battery life on a music player. -->
 <resources>
+    <!-- The only bundled IME has a locale-neutral subtype. Name it explicitly on first setup. -->
+    <string name="def_input_method" translatable="false">rkr.simplekeyboard.inputmethod/.latin.LatinIME</string>
+    <string name="def_enable_input_methods" translatable="false">rkr.simplekeyboard.inputmethod/.latin.LatinIME</string>
     <!-- no GPS driver on this unit: keep location off -->
     <string name="def_location_providers_allowed" translatable="false"></string>
     <!-- Wi-Fi sleeps when the screen is off (0 = default policy); saves battery during local playback -->

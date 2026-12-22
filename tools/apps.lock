@@ -1,4 +1,4 @@
-# Apps installed on first boot (copied to /system/preinstall, installed by q5_preinstall.sh).
+# Bundled apps: Simple Keyboard is a system IME; q5_preinstall.sh installs the others.
 # One line per app: file name, sha256, download URL(s). tools/fetch-apps.sh checks every hash.
 # To add or update an app: drop the APK in, run `sha256sum`, add a line, done.
 rkr.simplekeyboard.inputmethod_137.apk   4379adc009c34a7fafac92ece1c3a3b42e54c05fa2d146f20f4d869f72b076ab  fdroid

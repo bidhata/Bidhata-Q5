@@ -7,13 +7,12 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.net.NetworkInfo;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiConfiguration;
-import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.text.InputType;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -23,8 +22,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The Wi-Fi switch and network list, shared by the Wi-Fi page and the setup wizard.
@@ -97,26 +98,30 @@ final class WifiList {
             @Override public int compare(ScanResult x, ScanResult y) { return y.level - x.level; }
         });
         final String now = WifiActivity.current(wifi);
-        NetworkInfo.DetailedState st = WifiInfo.getDetailedStateOf(wifi.getConnectionInfo().getSupplicantState());
 
+        Set<String> savedNames = new HashSet<>();
+        List<WifiConfiguration> configured = wifi.getConfiguredNetworks();
+        if (configured != null) {
+            for (WifiConfiguration c : configured) savedNames.add(WifiActivity.unquote(c.SSID));
+        }
         if (now != null) {
             list.addView(Rows.heading(a, a.getString(R.string.wifi_connected)));
-            list.addView(entry(now, describe(best.get(now), true, st), best.get(now)));
+            list.addView(entry(now, describe(best.get(now), true, true), best.get(now)));
         }
         list.addView(Rows.heading(a, a.getString(R.string.wifi_nearby)));
         int shown = 0;
         for (ScanResult r : nets) {
             if (r.SSID.equals(now)) continue;
-            list.addView(entry(r.SSID, describe(r, false, null), r));
+            list.addView(entry(r.SSID, describe(r, false, savedNames.contains(r.SSID)), r));
             shown++;
         }
         if (shown == 0) list.addView(Rows.row(a, a.getString(R.string.wifi_scanning), null, null));
     }
 
-    private String describe(ScanResult r, boolean connected, NetworkInfo.DetailedState st) {
+    private String describe(ScanResult r, boolean connected, boolean saved) {
         StringBuilder s = new StringBuilder();
         if (connected) s.append(a.getString(R.string.wifi_connected));
-        else if (saved(r == null ? null : r.SSID) != null) s.append(a.getString(R.string.wifi_saved));
+        else if (saved) s.append(a.getString(R.string.wifi_saved));
         if (r != null) {
             if (s.length() > 0) s.append(" · ");
             int bars = WifiManager.calculateSignalLevel(r.level, 4) + 1;
@@ -175,12 +180,16 @@ final class WifiList {
         final EditText pass = new EditText(a);
         pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pass.setHint(R.string.wifi_password);
-        new AlertDialog.Builder(a, R.style.Theme_Bidhata_Dialog)
+        final AlertDialog dialog = new AlertDialog.Builder(a, R.style.Theme_Bidhata_Dialog)
                 .setTitle(ssid).setView(pass)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.wifi_connect, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { join(ssid, sec, pass.getText().toString()); }
-                }).show().setCanceledOnTouchOutside(true);
+                }).create();
+        pass.requestFocus();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        dialog.show();
     }
 
     private void join(String ssid, Sec sec, String password) {

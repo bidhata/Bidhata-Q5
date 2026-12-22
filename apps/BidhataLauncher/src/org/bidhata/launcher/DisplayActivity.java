@@ -75,6 +75,7 @@ public class DisplayActivity extends Activity {
             @Override public void onClick(View v) { pickScale(); }
         });
         col.addView(textRow);
+        TouchOffset.addRow(this, col);
         bootRow = Rows.row(this, getString(R.string.bootname_title), BootName.current(this), new View.OnClickListener() {
             @Override public void onClick(View v) { askBootName(); }
         });

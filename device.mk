@@ -109,6 +109,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/lib/libfmcust.so:system/lib/libfmcust.so
 
+# Make the only keyboard available to Android before the first setup screen.
+PRODUCT_PACKAGES += SimpleKeyboard
+
 # Free apps installed on first boot as normal (updatable) apps, see q5_preinstall.sh
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/bin/q5_preinstall.sh:system/bin/q5_preinstall.sh \
@@ -116,7 +119,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/bin/q5_sleepcpu.sh:system/bin/q5_sleepcpu.sh \
     $(LOCAL_PATH)/rootdir/bin/q5_chargecap.sh:system/bin/q5_chargecap.sh \
     $(LOCAL_PATH)/prebuilt/media/bidhata_boot_base.zip:system/media/bidhata_boot_base.zip \
-    $(LOCAL_PATH)/prebuilt/preinstall/rkr.simplekeyboard.inputmethod_137.apk:system/preinstall/rkr.simplekeyboard.inputmethod_137.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/me.zhanghai.android.files_40.apk:system/preinstall/me.zhanghai.android.files_40.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/net.gsantner.markor_164.apk:system/preinstall/net.gsantner.markor_164.apk \
     $(LOCAL_PATH)/prebuilt/preinstall/org.coolreader_32582.apk:system/preinstall/org.coolreader_32582.apk \

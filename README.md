@@ -121,7 +121,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 ### Bidhata Player
 
 - **Flick's Rust audio engine**: FLAC, ALAC, WAV, AIFF, WavPack, DSD (DSF/DFF), Opus, Ogg Vorbis, MP3 and AAC,
-  **gapless**, bit-perfect to a USB DAC.
+  with gapless playback.
 - **Library** with albums, artists, folders, search (Bengali and Hindi work too), favourites,
   history, duplicates and **CUE sheets** shown as albums.
 - **Lyrics** (synced when available), a visualizer, waveform seek bar, album colours and a
@@ -146,7 +146,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 - **60 volume steps**, a **maximum volume per output**, **headphone profiles**, a **sleep
   timer**, crossfeed, and Android's high-quality resampler.
 - **Louder speaker**: the stock volume table held the amp 11 dB below its limit; now it's 3 dB.
-- **USB DACs** work through an OTG adapter.
+- **USB audio** uses Android’s audio mixer and requires a USB host (OTG) connection.
 
 </td>
 </tr>
@@ -253,7 +253,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 
 | Feature | Status |
 |---|---|
-| Wired audio, speaker | Works |
+| Wired audio, speaker | Wired works; speaker works on the development Q5. A Q5-WV8.02 owner reports a silent speaker. |
 | Bluetooth LDAC / AAC / SBC XQ / SBC | Works |
 | EQ, AutoEQ, bass boost for every app | Works |
 | Wi-Fi, Wi-Fi Share | Works |
@@ -264,7 +264,7 @@ The full list of changes is in the [release notes](https://github.com/bidhata/Bi
 | Charging, also when switched off | Works, 1 A limit and charger warning |
 | Scheduled power on / off | Works |
 | microSD, USB drives (OTG), file transfer to a PC | Works |
-| USB DAC (OTG) | Should work; reports welcome |
+| USB DAC (OTG) | Playback on Q5-WV8.02 is unverified; the issue reporter’s DACs were silent on 0.5.3. |
 | SELinux | Permissive for now |
 
 > **Charging:** use a plain 5 V USB charger (1–2 A) or a PC port. The Q5 can't fast-charge, so

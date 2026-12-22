@@ -135,6 +135,42 @@ public class HomeActivity extends Activity {
         if (savedInstanceState == null) entrance();
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Android tags Home key launches. Only a press on the visible home screen is a
+        // shortcut: from another app, the first press must still take you home.
+        if (Intent.ACTION_MAIN.equals(intent.getAction()) && intent.hasCategory(Intent.CATEGORY_HOME)
+                && intent.getBooleanExtra("android.intent.extra.FROM_HOME_KEY", false)
+                && (intent.getFlags() & Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) == 0
+                && hasWindowFocus() && !LockActivity.locked && !Setup.needed(this)) {
+            openMusicTile();
+        }
+    }
+
+    @Override
+    public boolean onKeyUp(int code, android.view.KeyEvent e) {
+        // Some bezels have only the Back touch key. At the launcher root it had no action.
+        if (code == android.view.KeyEvent.KEYCODE_BACK && e.getScanCode() == 158
+                && e.getDevice() != null && "mtk-tpd".equals(e.getDevice().getName())
+                && e.isTracking() && !e.isCanceled() && hasWindowFocus()
+                && !LockActivity.locked && !Setup.needed(this)) {
+            openMusicTile();
+            return true;
+        }
+        return super.onKeyUp(code, e);
+    }
+
+    private void openMusicTile() {
+        for (HomeConfig.Tile tile : HomeConfig.tiles()) {
+            if ("music".equals(tile.icon) && tile.apps.length != 0 && tile.action == null) {
+                launchFirst(tile.apps);
+                return;
+            }
+        }
+        openPlayer();
+    }
+
     /** Fills the tile slots from the home config (the user's file, or the built-in default). */
     private void bindTiles() {
         java.util.List<HomeConfig.Tile> tiles = HomeConfig.tiles();

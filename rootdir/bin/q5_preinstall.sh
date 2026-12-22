@@ -69,25 +69,8 @@ for apk in /system/preinstall/*.apk; do
     fi
 done
 
-KB=rkr.simplekeyboard.inputmethod
-# Its look for a 2.8" screen, once: "Material Dark Border" (theme 2) at 85 % height, the values its
-# own settings screen writes. Merged into its settings file, which it may already have made.
-# Done before switching to it: stopping the keyboard right after the switch can undo the switch.
-# Hide it with Back (the right-arrow key under the screen).
-PD=/data/data/$KB/shared_prefs
-PF=$PD/${KB}_preferences.xml
-if pm path $KB >/dev/null 2>&1 && [ -d /data/data/$KB ] && ! grep -qxF "sk:v1" "$MARK"; then
-    am force-stop $KB
-    own=$(stat -c %u:%g /data/data/$KB)
-    mkdir -p $PD
-    [ -f $PF ] || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > $PF
-    sed -i '/name="pref_keyboard_height"/d; /name="pref_keyboard_theme_20140509"/d' $PF
-    sed -i 's#</map>#    <float name="pref_keyboard_height" value="0.85" />\
-    <string name="pref_keyboard_theme_20140509">2</string>\
-</map>#' $PF
-    chown -R $own $PD; chmod 771 $PD; chmod 660 $PF
-    echo "sk:v1" >> "$MARK"
-fi
+# Simple Keyboard is a system IME. Android selects it during provisioning;
+# never force-stop the active keyboard or replace a user-selected IME here.
 
 # F-Droid, once: no background repo updates (it only refreshes when opened and pulled down).
 # updateIntervalSeekBarPosition 0 = "never" (its UPDATE_INTERVAL_DISABLED); its default is 3 (daily).
@@ -163,18 +146,6 @@ if ! grep -qxF "anim:v1" "$MARK"; then
     settings put global transition_animation_scale 0.5
     settings put global animator_duration_scale 0.5
     echo "anim:v1" >> "$MARK"
-fi
-
-# Simple Keyboard as the keyboard (0.8 MB, ~7 MB in memory; HeliBoard was ~18 MB). Android learns
-# about a freshly installed keyboard a moment after "pm install" returns: wait for it before
-# enabling, or the system refuses ("Unknown id").
-if pm path $KB >/dev/null 2>&1 && ! grep -qxF "ime:$KB" "$MARK"; then
-    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-        ime list -a -s 2>/dev/null | grep -q "^$KB/" && break
-        sleep 2
-    done
-    ime enable $KB/.latin.LatinIME >/dev/null && ime set $KB/.latin.LatinIME >/dev/null &&
-        echo "ime:$KB" >> "$MARK"
 fi
 
 # Cool Reader, once: KOReader-like paper look (plain warm page, dark serif ink, roomy margins),
